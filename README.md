@@ -2,6 +2,10 @@
 
 <!-- mcp-name: io.github.Ontral-AI/boundary-mcp -->
 
+[![ci](https://github.com/Ontral-AI/ontral-boundary-mcp/actions/workflows/ci.yml/badge.svg?branch=integration&event=push)](https://github.com/Ontral-AI/ontral-boundary-mcp/actions/workflows/ci.yml?query=branch%3Aintegration+event%3Apush)
+[![PyPI](https://img.shields.io/pypi/v/ontral-boundary-mcp)](https://pypi.org/project/ontral-boundary-mcp/)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/Ontral-AI/ontral-boundary-mcp/blob/integration/LICENSE)
+
 **Audit an RL or agent-evaluation environment before you train on it.** Boundary is an open-source MCP server and CLI. It checks whether an environment's reward actually tracks the task, confirms suspected defects on fresh state, tests the isolation the environment declares, tells you which evidence a change invalidates, and writes evidence packets anyone can verify. It is local-first: no account, no cloud service, no telemetry.
 
 Boundary never says an environment is safe. Every result is scoped: *under BoundarySpec S, environment version V and audit profile P, these requirements passed, these failed, these remain unknown.*
