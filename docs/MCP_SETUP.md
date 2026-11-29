@@ -37,7 +37,14 @@ Codex CLI 0.172.0 has a recorded result, DEGRADED: it negotiated the older revis
 
 ## Streamable HTTP
 
-NOT TESTED. Remote mode ships in the package, but REMOTE_MODE_READY (REMOTE-E2E-001 in the hosted `remote-http` job on the release commit, with the resolved `mcp` version) has not been recorded. This section will describe it only once that gate holds. Until then, use stdio.
+Remote mode ships in the package, with its flag hidden from `boundary mcp serve --help`. For 1.0.0 two things are kept apart:
+
+- **Server acceptance, in hosted CI.** REMOTE_MODE_READY holds on the release commit. The hosted `remote-http` job ran REMOTE-E2E-001 (a local authorization server issuing audience-bound tokens, TLS on localhost, and the MCP Python SDK client performing discovery and authorization) with the resolved `mcp` 2.3.0, green on `321dff9` ([run 46217773014](https://github.com/Ontral-AI/ontral-boundary-mcp/actions/runs/46217773014)) and on `80dcd3f` ([run 46238568734](https://github.com/Ontral-AI/ontral-boundary-mcp/actions/runs/46238568734)).
+- **Client compatibility: NOT TESTED.** No MCP host or other HTTP client has a recorded result over Streamable HTTP.
+
+This page does not document a remote configuration until a client result is recorded in [CLIENT_COMPATIBILITY.md](CLIENT_COMPATIBILITY.md). Use stdio.
+
+Earlier wording (release candidate, before the hosted run): "NOT TESTED. Remote mode ships in the package, but REMOTE_MODE_READY has not been recorded."
 
 ## CLI only (no MCP host)
 

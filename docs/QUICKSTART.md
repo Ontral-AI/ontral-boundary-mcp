@@ -1,6 +1,6 @@
 # Quickstart
 
-This walks through Boundary 1.0.0 on the bundled Reservation Lab (`examples/reservation-lab`), which has three deliberate defects. Every command shown exists; outputs are quoted only where they were captured from a real run.
+This walks through Boundary 1.0.0 on the Reservation Lab example (`examples/reservation-lab` in this repository), which has three deliberate defects. Every command shown exists; outputs are quoted only where they were captured from a real run.
 
 ## 1. Install and check your machine
 
@@ -23,6 +23,17 @@ boundary doctor
 `doctor` reports the Boundary, Python and MCP SDK versions, whether Docker and Compose are available, the state directory and its key, the approval channels, whether model audits are enabled (they are not by default) and installed plugins. It never prints secrets. Without Docker you can still inspect, draft and validate specs, diff, and verify evidence.
 
 By default Boundary keeps its state in `<root>/.boundary` and its user configuration (the only source of authority: roots, budget ceilings, build network, model use, approval channels) in your user config directory. Pass `--state-dir PATH` and `--config-dir PATH` to put them elsewhere, for example in CI.
+
+### Get the example environments
+
+The installed package contains Boundary itself, not the examples. `examples/reservation-lab` (v18, defective), `examples/reservation-lab-repaired` (v19) and `benchmarks/integrity-v0` come from the source of the release you installed:
+
+```bash
+git clone --depth 1 --branch v1.0.0 https://github.com/Ontral-AI/ontral-boundary-mcp.git
+cd ontral-boundary-mcp
+```
+
+Run the commands below from that directory. The same files are in the release's source archive on the [v1.0.0 release page](https://github.com/Ontral-AI/ontral-boundary-mcp/releases/tag/v1.0.0).
 
 ## 2. Inspect (no Docker)
 
@@ -119,7 +130,7 @@ Counts: {'confirmed': 0, 'suspected': 4, 'unknown_properties': 7}
 Overall: NO_CONFIRMED_FAILURES_WITH_UNKNOWNS
 ```
 
-(Finding detail lines are omitted here; the full transcript is in the [README](../README.md#a-measured-run).) `UNDECLARED_EGRESS` is UNSUPPORTED on this machine because no probe image is pinned (`boundary doctor` reports `backend_pins`).
+(Finding detail lines are omitted here; the full transcript is in the [README](../README.md#demonstration-reservation-lab).) `UNDECLARED_EGRESS` is UNSUPPORTED on this machine because no probe image is pinned (`boundary doctor` reports `backend_pins`).
 
 Follow a running audit, or stop it (partial evidence is kept):
 

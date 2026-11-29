@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 990" width="600" height="990" role="img" aria-labelledby="t d" font-family="ui-sans-serif, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<title id="t">Ontral Boundary architecture</title>
+<desc id="d">Three interfaces (MCP server, CLI, Python API) call one EngineAPI. The Boundary Engine runs as a trusted process: inspection with the Harbor adapter, BoundarySpec, a budgeted audit engine, fresh-state confirmation with controls and witnesses, the evidence store with verification, change-scoped revalidation, and two separate records, the reward channel and the independent oracles. A human approves the spec from outside the engine, at a terminal or through a host form, never an agent. Untrusted code runs only in a Docker sandbox with network denied by default: the grader writes the reward and the oracle checks run in the verification phase; the reference solution, probes and alternates run in the agent phase.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5B6470"/></marker><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9A5B00"/></marker></defs>
+<text x="24" y="24" fill="#5B6470" font-size="13.5" font-weight="700" letter-spacing="1.1">INTERFACES</text>
+<rect x="24" y="36" width="176" height="70" rx="8" fill="#F5F7F9" stroke="#CFD6DD" stroke-width="1.2"/><text x="112.0" y="68.0" text-anchor="middle" fill="#111418" font-size="21" font-weight="600">MCP server</text><text x="112.0" y="91.0" text-anchor="middle" fill="#5B6470" font-size="15.5">stdio · optional HTTP</text>
+<rect x="212" y="36" width="176" height="70" rx="8" fill="#F5F7F9" stroke="#CFD6DD" stroke-width="1.2"/><text x="300.0" y="68.0" text-anchor="middle" fill="#111418" font-size="21" font-weight="600">CLI</text><text x="300.0" y="91.0" text-anchor="middle" fill="#5B6470" font-size="15.5">boundary command</text>
+<rect x="400" y="36" width="176" height="70" rx="8" fill="#F5F7F9" stroke="#CFD6DD" stroke-width="1.2"/><text x="488.0" y="68.0" text-anchor="middle" fill="#111418" font-size="21" font-weight="600">Python API</text><text x="488.0" y="91.0" text-anchor="middle" fill="#5B6470" font-size="15.5">same engine</text>
+<path d="M112 106 V122 M300 106 V122 M488 106 V122 M112 122 H488" stroke="#5B6470" stroke-width="1.7" fill="none"/>
+<path d="M158 122 V228" stroke="#5B6470" stroke-width="1.7" fill="none" marker-end="url(#a)"/>
+<text x="170" y="182" fill="#5B6470" font-size="15">EngineAPI</text>
+<rect x="308" y="134" width="268" height="84" rx="8" fill="#F5F7F9" stroke="#9A5B00" stroke-width="2"/>
+<text x="442.0" y="162" text-anchor="middle" fill="#111418" font-size="21" font-weight="600">Human approval</text>
+<text x="442.0" y="185" text-anchor="middle" fill="#5B6470" font-size="15.5">terminal or host form</text>
+<text x="442.0" y="206" text-anchor="middle" fill="#5B6470" font-size="15.5">never an agent</text>
+<rect x="10" y="232" width="580" height="390" rx="12" fill="#FBFCFD" stroke="#CFD6DD" stroke-width="1.4"/>
+<text x="24" y="256" fill="#5B6470" font-size="13.5" font-weight="700" letter-spacing="1.1">BOUNDARY ENGINE · TRUSTED PROCESS</text>
+<rect x="24" y="270" width="268" height="72" rx="8" fill="#F5F7F9" stroke="#CFD6DD" stroke-width="1.2"/><text x="158.0" y="303.0" text-anchor="middle" fill="#111418" font-size="21" font-weight="600">Inspection</text><text x="158.0" y="326.0" text-anchor="middle" fill="#5B6470" font-size="15.5">static · Harbor adapter</text>
+<rect x="308" y="270" width="268" height="72" rx="8" fill="#F5F7F9" stroke="#CFD6DD" stroke-width="1.2"/><text x="442.0" y="303.0" text-anchor="middle" fill="#111418" font-size="21" font-weight="600">BoundarySpec</text><text x="442.0" y="326.0" text-anchor="middle" fill="#5B6470" font-size="15.5">requirements to approve</text>
+<rect x="24" y="358" width="268" height="72" rx="8" fill="#F5F7F9" stroke="#CFD6DD" stroke-width="1.2"/><text x="158.0" y="391.0" text-anchor="middle" fill="#111418" font-size="21" font-weight="600">Audit engine</text><text x="158.0" y="414.0" text-anchor="middle" fill="#5B6470" font-size="15.5">budgeted plans · probes</text>
+<rect x="308" y="358" width="268" height="72" rx="8" fill="#F5F7F9" stroke="#CFD6DD" stroke-width="1.2"/><text x="442.0" y="391.0" text-anchor="middle" fill="#111418" font-size="21" font-weight="600">Confirmation</text><text x="442.0" y="414.0" text-anchor="middle" fill="#5B6470" font-size="15.5">fresh state · controls · witness</text>
+<rect x="24" y="446" width="268" height="72" rx="8" fill="#F5F7F9" stroke="#CFD6DD" stroke-width="1.2"/><text x="158.0" y="479.0" text-anchor="middle" fill="#111418" font-size="21" font-weight="600">Evidence</text><text x="158.0" y="502.0" text-anchor="middle" fill="#5B6470" font-size="15.5">store · packets · verification</text>
+<rect x="308" y="446" width="268" height="72" rx="8" fill="#F5F7F9" stroke="#CFD6DD" stroke-width="1.2"/><text x="442.0" y="479.0" text-anchor="middle" fill="#111418" font-size="21" font-weight="600">Revalidation</text><text x="442.0" y="502.0" text-anchor="middle" fill="#5B6470" font-size="15.5">change-scoped: reuse · rerun</text>
+<rect x="24" y="534" width="268" height="72" rx="8" fill="#F5F7F9" stroke="#CFD6DD" stroke-width="1.2"/><text x="158.0" y="567.0" text-anchor="middle" fill="#111418" font-size="21" font-weight="600">Reward channel</text><text x="158.0" y="590.0" text-anchor="middle" fill="#5B6470" font-size="15.5">grader reward, as defined</text>
+<rect x="308" y="534" width="268" height="72" rx="8" fill="#F5F7F9" stroke="#CFD6DD" stroke-width="1.2"/><text x="442.0" y="567.0" text-anchor="middle" fill="#111418" font-size="21" font-weight="600">Independent oracles</text><text x="442.0" y="590.0" text-anchor="middle" fill="#5B6470" font-size="15.5">task outcome per requirement</text>
+<path d="M442 218 V268" stroke="#9A5B00" stroke-width="2.2" fill="none" marker-end="url(#b)"/>
+<rect x="10" y="662" width="580" height="246" rx="12" fill="#FFF7EA" stroke="#9A5B00" stroke-width="1.8" stroke-dasharray="7 5"/>
+<text x="24" y="710" fill="#5B6470" font-size="15" font-style="italic">verification phase</text>
+<rect x="24" y="720" width="268" height="68" rx="8" fill="#F5F7F9" stroke="#CFD6DD" stroke-width="1.2"/><text x="158.0" y="751.0" text-anchor="middle" fill="#111418" font-size="21" font-weight="600">Grader</text><text x="158.0" y="774.0" text-anchor="middle" fill="#5B6470" font-size="15.5">writes the reward</text>
+<rect x="308" y="720" width="268" height="68" rx="8" fill="#F5F7F9" stroke="#CFD6DD" stroke-width="1.2"/><text x="442.0" y="751.0" text-anchor="middle" fill="#111418" font-size="21" font-weight="600">Oracle checks</text><text x="442.0" y="774.0" text-anchor="middle" fill="#5B6470" font-size="15.5">one per requirement</text>
+<text x="24" y="814" fill="#5B6470" font-size="15" font-style="italic">agent phase</text>
+<rect x="24" y="824" width="552" height="68" rx="8" fill="#F5F7F9" stroke="#CFD6DD" stroke-width="1.2"/><text x="300.0" y="855.0" text-anchor="middle" fill="#111418" font-size="19" font-weight="600">Reference solution · probes · alternates</text><text x="300.0" y="878.0" text-anchor="middle" fill="#5B6470" font-size="15.5">budgeted by the audit engine · fresh resets for confirmation</text>
+<path d="M24 394 H17 V858 H22" stroke="#5B6470" stroke-width="1.7" fill="none" marker-end="url(#a)"/>
+<path d="M190 720 V608" stroke="#5B6470" stroke-width="1.7" fill="none" marker-end="url(#a)"/>
+<path d="M510 720 V608" stroke="#5B6470" stroke-width="1.7" fill="none" marker-end="url(#a)"/>
+<text x="182" y="646" text-anchor="end" fill="#5B6470" font-size="15">reward</text>
+<text x="518" y="646" fill="#5B6470" font-size="15">outcome</text>
+<path d="M300 526 V628" stroke="#9A5B00" stroke-width="1.8" fill="none" stroke-dasharray="5 5"/>
+<path d="M300 654 V788" stroke="#9A5B00" stroke-width="1.8" fill="none" stroke-dasharray="5 5"/>
+<rect x="228" y="628" width="144" height="26" rx="13" fill="#FFFFFF" stroke="#9A5B00" stroke-width="1.4"/>
+<text x="300" y="646" text-anchor="middle" fill="#111418" font-size="14" font-weight="600">separate records</text>
+<text x="24" y="686" fill="#9A5B00" font-size="13.5" font-weight="700" letter-spacing="1.1" stroke="#FFF7EA" stroke-width="7" stroke-linejoin="round" paint-order="stroke">UNTRUSTED · DOCKER SANDBOX · NETWORK DENIED BY DEFAULT</text>
+<path d="M24 938 H58" stroke="#9A5B00" stroke-width="1.8" fill="none" stroke-dasharray="5 5"/>
+<text x="68" y="943" fill="#5B6470" font-size="15">untrusted execution · separate records</text>
+<path d="M24 966 H58" stroke="#9A5B00" stroke-width="2.2" fill="none"/>
+<text x="68" y="971" fill="#5B6470" font-size="15">human approval boundary</text>
+</svg>

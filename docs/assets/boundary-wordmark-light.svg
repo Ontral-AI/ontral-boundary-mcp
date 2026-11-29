@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" role="img" aria-labelledby="t d">
+  <title id="t">Ontral Boundary MCP</title>
+  <desc id="d">Wordmark: four corner brackets framing a single amber point, beside the words Ontral Boundary MCP.</desc>
+  <g fill="none" stroke="#111418" stroke-width="7" stroke-linecap="square">
+    <path d="M28 62 V36 H54"/>
+    <path d="M100 36 H126 V62"/>
+    <path d="M126 98 V124 H100"/>
+    <path d="M54 124 H28 V98"/>
+  </g>
+  <rect x="68" y="71" width="18" height="18" fill="#9A5B00"/>
+  <text x="156" y="72" fill="#5B6470" font-family="ui-sans-serif, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="21" font-weight="600" letter-spacing="7">ONTRAL</text>
+  <text x="153" y="126" fill="#111418" font-family="ui-sans-serif, -apple-system, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="62" font-weight="700" letter-spacing="-1">Boundary<tspan dx="18" fill="#7A838D" font-weight="400" letter-spacing="0">MCP</tspan></text>
+</svg>

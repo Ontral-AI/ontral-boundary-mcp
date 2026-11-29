@@ -6,9 +6,37 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
-Nothing yet.
+These are repository, CI and documentation changes after 1.0.0. The published 1.0.0 package is unchanged, and the tool surface is unchanged.
 
-## [1.0.0] - unreleased (release candidate)
+### Changed
+
+- **`release.yml` (`measure` job):** the post-publication install from PyPI now exempts only `ontral-boundary-mcp` from the project's `exclude-newer` cooldown. That cooldown had hidden the just-published release, and the 1.0.0 run's `measure` job failed this way. Every dependency keeps the cooldown.
+- **`tests/BM-18/registry/`:** the official 2025-12-11 `server.json` schema is pinned, with its SHA-256 in `PINNED.txt`, so REL-REGISTRY-001 validates against it in CI instead of reporting NOT_RUN. Attribution is in `NOTICE`.
+- **README and docs:**
+  - **README:** rewritten for the published release, with a wordmark and an architecture diagram as light and dark SVGs in `docs/assets/`; a quickstart for Claude Code and the CLI; the Reservation Lab demonstration with its hosted acceptance evidence; the evidence model; the release qualification; and compatibility and scope.
+  - **QUICKSTART:** how package users get the example environments.
+  - **MCP_SETUP and CLIENT_COMPATIBILITY:** hosted remote server acceptance is kept apart from client compatibility, which is NOT TESTED.
+  - **`DISTRIBUTION_PROVENANCE.md`:** separates the published 1.0.0 artifacts from later repository maintenance.
+
+## [1.0.0] - 2026-11-29
+
+**Release record (added after publication).**
+
+**Published 2026-11-29:**
+- on [PyPI](https://pypi.org/project/ontral-boundary-mcp/1.0.0/);
+- as the [GitHub release v1.0.0](https://github.com/Ontral-AI/ontral-boundary-mcp/releases/tag/v1.0.0), with build-provenance attestations (wheel SHA-256 `e4415fb61ab06090e4870be4626380e78735b7dd87d77e34b7534c86226b763c`, sdist `f10114ab537a5f60203b2560333206e5e0bf6110d9db322d64afbf486fa6ca2d`);
+- in the MCP Registry as `io.github.Ontral-AI/boundary-mcp`.
+
+**Recorded on the release commit `321dff9` after the entry below was written:**
+- **REL-CI-001 and REL-DEMO-001:** public CI [run 46217773014](https://github.com/Ontral-AI/ontral-boundary-mcp/actions/runs/46217773014) is green. All 14 required checks pass, and the release judge is ELIGIBLE with 68 of 68 required Docker cases.
+- **REMOTE_MODE_READY:** the hosted `remote-http` job is green on the release commit. This covers the server side only; no client result is recorded (see `docs/MCP_SETUP.md`).
+- **REGISTRY_READY:** the registry entry is active. REL-REGISTRY-001 passes 7 of 7 against the pinned schema, in hosted CI from `80dcd3f` ([run 46238568734](https://github.com/Ontral-AI/ontral-boundary-mcp/actions/runs/46238568734)).
+- **Known release-automation defect:**
+  - the release run's post-publication `measure` job failed because of the cooldown;
+  - a clean install from PyPI and MCP initialization succeeded separately;
+  - the job is fixed for later releases (see Unreleased).
+
+The rest of this entry is the release-candidate text as written, and its gate table is the candidate's state.
 
 First stable release line. This entry is the release notes: the gates and evidence it lists are the state of the candidate branch, not a publication. Publishing to PyPI and the MCP Registry is a human release action (see `.github/workflows/release.yml`).
 
