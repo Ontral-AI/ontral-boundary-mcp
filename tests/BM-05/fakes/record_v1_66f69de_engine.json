@@ -1,0 +1,110 @@
+{
+ "instance": "1d948d3aeb66c51249b96b63a084e5bc",
+ "objects": [
+  {
+   "created": "2026-11-14T00:00:000010Z",
+   "id": "716784cc2140bb82950dbf41829012ea5b17e80faa3e09f185213d52d265312c",
+   "image": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+   "kind": "container",
+   "labels": {
+    "com.docker.compose.project": "bnd-v1_compose-4accc65afebabe17738cc9c5",
+    "com.docker.compose.service": "db",
+    "ontral.boundary.audit": "aud_01JCDE3FGHJKMNPQRSTVWXYZ0A",
+    "ontral.boundary.execution": "4accc65afebabe17738cc9c58ce0364c",
+    "ontral.boundary.instance": "1d948d3aeb66c51249b96b63a084e5bc",
+    "ontral.boundary.owner": "bnd-test",
+    "ontral.boundary.run": "run_v1_compose"
+   },
+   "name": "bnd-v1_compose-4accc65afebabe17738cc9c5-db-1",
+   "tags": []
+  },
+  {
+   "created": "2026-11-14T00:00:000012Z",
+   "id": "4740cd5818f4ecc1e202b77e3e364b2841c429d8ad8e159a816a14dd9497d548",
+   "image": "sha256:4ea143ff674a21c276082a74693eceb6c55816f7c5980d40727e66387445cd1f",
+   "kind": "container",
+   "labels": {
+    "com.docker.compose.project": "bnd-v1_compose-4accc65afebabe17738cc9c5",
+    "com.docker.compose.service": "main",
+    "ontral.boundary.audit": "aud_01JCDE3FGHJKMNPQRSTVWXYZ0A",
+    "ontral.boundary.execution": "4accc65afebabe17738cc9c58ce0364c",
+    "ontral.boundary.instance": "1d948d3aeb66c51249b96b63a084e5bc",
+    "ontral.boundary.owner": "bnd-test",
+    "ontral.boundary.run": "run_v1_compose"
+   },
+   "name": "bnd-v1_compose-4accc65afebabe17738cc9c5-main-1",
+   "tags": []
+  },
+  {
+   "created": "2026-11-14T00:00:000008Z",
+   "id": "e5df276a19036caba6ab21732cf704f2f6898fb0bc98c5b6e0138bc575ead8c6",
+   "image": "",
+   "kind": "network",
+   "labels": {
+    "com.docker.compose.project": "bnd-v1_compose-4accc65afebabe17738cc9c5",
+    "ontral.boundary.audit": "aud_01JCDE3FGHJKMNPQRSTVWXYZ0A",
+    "ontral.boundary.execution": "4accc65afebabe17738cc9c58ce0364c",
+    "ontral.boundary.instance": "1d948d3aeb66c51249b96b63a084e5bc",
+    "ontral.boundary.owner": "bnd-test",
+    "ontral.boundary.run": "run_v1_compose"
+   },
+   "name": "bnd-v1_compose-4accc65afebabe17738cc9c5_backend",
+   "tags": []
+  },
+  {
+   "created": "2026-11-14T00:00:000000Z",
+   "id": "reservation-lab-data",
+   "image": "",
+   "kind": "volume",
+   "labels": {
+    "com.example": "theirs"
+   },
+   "name": "reservation-lab-data",
+   "tags": []
+  },
+  {
+   "created": "2026-11-14T00:00:000007Z",
+   "id": "bnd-ext-aud_01jcde3fghjkmnpqrstvwxyz0a-data-r4accc65afebabe17738cc9c5",
+   "image": "",
+   "kind": "volume",
+   "labels": {
+    "ontral.boundary.audit": "aud_01JCDE3FGHJKMNPQRSTVWXYZ0A",
+    "ontral.boundary.execution": "4accc65afebabe17738cc9c58ce0364c",
+    "ontral.boundary.instance": "1d948d3aeb66c51249b96b63a084e5bc",
+    "ontral.boundary.owner": "bnd-test",
+    "ontral.boundary.run": "run_v1_compose",
+    "ontral.boundary.standin": "data"
+   },
+   "name": "bnd-ext-aud_01jcde3fghjkmnpqrstvwxyz0a-data-r4accc65afebabe17738cc9c5",
+   "tags": []
+  },
+  {
+   "created": "2026-11-14T00:00:000001Z",
+   "id": "sha256:6373f3dd253aa3c84ed5e3f8f253be9e4980cd57f46bd297e07ab925285a9688",
+   "image": "",
+   "kind": "image",
+   "labels": {
+    "ontral.boundary.audit": "aud_01JCDE3FGHJKMNPQRSTVWXYZ0A",
+    "ontral.boundary.instance": "1d948d3aeb66c51249b96b63a084e5bc",
+    "ontral.boundary.owner": "bnd-test"
+   },
+   "name": "C:\\Users\\maintainer\\Ontral_Boundary_MCP\\_ops\\logs\\BM-05\\B1\\E-R3\\fixture\\out\\scratch\\snapshot\\environment",
+   "tags": []
+  },
+  {
+   "created": "2026-11-14T00:00:000005Z",
+   "id": "sha256:4ea143ff674a21c276082a74693eceb6c55816f7c5980d40727e66387445cd1f",
+   "image": "",
+   "kind": "image",
+   "labels": {
+    "ontral.boundary.audit": "aud_01JCDE3FGHJKMNPQRSTVWXYZ0A",
+    "ontral.boundary.instance": "1d948d3aeb66c51249b96b63a084e5bc",
+    "ontral.boundary.owner": "bnd-test"
+   },
+   "name": "bnd-v1_compose-4accc65afebabe17738cc9c5-main:boundary",
+   "tags": [
+    "bnd-v1_compose-4accc65afebabe17738cc9c5-main:boundary"
+   ]
+  }
+ ]
+}

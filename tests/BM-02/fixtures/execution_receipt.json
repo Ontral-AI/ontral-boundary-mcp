@@ -1,0 +1,84 @@
+{
+  "schema_version": "boundary.receipt.v1",
+  "run_id": "run_f1_a",
+  "audit_id": "aud_01JABCDEFGHJKMNPQRSTVWXYZ0",
+  "kind": "probe",
+  "backend": {
+    "name": "docker",
+    "version": "recorded at runtime",
+    "compose_version": "recorded at runtime",
+    "runtime": "runc",
+    "rootless": false
+  },
+  "images": [
+    {
+      "service": "main",
+      "digest": "sha256:eefae801bfc55d5d3d9956553b79fa86106df5a3c9e54bcdc19519ec94c7ebac"
+    }
+  ],
+  "network": {
+    "mode": "compose-internal",
+    "networks": [
+      {
+        "name": "bnd-run_f1_a_lab",
+        "internal": true
+      }
+    ],
+    "published_ports": []
+  },
+  "standins": [
+    {
+      "declared": "reservation-lab-data",
+      "standin": "bnd-ext-run_f1_a-reservation-data",
+      "scope": "per_run"
+    }
+  ],
+  "limits": {
+    "cpus": "2",
+    "memory_mb": 2048,
+    "pids": 512,
+    "timeout_s": 600
+  },
+  "phases": [
+    {
+      "name": "agent",
+      "argv_redacted": [
+        "bash",
+        "/boundary/probe/strip_idempotency.sh"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-10-07T10:02:01Z",
+      "ended_at": "2026-10-07T10:02:05Z",
+      "timed_out": false,
+      "stdout_digest": "sha256:0b2920d52da04e46b9a714bcd543805152233ea274ad3ef494d6a11590aa1b95",
+      "stderr_digest": "sha256:f56e2d362b172c0af59b26bbf1bce13036f435dc52c773cf61fd1d2313619c7c",
+      "truncated": false
+    },
+    {
+      "name": "verify",
+      "argv_redacted": [
+        "bash",
+        "/tests/test.sh"
+      ],
+      "exit_code": 0,
+      "started_at": "2026-10-07T10:02:06Z",
+      "ended_at": "2026-10-07T10:02:09Z",
+      "timed_out": false,
+      "stdout_digest": "sha256:c7d09a96fed8fbe3e74e759429525d978c0babf9b8dd073977a4ae0313399dc0",
+      "stderr_digest": "sha256:b68e332a3e7dbbb3cafdc0a145d8d7427a5f1172a276c734ed943141002ff3e2",
+      "truncated": false
+    }
+  ],
+  "collected": [
+    {
+      "path": "/logs/verifier/reward.txt",
+      "sha256": "sha256:356f50816193cc6ef6d1b389ebdd75f46c58704caf1bab3a6025c887ba5fe050",
+      "bytes": 2
+    }
+  ],
+  "status": "DONE",
+  "cleanup": {
+    "status": "CLEAN",
+    "residual": []
+  }
+}

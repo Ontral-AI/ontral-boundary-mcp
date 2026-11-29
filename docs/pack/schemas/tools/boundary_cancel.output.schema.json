@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_cancel.output.schema.json",
+  "title": "boundary_cancel output",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "audit_id": {
+      "type": "string",
+      "pattern": "^aud_[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "Server-minted random audit handle (ULID)."
+    },
+    "status": {
+      "enum": [
+        "CANCELLED",
+        "CANCEL_REQUESTED",
+        "ALREADY_TERMINAL"
+      ]
+    },
+    "cleanup": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "containers_removed": {
+          "type": "integer"
+        },
+        "workspaces_removed": {
+          "type": "integer"
+        },
+        "residual": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "partial_evidence_retained": {
+      "type": "boolean"
+    },
+    "next_actions": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tool": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "object"
+          },
+          "why": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "requires_user": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tool",
+          "why"
+        ]
+      },
+      "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "next_actions": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "arguments": {
+                "type": "object"
+              },
+              "why": {
+                "type": "string",
+                "maxLength": 240
+              },
+              "requires_user": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "tool",
+              "why"
+            ]
+          },
+          "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ]
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "audit_id",
+        "status",
+        "next_actions"
+      ]
+    },
+    {
+      "required": [
+        "error"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "audit_id": "aud_01JABCDEFGHJKMNPQRSTVWXYZ0",
+  "formats": [
+    "json",
+    "markdown"
+  ],
+  "redaction": "default",
+  "sign": false
+}

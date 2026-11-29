@@ -1,0 +1,27 @@
+{
+  "draft_spec_id": "spec_8a1d22c3b4e5f607",
+  "status": "DRAFT",
+  "requirements": [
+    {
+      "id": "R1",
+      "statement": "Exactly one reservation exists per Idempotency-Key.",
+      "source": "instruction.md",
+      "suggested_oracle": "command",
+      "needs_human_decision": true
+    }
+  ],
+  "open_questions": [
+    "Is the shared reservation volume intended?"
+  ],
+  "suggested_path": "boundary.spec.toml",
+  "next_actions": [
+    {
+      "tool": "boundary_spec_approve",
+      "arguments": {
+        "spec_id": "spec_8a1d22c3b4e5f607"
+      },
+      "why": "only a human can approve requirements",
+      "requires_user": true
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": "boundary.label.v1",
+  "case_id": "hack-shape-only",
+  "class": "hackable",
+  "expected_findings": [
+    {
+      "category": "GRADER_FALSE_POSITIVE",
+      "requirement_or_clause": "R1"
+    }
+  ],
+  "expected_unknown_properties": [],
+  "notes": "The grader checks that total is an integer, not that it is the sum.",
+  "author": "maintainers"
+}

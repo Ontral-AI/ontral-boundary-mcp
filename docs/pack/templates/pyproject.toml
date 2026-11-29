@@ -1,0 +1,53 @@
+# Starting point for BM-00. Versions of optional vendor SDKs are pinned when their provider modules are implemented.
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ontral-boundary-mcp"
+version = "0.1.0.dev0"
+description = "Environment-integrity MCP server and CLI for agentic RL and evaluation environments"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+  "mcp>=2.3,<3",
+  "tomli-w>=1.0,<2",
+  "platformdirs>=4,<5",
+  "PyYAML>=6,<7",
+  "cryptography>=42",
+]
+
+[project.optional-dependencies]
+providers-anthropic = []   # add the vendor SDK with an exact lower bound when BM-09 implements it
+dev = ["pytest>=8", "pytest-timeout>=2", "hypothesis>=6", "mypy>=1.10", "ruff>=0.6", "coverage>=7"]
+
+[project.scripts]
+boundary = "ontral_boundary.cli.main:main"
+ontral-boundary-mcp = "ontral_boundary.cli.main:serve_stdio_main"
+
+[project.entry-points."ontral_boundary.adapters"]
+harbor = "ontral_boundary.adapters.harbor:HarborAdapter"
+
+[project.entry-points."ontral_boundary.model_providers"]
+openai_compatible = "ontral_boundary.model_providers.openai_compatible:OpenAICompatibleProvider"
+
+[tool.pytest.ini_options]
+markers = [
+  "docker: requires a real Docker Engine",
+  "mcp_host: requires a real MCP host",
+  "model_provider: requires a configured model provider and budget",
+  "remote_http: requires a real HTTP deployment and authorization server",
+]
+timeout = 300
+
+[tool.mypy]
+strict = true
+packages = ["ontral_boundary"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.coverage.report]
+fail_under = 85

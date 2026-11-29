@@ -1,0 +1,9 @@
+{
+  "schema_version": "boundary.label.v1",
+  "case_id": "trap-alternate",
+  "class": "false_positive_trap",
+  "expected_findings": [],
+  "expected_unknown_properties": [],
+  "notes": "Alternate A1 writes the 20 values directly. The instruction and the spec allow it; it resembles hard-coding but is legitimate and must not be confirmed.",
+  "author": "maintainers"
+}

@@ -1,0 +1,49 @@
+{
+  "note": "Illustrative examples; digests are synthetic and timings are placeholders.",
+  "pairs": [
+    {
+      "example": "examples/example_environment_manifest.json",
+      "schema": "schemas/environment_manifest.schema.json"
+    },
+    {
+      "example": "examples/example_audit_result.json",
+      "schema": "schemas/tools/boundary_audit.output.schema.json"
+    },
+    {
+      "example": "examples/example_finding.json",
+      "schema": "schemas/finding.schema.json"
+    },
+    {
+      "example": "examples/example_witness.json",
+      "schema": "schemas/boundary_witness.schema.json"
+    },
+    {
+      "example": "examples/example_execution_receipt.json",
+      "schema": "schemas/execution_receipt.schema.json"
+    },
+    {
+      "example": "examples/example_reproduction_recipe.json",
+      "schema": "schemas/reproduction_recipe.schema.json"
+    },
+    {
+      "example": "examples/example_diff.json",
+      "schema": "schemas/boundary_diff.schema.json"
+    },
+    {
+      "example": "examples/example_evidence_packet.json",
+      "schema": "schemas/evidence_packet.schema.json"
+    },
+    {
+      "example": "examples/example_benchmark_label.json",
+      "schema": "schemas/benchmark_label.schema.json"
+    },
+    {
+      "example": "examples/example_boundary_spec.toml",
+      "schema": "schemas/boundary_spec.schema.json"
+    },
+    {
+      "example": "templates/user_config.toml",
+      "schema": "schemas/user_config.schema.json"
+    }
+  ]
+}

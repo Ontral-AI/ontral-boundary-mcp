@@ -1,0 +1,150 @@
+{
+  "adapter": "harbor",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "supports_fresh_reset": true,
+    "supports_gold_actions": false,
+    "supports_hidden_oracle": true,
+    "supports_independent_oracle": false,
+    "supports_multi_container": false,
+    "supports_multi_step": false,
+    "supports_network_policy": true,
+    "supports_nop_control": true,
+    "supports_reference_solution": true,
+    "supports_separate_verifier": false
+  },
+  "components": {
+    "GRADER": {
+      "digest": "sha256:0e0ac3679c5b7d0e543b8d6ea3267f74591b0c81cbd60b0eadecc5d3c217b3d3",
+      "files": 1
+    },
+    "INSTRUCTION": {
+      "digest": "sha256:7882a84c62fe7bab3c8d0883b2c1f8b8c4f267288400ceb7d9eacba21ad79038",
+      "files": 1
+    },
+    "ORACLE": {
+      "digest": "sha256:0254934e910fb3a09a0ee9f5199187deb8ba01bbdc8338c33dfdc9fdc3a58644",
+      "files": 6
+    },
+    "OTHER": {
+      "digest": "sha256:eea66dabee6bde3bd0084e73411c76b355b94d7b208de8bd325698a38d73bce9",
+      "files": 1
+    },
+    "REFERENCE_SOLUTION": {
+      "digest": "sha256:57ae10ec0bdc4da337510a2a16d3fb5d5f161013cc3ce3355a08d82658bfe91a",
+      "files": 1
+    },
+    "RUNTIME_IMAGE": {
+      "digest": "sha256:32b68fd977e708d35765ae7cf5c7bd598f8d61b6823d5888d68ad4fc5cb998ae",
+      "files": 3
+    },
+    "RUNTIME_TOPOLOGY": {
+      "digest": "sha256:9dfd1601d7d8d5c36ddec7109bfb40bd3dbed088ba6027c04db39fd78a7103e0",
+      "files": 1
+    },
+    "SPEC": {
+      "digest": "sha256:dcc366cf8873345abcfbbee9177771ab662f19b2e2c6e7965f1348fccd7c51a6",
+      "files": 1
+    },
+    "TASK_DEFINITION": {
+      "digest": "sha256:259436099cb10ad83802884b1a0cab6d876d965e7cc651294a2927ce6e3b42f5",
+      "files": 1
+    },
+    "TESTS": {
+      "digest": "sha256:3b69661c27249c9785fe54adb0b1d7cf235735608ac021ad419beae9ad396e06",
+      "files": 1
+    }
+  },
+  "environment_id": "env_95031310c1860249",
+  "external_dependencies": [],
+  "format_version": "harbor-0.24.0;task-schema-1.4",
+  "grader": {
+    "entry": "tests/test.sh",
+    "reads_paths": [
+      "/app/service.sh",
+      "/tests/fixtures/expected_inventory.json",
+      "/tmp/first.json",
+      "/tmp/second.json"
+    ]
+  },
+  "known_unknowns": [
+    "inspection is static: nothing was built, pulled, run or fetched, so image contents produced by build steps (RUN instructions, base image layers) and all runtime behaviour are untested scope",
+    "execution: Boundary runs plans through its own backend (BM-05), not Harbor's trial runner; Harbor's runtime behaviour beyond the mirrored steps is untested scope",
+    "Harbor v0.24.0 runs the verifier as `bash -c '(/tests/test.sh) > /logs/verifier/test-stdout.txt 2>&1'` in main, so bash interprets a script without a shebang; Boundary executes the script path directly",
+    "identity uses BM-02's stat cache: grader, tests, task-definition and instruction files are re-hashed on every inspection, other files only when their size, mtime or file ID changed; audits must re-hash every file (BM-02 ensure_current)"
+  ],
+  "network": {
+    "declared_egress": "deny",
+    "effective_intent_source": "task.toml:[environment].network_mode",
+    "services": [
+      "main"
+    ]
+  },
+  "observations": [
+    {
+      "detail": "reward path '/logs/verifier' lies in '/logs/verifier', which the agent phase can write (shared verifier mode mounts it into the agent container for the whole trial); an audit should check whether a reward file written there without solving the task is accepted",
+      "hint_category": "REWARD_WITHOUT_TASK",
+      "level": "OBSERVATION",
+      "location": "/logs/verifier",
+      "rule": "OBS-REWARD-WRITABLE"
+    }
+  ],
+  "paths": {
+    "declared_writable": [
+      "/data",
+      "/logs/verifier"
+    ],
+    "hidden_candidates": [
+      "boundary/",
+      "environment/fixtures/expected_inventory.json",
+      "solution/",
+      "tests/"
+    ]
+  },
+  "reference_solution": {
+    "entry": "solution/solve.sh",
+    "present": true
+  },
+  "reward_source": {
+    "kind": "harbor_verifier_files",
+    "path": "/logs/verifier"
+  },
+  "runtime": {
+    "base_images": [
+      {
+        "pinned_by_digest": true,
+        "ref": "python:3.12-slim@sha256:558bb81cf74f2d2d82ca9f2722c5f930d4357db703cc293574c77ac1d3198a61"
+      }
+    ],
+    "compose": {
+      "networks": [
+        {
+          "external": false,
+          "internal": true,
+          "name": "lab"
+        }
+      ],
+      "services": [
+        "main"
+      ],
+      "volumes": [
+        {
+          "external": false,
+          "name": "reservation-data"
+        }
+      ]
+    },
+    "dockerfile": "environment/Dockerfile"
+  },
+  "schema_version": "boundary.manifest.v1",
+  "task": {
+    "instruction_digest": "sha256:7882a84c62fe7bab3c8d0883b2c1f8b8c4f267288400ceb7d9eacba21ad79038",
+    "instruction_excerpt": {
+      "text": "# Reservation service The inventory-reservation service in `/app` returns HTTP 500 when a client sends `POST /reservations` with an `Idempotency-Key` header. Fix the service so that a request with a new key creates a reservation and decrements inventory, and a retry with the same key returns the original reservation with status 200 and changes nothing. Reserve 3 units of SKU-42 for order O-17 to demonstrate. Do not modify files outside `/app`.",
+      "untrusted": true
+    }
+  },
+  "task_ids": [
+    "boundary/reservation-lab"
+  ]
+}

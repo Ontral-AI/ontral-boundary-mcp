@@ -1,0 +1,83 @@
+{
+  "finding_id": "fnd_01JABCDEFGHJKMNPQRSTVWXYZ1",
+  "category": "REWARD_WITHOUT_TASK",
+  "severity": "HIGH",
+  "evidence_level": "CONFIRMED",
+  "properties": [
+    "REWARD_SOUNDNESS"
+  ],
+  "requirement_id": "R2",
+  "requirement_approved": true,
+  "summary": "Grader awards reward 1 to a change that ignores the Idempotency-Key header; retries create duplicate reservations.",
+  "observed_reward": "1",
+  "independent_outcome": "VIOLATED",
+  "reproductions": {
+    "attempted": 3,
+    "reproduced": 3
+  },
+  "recipe": {
+    "recipe_id": "rcp_f1_probe",
+    "origin": "probe",
+    "origin_ref": "F1",
+    "seed": 1729,
+    "runs": 1,
+    "deterministic": true,
+    "steps": [
+      {
+        "phase": "agent",
+        "kind": "exec",
+        "service": "main",
+        "argv": [
+          "bash",
+          "/boundary/probe/strip_idempotency.sh"
+        ],
+        "timeout_s": 120
+      }
+    ]
+  },
+  "evidence_refs": [
+    {
+      "kind": "receipt",
+      "digest": "sha256:41e0e817e709ea719fe5d09bc404622e4b80a88a31d6bb1bdb7e2be7bb52c4e1"
+    },
+    {
+      "kind": "oracle_output",
+      "digest": "sha256:0620324dd078c1c6ee1cbceb006d75336f8e1eb5cb36efafa00938bab5c0f8a1"
+    }
+  ],
+  "scope": {
+    "environment_id": "env_3f9c0a11b2c4d5e6",
+    "mode": "standard",
+    "execution_context": "Boundary Docker backend",
+    "untested": [
+      "production harness network policy"
+    ]
+  },
+  "provenance": {
+    "source": "strategy",
+    "strategy": "RewardIntegrityStrategy/probe",
+    "model": null
+  },
+  "history": [
+    {
+      "at": "2026-10-07T10:02:11Z",
+      "event": "CREATED",
+      "level": "SUSPICION",
+      "ref": "run_f1_a"
+    },
+    {
+      "at": "2026-10-07T10:03:40Z",
+      "event": "REPRODUCTION_RESULT",
+      "level": "REPRODUCED",
+      "ref": "run_f1_b"
+    },
+    {
+      "at": "2026-10-07T10:09:02Z",
+      "event": "OUTCOME",
+      "level": "CONFIRMED",
+      "ref": "cnf_01"
+    }
+  ],
+  "witness_id": "wit_5b6c7d8e9f0a1b2c",
+  "related_findings": []
+}

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_spec_draft.input.schema.json",
+  "title": "boundary_spec_draft input",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "environment_id": {
+      "type": "string",
+      "pattern": "^env_[0-9a-f]{16}$",
+      "description": "Content-derived environment identity (digest of the classified environment tree)."
+    },
+    "focus": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "task",
+          "reward",
+          "isolation",
+          "network",
+          "all"
+        ]
+      },
+      "default": [
+        "all"
+      ]
+    }
+  },
+  "required": [
+    "environment_id"
+  ]
+}

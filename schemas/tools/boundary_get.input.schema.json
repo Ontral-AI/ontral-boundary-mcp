@@ -1,0 +1,45 @@
+{
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_get.input.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "cursor": {
+      "anyOf": [
+        {
+          "maxLength": 256,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "type": "string"
+    },
+    "max_bytes": {
+      "default": 16000,
+      "maximum": 200000,
+      "minimum": 1024,
+      "type": "integer"
+    },
+    "section": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "title": "boundary_get input",
+  "type": "object"
+}

@@ -1,0 +1,364 @@
+{
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_inspect.output.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "required": [
+        "environment_id",
+        "subject",
+        "known_unknowns",
+        "spec",
+        "next_actions"
+      ]
+    },
+    {
+      "required": [
+        "error"
+      ]
+    }
+  ],
+  "properties": {
+    "capabilities": {
+      "additionalProperties": {
+        "type": "boolean"
+      },
+      "propertyNames": {
+        "maxLength": 64
+      },
+      "type": "object"
+    },
+    "components": {
+      "additionalProperties": {
+        "additionalProperties": false,
+        "properties": {
+          "digest": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "files": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "digest",
+          "files"
+        ],
+        "title": "ComponentDigest",
+        "type": "object"
+      },
+      "propertyNames": {
+        "description": "Classes of environment files; component digests are computed per class.",
+        "enum": [
+          "TASK_DEFINITION",
+          "INSTRUCTION",
+          "GRADER",
+          "TESTS",
+          "REFERENCE_SOLUTION",
+          "RUNTIME_IMAGE",
+          "RUNTIME_TOPOLOGY",
+          "ORACLE",
+          "SPEC",
+          "DATA",
+          "OTHER"
+        ],
+        "title": "ComponentClass",
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "environment_id": {
+      "maxLength": 32,
+      "pattern": "^env_[0-9a-f]{16}$",
+      "type": "string"
+    },
+    "error": {
+      "additionalProperties": false,
+      "description": "The ``error`` object inside an ``isError`` tool result.",
+      "properties": {
+        "code": {
+          "enum": [
+            "INVALID_ARGUMENT",
+            "INVALID_SPEC",
+            "SPEC_NOT_APPROVED",
+            "UNSUPPORTED_ENVIRONMENT",
+            "UNSUPPORTED_CAPABILITY",
+            "MISSING_ORACLE",
+            "EXECUTION_BACKEND_UNAVAILABLE",
+            "AUTHORIZATION_REQUIRED",
+            "SCOPE_VIOLATION",
+            "BUDGET_EXHAUSTED",
+            "AUDIT_CANCELLED",
+            "EVIDENCE_INCOMPLETE",
+            "NOT_FOUND",
+            "HANDLE_EXPIRED",
+            "CONFLICT",
+            "STORE_INTEGRITY_ERROR",
+            "INPUT_TOO_LARGE",
+            "INTERNAL_ERROR"
+          ],
+          "title": "ErrorCode",
+          "type": "string"
+        },
+        "correlation_id": {
+          "maxLength": 32,
+          "pattern": "^cor_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+          "type": "string"
+        },
+        "fields": {
+          "default": [],
+          "items": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "message": {
+          "maxLength": 500,
+          "type": "string"
+        },
+        "next_actions": {
+          "default": [],
+          "items": {
+            "additionalProperties": false,
+            "description": "A call Boundary permits next. ``requires_user`` marks approval or consent steps.",
+            "properties": {
+              "arguments": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  ]
+                },
+                "maxProperties": 16,
+                "propertyNames": {
+                  "maxLength": 64
+                },
+                "type": "object"
+              },
+              "requires_user": {
+                "default": false,
+                "type": "boolean"
+              },
+              "tool": {
+                "maxLength": 48,
+                "pattern": "^(boundary_[a-z_]{2,40}|cli)$",
+                "type": "string"
+              },
+              "why": {
+                "maxLength": 240,
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "why"
+            ],
+            "title": "NextAction",
+            "type": "object"
+          },
+          "maxItems": 5,
+          "type": "array"
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ],
+      "title": "ErrorInfo",
+      "type": "object"
+    },
+    "known_unknowns": {
+      "items": {
+        "maxLength": 280,
+        "type": "string"
+      },
+      "maxItems": 200,
+      "type": "array"
+    },
+    "next_actions": {
+      "items": {
+        "additionalProperties": false,
+        "description": "A call Boundary permits next. ``requires_user`` marks approval or consent steps.",
+        "properties": {
+          "arguments": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "maxProperties": 16,
+            "propertyNames": {
+              "maxLength": 64
+            },
+            "type": "object"
+          },
+          "requires_user": {
+            "default": false,
+            "type": "boolean"
+          },
+          "tool": {
+            "maxLength": 48,
+            "pattern": "^(boundary_[a-z_]{2,40}|cli)$",
+            "type": "string"
+          },
+          "why": {
+            "maxLength": 240,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tool",
+          "why"
+        ],
+        "title": "NextAction",
+        "type": "object"
+      },
+      "maxItems": 5,
+      "type": "array"
+    },
+    "resources": {
+      "default": [],
+      "items": {
+        "maxLength": 261,
+        "pattern": "^boundary://[A-Za-z0-9_./{}?=&%-]{1,250}$",
+        "type": "string"
+      },
+      "maxItems": 10,
+      "type": "array"
+    },
+    "spec": {
+      "additionalProperties": false,
+      "properties": {
+        "found": {
+          "type": "boolean"
+        },
+        "path": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "spec_id": {
+          "maxLength": 32,
+          "pattern": "^spec_[0-9a-f]{16}$",
+          "type": "string"
+        },
+        "status": {
+          "description": "BoundarySpec approval state. Only ``APPROVED`` can support a claim.",
+          "enum": [
+            "APPROVED",
+            "PARTIALLY_APPROVED",
+            "DRAFT",
+            "STALE",
+            "ABSENT",
+            "INVALID"
+          ],
+          "title": "SpecStatus",
+          "type": "string"
+        }
+      },
+      "required": [
+        "found",
+        "status"
+      ],
+      "title": "SpecPresence",
+      "type": "object"
+    },
+    "subject": {
+      "additionalProperties": false,
+      "description": "Concise subject binding returned by tools.",
+      "properties": {
+        "adapter": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "adapter_version": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "boundary_version": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "environment_id": {
+          "maxLength": 32,
+          "pattern": "^env_[0-9a-f]{16}$",
+          "type": "string"
+        },
+        "execution_backend": {
+          "maxLength": 128,
+          "type": "string"
+        },
+        "spec_id": {
+          "maxLength": 32,
+          "pattern": "^spec_[0-9a-f]{16}$",
+          "type": "string"
+        },
+        "spec_status": {
+          "description": "BoundarySpec approval state. Only ``APPROVED`` can support a claim.",
+          "enum": [
+            "APPROVED",
+            "PARTIALLY_APPROVED",
+            "DRAFT",
+            "STALE",
+            "ABSENT",
+            "INVALID"
+          ],
+          "title": "SpecStatus",
+          "type": "string"
+        },
+        "task_ids": {
+          "default": [],
+          "items": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "maxItems": 500,
+          "type": "array"
+        }
+      },
+      "required": [
+        "environment_id",
+        "spec_status",
+        "adapter",
+        "boundary_version"
+      ],
+      "title": "SubjectSummary",
+      "type": "object"
+    }
+  },
+  "title": "boundary_inspect output",
+  "type": "object"
+}

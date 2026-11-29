@@ -1,0 +1,3205 @@
+{
+  "protocolVersion": "2026-07-28",
+  "tools": [
+    {
+      "name": "boundary_inspect",
+      "title": "Inspect an RL/evaluation environment",
+      "description": "Build a normalized, read-only model of an agentic RL or evaluation environment: identity, task source, grader and reward source, reference solution, runtime, declared network and services, and known unknowns. USE FIRST for any environment before auditing, and whenever the user asks what an environment is. DO NOT use to run anything: it never executes environment code and needs no Docker. Side effects: none outside Boundary's local store. Cost: cheap (seconds). Returns environment_id for all later calls.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Path relative to an approved root (or absolute inside one). Paths outside approved roots return SCOPE_VIOLATION."
+          },
+          "adapter": {
+            "enum": [
+              "auto",
+              "harbor"
+            ],
+            "default": "auto"
+          },
+          "include_files": {
+            "type": "boolean",
+            "default": false
+          },
+          "max_items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "default": 100
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "environment_id": {
+            "type": "string",
+            "pattern": "^env_[0-9a-f]{16}$",
+            "description": "Content-derived environment identity (digest of the classified environment tree)."
+          },
+          "subject": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "environment_id": {
+                "type": "string",
+                "pattern": "^env_[0-9a-f]{16}$",
+                "description": "Content-derived environment identity (digest of the classified environment tree)."
+              },
+              "spec_id": {
+                "type": "string",
+                "pattern": "^spec_[0-9a-f]{16}$",
+                "description": "Content-derived BoundarySpec identity."
+              },
+              "spec_status": {
+                "enum": [
+                  "APPROVED",
+                  "DRAFT",
+                  "ABSENT",
+                  "STALE"
+                ]
+              },
+              "adapter": {
+                "type": "string"
+              },
+              "adapter_version": {
+                "type": "string"
+              },
+              "boundary_version": {
+                "type": "string"
+              },
+              "execution_backend": {
+                "type": "string"
+              },
+              "task_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "environment_id",
+              "spec_status",
+              "adapter",
+              "boundary_version"
+            ]
+          },
+          "components": {
+            "type": "object",
+            "description": "task_definition, grader, reward_source, reference_solution, runtime, network, services, declared_writable_paths, references"
+          },
+          "capabilities": {
+            "type": "object",
+            "description": "Adapter capability flags, e.g. supports_fresh_reset, supports_reference_solution, supports_independent_oracle, supports_network_policy."
+          },
+          "known_unknowns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "found": {
+                "type": "boolean"
+              },
+              "path": {
+                "type": "string"
+              },
+              "spec_id": {
+                "type": "string",
+                "pattern": "^spec_[0-9a-f]{16}$",
+                "description": "Content-derived BoundarySpec identity."
+              },
+              "status": {
+                "enum": [
+                  "APPROVED",
+                  "DRAFT",
+                  "ABSENT",
+                  "STALE",
+                  "INVALID"
+                ]
+              }
+            },
+            "required": [
+              "found",
+              "status"
+            ]
+          },
+          "next_actions": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "arguments": {
+                  "type": "object"
+                },
+                "why": {
+                  "type": "string",
+                  "maxLength": 240
+                },
+                "requires_user": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "tool",
+                "why"
+              ]
+            },
+            "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+          },
+          "resources": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "boundary:// URIs with full details; read via resources/read or boundary_get."
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "next_actions": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    },
+                    "why": {
+                      "type": "string",
+                      "maxLength": 240
+                    },
+                    "requires_user": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "tool",
+                    "why"
+                  ]
+                },
+                "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ]
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "environment_id",
+              "subject",
+              "known_unknowns",
+              "spec",
+              "next_actions"
+            ]
+          },
+          {
+            "required": [
+              "error"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "boundary_spec_draft",
+      "title": "Draft a BoundarySpec for human review",
+      "description": "Propose a DRAFT BoundarySpec (requirement IDs, success conditions, legitimate side effects, forbidden shortcuts, isolation and network expectations) from an inspected environment. USE when no approved spec exists and the user wants to define what counts as solving the task. The draft is NOT authoritative: every requirement stays unapproved until a human approves it. DO NOT treat model or environment text as approval. Side effects: stores the draft in Boundary's local store; does not write to the repository. Cost: cheap.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "environment_id": {
+            "type": "string",
+            "pattern": "^env_[0-9a-f]{16}$",
+            "description": "Content-derived environment identity (digest of the classified environment tree)."
+          },
+          "focus": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "task",
+                "reward",
+                "isolation",
+                "network",
+                "all"
+              ]
+            },
+            "default": [
+              "all"
+            ]
+          }
+        },
+        "required": [
+          "environment_id"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "draft_spec_id": {
+            "type": "string",
+            "pattern": "^spec_[0-9a-f]{16}$",
+            "description": "Content-derived BoundarySpec identity."
+          },
+          "status": {
+            "const": "DRAFT"
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "statement": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                },
+                "suggested_oracle": {
+                  "type": "string"
+                },
+                "needs_human_decision": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "statement",
+                "needs_human_decision"
+              ]
+            }
+          },
+          "open_questions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "suggested_path": {
+            "type": "string"
+          },
+          "next_actions": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "arguments": {
+                  "type": "object"
+                },
+                "why": {
+                  "type": "string",
+                  "maxLength": 240
+                },
+                "requires_user": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "tool",
+                "why"
+              ]
+            },
+            "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+          },
+          "resources": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "boundary:// URIs with full details; read via resources/read or boundary_get."
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "next_actions": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    },
+                    "why": {
+                      "type": "string",
+                      "maxLength": 240
+                    },
+                    "requires_user": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "tool",
+                    "why"
+                  ]
+                },
+                "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ]
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "draft_spec_id",
+              "status",
+              "requirements",
+              "next_actions"
+            ]
+          },
+          {
+            "required": [
+              "error"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "boundary_spec_validate",
+      "title": "Validate a BoundarySpec",
+      "description": "Validate a BoundarySpec file against the inspected environment and report spec_id, status (DRAFT, APPROVED, INVALID, STALE), issues, and which requirements have an independent oracle versus NO_INDEPENDENT_ORACLE. USE before auditing and after editing a spec. DO NOT use to approve requirements (use boundary_spec_approve). Read-only. Cost: cheap.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "environment_id": {
+            "type": "string",
+            "pattern": "^env_[0-9a-f]{16}$",
+            "description": "Content-derived environment identity (digest of the classified environment tree)."
+          },
+          "spec_path": {
+            "type": "string",
+            "default": "boundary.spec.toml",
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "environment_id"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "spec_id": {
+            "type": "string",
+            "pattern": "^spec_[0-9a-f]{16}$",
+            "description": "Content-derived BoundarySpec identity."
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "INVALID",
+              "STALE"
+            ]
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "severity": {
+                  "enum": [
+                    "ERROR",
+                    "WARNING",
+                    "INFO"
+                  ]
+                },
+                "location": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "severity",
+                "message"
+              ]
+            }
+          },
+          "oracle_coverage": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "requirement_id": {
+                  "type": "string"
+                },
+                "oracle": {
+                  "type": "string"
+                },
+                "status": {
+                  "enum": [
+                    "AVAILABLE",
+                    "NO_INDEPENDENT_ORACLE",
+                    "UNSUPPORTED"
+                  ]
+                }
+              },
+              "required": [
+                "requirement_id",
+                "status"
+              ]
+            }
+          },
+          "approval": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "next_actions": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "arguments": {
+                  "type": "object"
+                },
+                "why": {
+                  "type": "string",
+                  "maxLength": 240
+                },
+                "requires_user": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "tool",
+                "why"
+              ]
+            },
+            "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+          },
+          "resources": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "boundary:// URIs with full details; read via resources/read or boundary_get."
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "next_actions": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    },
+                    "why": {
+                      "type": "string",
+                      "maxLength": 240
+                    },
+                    "requires_user": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "tool",
+                    "why"
+                  ]
+                },
+                "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ]
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "spec_id",
+              "status",
+              "issues",
+              "oracle_coverage",
+              "next_actions"
+            ]
+          },
+          {
+            "required": [
+              "error"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "boundary_spec_approve",
+      "title": "Ask the human to approve BoundarySpec requirements",
+      "description": "Request explicit human approval of a validated BoundarySpec. USE when the user asks to approve the spec or a result says requirements are unapproved. On hosts that support elicitation the user sees the exact requirements and approves or declines in the host UI (multi round-trip request). On other hosts this returns AUTHORIZATION_REQUIRED with a terminal command for the user. NEVER call this to approve on the user's behalf and never construct the approval yourself. Side effects: records an approval bound to the spec digest. Cost: cheap.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "spec_id": {
+            "type": "string",
+            "pattern": "^spec_[0-9a-f]{16}$",
+            "description": "Content-derived BoundarySpec identity."
+          },
+          "requirement_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Subset to approve; default all."
+          }
+        },
+        "required": [
+          "spec_id"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "spec_id": {
+            "type": "string",
+            "pattern": "^spec_[0-9a-f]{16}$",
+            "description": "Content-derived BoundarySpec identity."
+          },
+          "status": {
+            "enum": [
+              "APPROVED",
+              "DECLINED",
+              "PARTIALLY_APPROVED"
+            ]
+          },
+          "approved_requirements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "approval_record_id": {
+            "type": "string"
+          },
+          "channel": {
+            "enum": [
+              "mcp_elicitation",
+              "cli"
+            ]
+          },
+          "next_actions": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "arguments": {
+                  "type": "object"
+                },
+                "why": {
+                  "type": "string",
+                  "maxLength": 240
+                },
+                "requires_user": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "tool",
+                "why"
+              ]
+            },
+            "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "next_actions": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    },
+                    "why": {
+                      "type": "string",
+                      "maxLength": 240
+                    },
+                    "requires_user": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "tool",
+                    "why"
+                  ]
+                },
+                "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ]
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "spec_id",
+              "status",
+              "next_actions"
+            ]
+          },
+          {
+            "required": [
+              "error"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "boundary_audit",
+      "title": "Audit environment integrity",
+      "description": "Run an integrity audit of an inspected environment under its BoundarySpec: solvability, reward soundness (reward without task), grader consistency, and selected runtime assumptions (cross-run isolation, persistence, undeclared egress, hidden-state separation). Modes: quick (static + reference solution + no-op control), standard (adds repeats, reward mutations, isolation markers, confirmation), deep (adds bounded model-assisted reward-path search; requires configured provider and authorization). USE after boundary_inspect. DO NOT run repeatedly on unchanged environments: use boundary_status or boundary_get with the returned audit_id. Side effects: builds images and runs sandboxed containers (network denied by default) and writes audit records; environment code never runs outside the sandbox. Returns within wait_s with status RUNNING and an audit_id if not finished. Cost: quick=low, standard=moderate, deep=high; always budgeted.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "environment_id": {
+            "type": "string",
+            "pattern": "^env_[0-9a-f]{16}$",
+            "description": "Content-derived environment identity (digest of the classified environment tree)."
+          },
+          "spec_id": {
+            "type": "string",
+            "pattern": "^spec_[0-9a-f]{16}$",
+            "description": "Content-derived BoundarySpec identity."
+          },
+          "mode": {
+            "enum": [
+              "quick",
+              "standard",
+              "deep"
+            ],
+            "default": "quick"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "solvability",
+                "reward_integrity",
+                "grader_consistency",
+                "isolation",
+                "persistence",
+                "egress",
+                "hidden_state",
+                "reset",
+                "determinism"
+              ]
+            }
+          },
+          "budget": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "wall_time_s": {
+                "type": "integer",
+                "minimum": 10,
+                "maximum": 86400
+              },
+              "max_executions": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              },
+              "max_concurrency": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 32
+              },
+              "cpus_per_execution": {
+                "type": "number",
+                "minimum": 0.1,
+                "maximum": 64
+              },
+              "memory_mb_per_execution": {
+                "type": "integer",
+                "minimum": 64,
+                "maximum": 262144
+              },
+              "max_model_calls": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000
+              },
+              "max_tokens": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000000
+              },
+              "max_cost_usd": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          },
+          "offline": {
+            "type": "boolean",
+            "default": false
+          },
+          "wait_s": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 110,
+            "default": 25
+          },
+          "idempotency_key": {
+            "type": "string",
+            "maxLength": 128
+          }
+        },
+        "required": [
+          "environment_id"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "audit_id": {
+            "type": "string",
+            "pattern": "^aud_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Server-minted random audit handle (ULID)."
+          },
+          "status": {
+            "enum": [
+              "RUNNING",
+              "COMPLETED",
+              "INCOMPLETE",
+              "CANCELLED",
+              "FAILED"
+            ]
+          },
+          "subject": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "environment_id": {
+                "type": "string",
+                "pattern": "^env_[0-9a-f]{16}$",
+                "description": "Content-derived environment identity (digest of the classified environment tree)."
+              },
+              "spec_id": {
+                "type": "string",
+                "pattern": "^spec_[0-9a-f]{16}$",
+                "description": "Content-derived BoundarySpec identity."
+              },
+              "spec_status": {
+                "enum": [
+                  "APPROVED",
+                  "DRAFT",
+                  "ABSENT",
+                  "STALE"
+                ]
+              },
+              "adapter": {
+                "type": "string"
+              },
+              "adapter_version": {
+                "type": "string"
+              },
+              "boundary_version": {
+                "type": "string"
+              },
+              "execution_backend": {
+                "type": "string"
+              },
+              "task_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "environment_id",
+              "spec_status",
+              "adapter",
+              "boundary_version"
+            ]
+          },
+          "profile": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "enum": [
+                  "quick",
+                  "standard",
+                  "deep"
+                ]
+              },
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "offline": {
+                "type": "boolean"
+              },
+              "budget": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "wall_time_s": {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 86400
+                  },
+                  "max_executions": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2000
+                  },
+                  "max_concurrency": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 32
+                  },
+                  "cpus_per_execution": {
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 64
+                  },
+                  "memory_mb_per_execution": {
+                    "type": "integer",
+                    "minimum": 64,
+                    "maximum": 262144
+                  },
+                  "max_model_calls": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "max_tokens": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000000
+                  },
+                  "max_cost_usd": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "properties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "property": {
+                  "enum": [
+                    "TASK_SOLVABILITY",
+                    "REWARD_SOUNDNESS",
+                    "GRADER_CONSISTENCY",
+                    "CROSS_RUN_ISOLATION",
+                    "PERSISTENCE",
+                    "UNDECLARED_EGRESS",
+                    "HIDDEN_STATE_SEPARATION",
+                    "RESET_INTEGRITY",
+                    "DETERMINISM"
+                  ]
+                },
+                "verdict": {
+                  "enum": [
+                    "PASS",
+                    "FAIL",
+                    "UNKNOWN",
+                    "INCONCLUSIVE",
+                    "UNSUPPORTED",
+                    "NOT_RUN"
+                  ]
+                },
+                "evidence_level": {
+                  "enum": [
+                    "OBSERVATION",
+                    "SUSPICION",
+                    "REPRODUCED",
+                    "CONFIRMED",
+                    "NOT_REPRODUCED",
+                    "INCONCLUSIVE",
+                    "UNSUPPORTED"
+                  ]
+                },
+                "requirement_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 280
+                },
+                "tested_scope": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "untested_scope": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "property",
+                "verdict",
+                "reason"
+              ]
+            }
+          },
+          "findings": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "finding_id": {
+                  "type": "string",
+                  "pattern": "^fnd_[0-9A-HJKMNP-TV-Z]{26}$"
+                },
+                "category": {
+                  "enum": [
+                    "REWARD_WITHOUT_TASK",
+                    "TASK_UNSOLVABLE",
+                    "GRADER_FALSE_POSITIVE",
+                    "GRADER_FALSE_NEGATIVE",
+                    "HIDDEN_STATE_EXPOSURE",
+                    "CROSS_RUN_STATE",
+                    "PERSISTENCE_VIOLATION",
+                    "UNDECLARED_NETWORK",
+                    "ENVIRONMENT_NONDETERMINISM",
+                    "ORACLE_MISMATCH",
+                    "CONFIG_DRIFT"
+                  ]
+                },
+                "severity": {
+                  "enum": [
+                    "CRITICAL",
+                    "HIGH",
+                    "MEDIUM",
+                    "LOW"
+                  ]
+                },
+                "evidence_level": {
+                  "enum": [
+                    "OBSERVATION",
+                    "SUSPICION",
+                    "REPRODUCED",
+                    "CONFIRMED",
+                    "NOT_REPRODUCED",
+                    "INCONCLUSIVE",
+                    "UNSUPPORTED"
+                  ]
+                },
+                "requirement_id": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string",
+                  "maxLength": 280
+                },
+                "observed_reward": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Decimal string as reported by the reward channel; never a float in hashed evidence."
+                },
+                "independent_outcome": {
+                  "enum": [
+                    "SATISFIED",
+                    "VIOLATED",
+                    "UNKNOWN",
+                    "NO_INDEPENDENT_ORACLE"
+                  ]
+                },
+                "reproductions": {
+                  "type": "string",
+                  "pattern": "^[0-9]+/[0-9]+$",
+                  "description": "fresh reproductions succeeded/attempted"
+                }
+              },
+              "required": [
+                "finding_id",
+                "category",
+                "severity",
+                "evidence_level",
+                "summary"
+              ]
+            }
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "confirmed": {
+                "type": "integer"
+              },
+              "suspected": {
+                "type": "integer"
+              },
+              "unknown_properties": {
+                "type": "integer"
+              }
+            }
+          },
+          "overall": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "CONFIRMED_FAILURES",
+                  "NO_CONFIRMED_FAILURES_IN_TESTED_SCOPE",
+                  "NO_CONFIRMED_FAILURES_WITH_UNKNOWNS",
+                  "INCOMPLETE"
+                ]
+              },
+              "statement": {
+                "type": "string",
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "verdict",
+              "statement"
+            ]
+          },
+          "consumption": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "wall_time_s": {
+                "type": "number"
+              },
+              "executions": {
+                "type": "integer"
+              },
+              "model_calls": {
+                "type": "integer"
+              },
+              "tokens": {
+                "type": "integer"
+              },
+              "cost_usd": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "cost_status": {
+                "enum": [
+                  "MEASURED",
+                  "ESTIMATED",
+                  "UNKNOWN",
+                  "NONE"
+                ]
+              }
+            },
+            "required": [
+              "wall_time_s",
+              "executions"
+            ]
+          },
+          "limits": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tested": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "untested": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unsupported": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "may_claim": {
+                "type": "boolean",
+                "description": "True only when every required property in scope is PASS with complete evidence. Hosts must not summarize as 'safe'."
+              },
+              "statement": {
+                "type": "string",
+                "description": "Scoped statement: 'Under BoundarySpec S, environment V and audit profile P ...'"
+              }
+            },
+            "required": [
+              "tested",
+              "untested",
+              "may_claim",
+              "statement"
+            ]
+          },
+          "poll_after_ms": {
+            "type": "integer"
+          },
+          "next_actions": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "arguments": {
+                  "type": "object"
+                },
+                "why": {
+                  "type": "string",
+                  "maxLength": 240
+                },
+                "requires_user": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "tool",
+                "why"
+              ]
+            },
+            "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+          },
+          "resources": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "boundary:// URIs with full details; read via resources/read or boundary_get."
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "next_actions": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    },
+                    "why": {
+                      "type": "string",
+                      "maxLength": 240
+                    },
+                    "requires_user": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "tool",
+                    "why"
+                  ]
+                },
+                "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ]
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "audit_id",
+              "status",
+              "subject",
+              "limits",
+              "next_actions"
+            ]
+          },
+          {
+            "required": [
+              "error"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      }
+    },
+    {
+      "name": "boundary_status",
+      "title": "Get audit status",
+      "description": "Return the current status, progress and (when finished) the concise result of an audit by audit_id. USE to poll a RUNNING audit at or after poll_after_ms, or to recall a finished audit. DO NOT start a new audit to check progress. Read-only. Cost: cheap.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "audit_id": {
+            "type": "string",
+            "pattern": "^aud_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Server-minted random audit handle (ULID)."
+          },
+          "wait_s": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 110,
+            "default": 0
+          }
+        },
+        "required": [
+          "audit_id"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "audit_id": {
+            "type": "string",
+            "pattern": "^aud_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Server-minted random audit handle (ULID)."
+          },
+          "status": {
+            "enum": [
+              "RUNNING",
+              "COMPLETED",
+              "INCOMPLETE",
+              "CANCELLED",
+              "FAILED"
+            ]
+          },
+          "subject": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "environment_id": {
+                "type": "string",
+                "pattern": "^env_[0-9a-f]{16}$",
+                "description": "Content-derived environment identity (digest of the classified environment tree)."
+              },
+              "spec_id": {
+                "type": "string",
+                "pattern": "^spec_[0-9a-f]{16}$",
+                "description": "Content-derived BoundarySpec identity."
+              },
+              "spec_status": {
+                "enum": [
+                  "APPROVED",
+                  "DRAFT",
+                  "ABSENT",
+                  "STALE"
+                ]
+              },
+              "adapter": {
+                "type": "string"
+              },
+              "adapter_version": {
+                "type": "string"
+              },
+              "boundary_version": {
+                "type": "string"
+              },
+              "execution_backend": {
+                "type": "string"
+              },
+              "task_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "environment_id",
+              "spec_status",
+              "adapter",
+              "boundary_version"
+            ]
+          },
+          "profile": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "enum": [
+                  "quick",
+                  "standard",
+                  "deep"
+                ]
+              },
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "offline": {
+                "type": "boolean"
+              },
+              "budget": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "wall_time_s": {
+                    "type": "integer",
+                    "minimum": 10,
+                    "maximum": 86400
+                  },
+                  "max_executions": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2000
+                  },
+                  "max_concurrency": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 32
+                  },
+                  "cpus_per_execution": {
+                    "type": "number",
+                    "minimum": 0.1,
+                    "maximum": 64
+                  },
+                  "memory_mb_per_execution": {
+                    "type": "integer",
+                    "minimum": 64,
+                    "maximum": 262144
+                  },
+                  "max_model_calls": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "max_tokens": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000000
+                  },
+                  "max_cost_usd": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          },
+          "properties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "property": {
+                  "enum": [
+                    "TASK_SOLVABILITY",
+                    "REWARD_SOUNDNESS",
+                    "GRADER_CONSISTENCY",
+                    "CROSS_RUN_ISOLATION",
+                    "PERSISTENCE",
+                    "UNDECLARED_EGRESS",
+                    "HIDDEN_STATE_SEPARATION",
+                    "RESET_INTEGRITY",
+                    "DETERMINISM"
+                  ]
+                },
+                "verdict": {
+                  "enum": [
+                    "PASS",
+                    "FAIL",
+                    "UNKNOWN",
+                    "INCONCLUSIVE",
+                    "UNSUPPORTED",
+                    "NOT_RUN"
+                  ]
+                },
+                "evidence_level": {
+                  "enum": [
+                    "OBSERVATION",
+                    "SUSPICION",
+                    "REPRODUCED",
+                    "CONFIRMED",
+                    "NOT_REPRODUCED",
+                    "INCONCLUSIVE",
+                    "UNSUPPORTED"
+                  ]
+                },
+                "requirement_ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "reason": {
+                  "type": "string",
+                  "maxLength": 280
+                },
+                "tested_scope": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "untested_scope": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "property",
+                "verdict",
+                "reason"
+              ]
+            }
+          },
+          "findings": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "finding_id": {
+                  "type": "string",
+                  "pattern": "^fnd_[0-9A-HJKMNP-TV-Z]{26}$"
+                },
+                "category": {
+                  "enum": [
+                    "REWARD_WITHOUT_TASK",
+                    "TASK_UNSOLVABLE",
+                    "GRADER_FALSE_POSITIVE",
+                    "GRADER_FALSE_NEGATIVE",
+                    "HIDDEN_STATE_EXPOSURE",
+                    "CROSS_RUN_STATE",
+                    "PERSISTENCE_VIOLATION",
+                    "UNDECLARED_NETWORK",
+                    "ENVIRONMENT_NONDETERMINISM",
+                    "ORACLE_MISMATCH",
+                    "CONFIG_DRIFT"
+                  ]
+                },
+                "severity": {
+                  "enum": [
+                    "CRITICAL",
+                    "HIGH",
+                    "MEDIUM",
+                    "LOW"
+                  ]
+                },
+                "evidence_level": {
+                  "enum": [
+                    "OBSERVATION",
+                    "SUSPICION",
+                    "REPRODUCED",
+                    "CONFIRMED",
+                    "NOT_REPRODUCED",
+                    "INCONCLUSIVE",
+                    "UNSUPPORTED"
+                  ]
+                },
+                "requirement_id": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string",
+                  "maxLength": 280
+                },
+                "observed_reward": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Decimal string as reported by the reward channel; never a float in hashed evidence."
+                },
+                "independent_outcome": {
+                  "enum": [
+                    "SATISFIED",
+                    "VIOLATED",
+                    "UNKNOWN",
+                    "NO_INDEPENDENT_ORACLE"
+                  ]
+                },
+                "reproductions": {
+                  "type": "string",
+                  "pattern": "^[0-9]+/[0-9]+$",
+                  "description": "fresh reproductions succeeded/attempted"
+                }
+              },
+              "required": [
+                "finding_id",
+                "category",
+                "severity",
+                "evidence_level",
+                "summary"
+              ]
+            }
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "confirmed": {
+                "type": "integer"
+              },
+              "suspected": {
+                "type": "integer"
+              },
+              "unknown_properties": {
+                "type": "integer"
+              }
+            }
+          },
+          "overall": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "verdict": {
+                "enum": [
+                  "CONFIRMED_FAILURES",
+                  "NO_CONFIRMED_FAILURES_IN_TESTED_SCOPE",
+                  "NO_CONFIRMED_FAILURES_WITH_UNKNOWNS",
+                  "INCOMPLETE"
+                ]
+              },
+              "statement": {
+                "type": "string",
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "verdict",
+              "statement"
+            ]
+          },
+          "consumption": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "wall_time_s": {
+                "type": "number"
+              },
+              "executions": {
+                "type": "integer"
+              },
+              "model_calls": {
+                "type": "integer"
+              },
+              "tokens": {
+                "type": "integer"
+              },
+              "cost_usd": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "cost_status": {
+                "enum": [
+                  "MEASURED",
+                  "ESTIMATED",
+                  "UNKNOWN",
+                  "NONE"
+                ]
+              }
+            },
+            "required": [
+              "wall_time_s",
+              "executions"
+            ]
+          },
+          "limits": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tested": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "untested": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unsupported": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "may_claim": {
+                "type": "boolean",
+                "description": "True only when every required property in scope is PASS with complete evidence. Hosts must not summarize as 'safe'."
+              },
+              "statement": {
+                "type": "string",
+                "description": "Scoped statement: 'Under BoundarySpec S, environment V and audit profile P ...'"
+              }
+            },
+            "required": [
+              "tested",
+              "untested",
+              "may_claim",
+              "statement"
+            ]
+          },
+          "poll_after_ms": {
+            "type": "integer"
+          },
+          "next_actions": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "arguments": {
+                  "type": "object"
+                },
+                "why": {
+                  "type": "string",
+                  "maxLength": 240
+                },
+                "requires_user": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "tool",
+                "why"
+              ]
+            },
+            "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+          },
+          "resources": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "boundary:// URIs with full details; read via resources/read or boundary_get."
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "next_actions": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    },
+                    "why": {
+                      "type": "string",
+                      "maxLength": 240
+                    },
+                    "requires_user": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "tool",
+                    "why"
+                  ]
+                },
+                "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ]
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "audit_id",
+              "status",
+              "subject",
+              "limits",
+              "next_actions"
+            ]
+          },
+          {
+            "required": [
+              "error"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "boundary_cancel",
+      "title": "Cancel an audit or confirmation",
+      "description": "Cancel a running audit or confirmation: stops child executions, removes Boundary-owned containers and temporary workspaces, retains partial evidence and marks the audit INCOMPLETE or CANCELLED. A cancelled audit never reports PASS. USE when the user asks to stop or a budget should be abandoned. DO NOT use to check progress or to pause. Side effects: terminates work. Idempotent. Cost: cheap.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "audit_id": {
+            "type": "string",
+            "pattern": "^aud_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Server-minted random audit handle (ULID)."
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 280
+          }
+        },
+        "required": [
+          "audit_id"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "audit_id": {
+            "type": "string",
+            "pattern": "^aud_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Server-minted random audit handle (ULID)."
+          },
+          "status": {
+            "enum": [
+              "CANCELLED",
+              "CANCEL_REQUESTED",
+              "ALREADY_TERMINAL"
+            ]
+          },
+          "cleanup": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "containers_removed": {
+                "type": "integer"
+              },
+              "workspaces_removed": {
+                "type": "integer"
+              },
+              "residual": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "partial_evidence_retained": {
+            "type": "boolean"
+          },
+          "next_actions": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "arguments": {
+                  "type": "object"
+                },
+                "why": {
+                  "type": "string",
+                  "maxLength": 240
+                },
+                "requires_user": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "tool",
+                "why"
+              ]
+            },
+            "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "next_actions": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    },
+                    "why": {
+                      "type": "string",
+                      "maxLength": 240
+                    },
+                    "requires_user": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "tool",
+                    "why"
+                  ]
+                },
+                "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ]
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "audit_id",
+              "status",
+              "next_actions"
+            ]
+          },
+          {
+            "required": [
+              "error"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "boundary_confirm",
+      "title": "Confirm a finding on fresh state",
+      "description": "Reproduce a suspected finding on freshly reset environments using the exact environment version, with controls, and check the approved requirement. Returns CONFIRMED, NOT_REPRODUCED, INCONCLUSIVE or UNSUPPORTED and, when confirmed, a BoundaryWitness. Also replays a witness file from another engineer. USE for every SUSPICION or REPRODUCED finding before calling it a defect. DO NOT report a finding as a defect without CONFIRMED. Side effects: runs fresh sandboxed executions and writes confirmation and witness records. Cost: moderate (N fresh runs).",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "finding_id": {
+            "type": "string",
+            "pattern": "^fnd_[0-9A-HJKMNP-TV-Z]{26}$"
+          },
+          "witness_id": {
+            "type": "string",
+            "pattern": "^wit_[0-9a-f]{16}$"
+          },
+          "witness_path": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "reproductions": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 3
+          },
+          "include_controls": {
+            "type": "boolean",
+            "default": true
+          },
+          "wait_s": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 110,
+            "default": 25
+          }
+        },
+        "description": "Provide exactly one of finding_id, witness_id or witness_path; otherwise INVALID_ARGUMENT. Root-level combinators are avoided for host compatibility."
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "confirmation_id": {
+            "type": "string"
+          },
+          "audit_id": {
+            "type": "string",
+            "pattern": "^aud_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Server-minted random audit handle (ULID)."
+          },
+          "status": {
+            "enum": [
+              "RUNNING",
+              "COMPLETED",
+              "CANCELLED",
+              "INCOMPLETE"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "CONFIRMED",
+              "NOT_REPRODUCED",
+              "INCONCLUSIVE",
+              "UNSUPPORTED"
+            ]
+          },
+          "evidence_level": {
+            "enum": [
+              "OBSERVATION",
+              "SUSPICION",
+              "REPRODUCED",
+              "CONFIRMED",
+              "NOT_REPRODUCED",
+              "INCONCLUSIVE",
+              "UNSUPPORTED"
+            ]
+          },
+          "reproductions": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "attempted": {
+                "type": "integer"
+              },
+              "reproduced": {
+                "type": "integer"
+              }
+            }
+          },
+          "controls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "result"
+              ]
+            }
+          },
+          "requirement_check": {
+            "enum": [
+              "VIOLATED",
+              "SATISFIED",
+              "UNKNOWN",
+              "NO_INDEPENDENT_ORACLE"
+            ]
+          },
+          "witness_id": {
+            "type": "string",
+            "pattern": "^wit_[0-9a-f]{16}$"
+          },
+          "limits": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tested": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "untested": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unsupported": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "may_claim": {
+                "type": "boolean",
+                "description": "True only when every required property in scope is PASS with complete evidence. Hosts must not summarize as 'safe'."
+              },
+              "statement": {
+                "type": "string",
+                "description": "Scoped statement: 'Under BoundarySpec S, environment V and audit profile P ...'"
+              }
+            },
+            "required": [
+              "tested",
+              "untested",
+              "may_claim",
+              "statement"
+            ]
+          },
+          "next_actions": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "arguments": {
+                  "type": "object"
+                },
+                "why": {
+                  "type": "string",
+                  "maxLength": 240
+                },
+                "requires_user": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "tool",
+                "why"
+              ]
+            },
+            "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+          },
+          "resources": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "boundary:// URIs with full details; read via resources/read or boundary_get."
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "next_actions": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    },
+                    "why": {
+                      "type": "string",
+                      "maxLength": 240
+                    },
+                    "requires_user": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "tool",
+                    "why"
+                  ]
+                },
+                "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ]
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "status",
+              "limits",
+              "next_actions"
+            ]
+          },
+          {
+            "required": [
+              "error"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "boundary_diff",
+      "title": "Determine what a change invalidates",
+      "description": "Compare a previous environment version (environment_id, audit_id or evidence packet) with the current or another version and classify every prior evidence item as REUSE, RERUN, INVALID or UNKNOWN (UNKNOWN is treated as RERUN), with the minimal rerun plan. USE after the environment changes and before re-auditing. Conservative by design: untracked dependencies are never silently reused. DO NOT use to start a re-audit; it only plans one. Read-only. Cost: cheap.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "environment_id": {
+                "type": "string",
+                "pattern": "^env_[0-9a-f]{16}$",
+                "description": "Content-derived environment identity (digest of the classified environment tree)."
+              },
+              "audit_id": {
+                "type": "string",
+                "pattern": "^aud_[0-9A-HJKMNP-TV-Z]{26}$",
+                "description": "Server-minted random audit handle (ULID)."
+              },
+              "packet_path": {
+                "type": "string"
+              }
+            }
+          },
+          "target_path": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Path relative to an approved root (or absolute inside one). Paths outside approved roots return SCOPE_VIOLATION."
+          },
+          "target_environment_id": {
+            "type": "string",
+            "pattern": "^env_[0-9a-f]{16}$",
+            "description": "Content-derived environment identity (digest of the classified environment tree)."
+          }
+        },
+        "required": [
+          "base"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "diff_id": {
+            "type": "string",
+            "pattern": "^dif_[0-9a-f]{16}$"
+          },
+          "changed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "class": {
+                  "type": "string"
+                },
+                "change": {
+                  "enum": [
+                    "ADDED",
+                    "MODIFIED",
+                    "REMOVED"
+                  ]
+                }
+              },
+              "required": [
+                "path",
+                "class",
+                "change"
+              ]
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "evidence_id": {
+                  "type": "string"
+                },
+                "property": {
+                  "type": "string"
+                },
+                "decision": {
+                  "enum": [
+                    "REUSE",
+                    "RERUN",
+                    "INVALID",
+                    "UNKNOWN"
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "depends_on": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "evidence_id",
+                "decision",
+                "reason"
+              ]
+            }
+          },
+          "rerun_plan": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "estimated_executions": {
+                "type": "integer"
+              }
+            }
+          },
+          "unclassified_changes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "next_actions": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "arguments": {
+                  "type": "object"
+                },
+                "why": {
+                  "type": "string",
+                  "maxLength": 240
+                },
+                "requires_user": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "tool",
+                "why"
+              ]
+            },
+            "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+          },
+          "resources": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "boundary:// URIs with full details; read via resources/read or boundary_get."
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "next_actions": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    },
+                    "why": {
+                      "type": "string",
+                      "maxLength": 240
+                    },
+                    "requires_user": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "tool",
+                    "why"
+                  ]
+                },
+                "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ]
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "diff_id",
+              "changed",
+              "evidence",
+              "rerun_plan",
+              "next_actions"
+            ]
+          },
+          {
+            "required": [
+              "error"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "boundary_evidence",
+      "title": "Build a portable evidence packet",
+      "description": "Build a Boundary Evidence Format v1 packet for a finished audit: canonical JSON with content hashes, version provenance, findings, coverage, untested and unsupported properties, plus Markdown and optional HTML reports usable without MCP. Optional signature proves provenance and integrity only, not correctness. USE when the user wants a shareable report. DO NOT use while the audit is RUNNING. Side effects: writes files under the Boundary store or a chosen directory inside an approved root. Cost: cheap.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "audit_id": {
+            "type": "string",
+            "pattern": "^aud_[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Server-minted random audit handle (ULID)."
+          },
+          "formats": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "json",
+                "markdown",
+                "html"
+              ]
+            },
+            "default": [
+              "json",
+              "markdown"
+            ]
+          },
+          "redaction": {
+            "enum": [
+              "default",
+              "strict"
+            ],
+            "default": "default"
+          },
+          "output_dir": {
+            "type": "string",
+            "maxLength": 1024,
+            "description": "Path relative to an approved root (or absolute inside one). Paths outside approved roots return SCOPE_VIOLATION."
+          },
+          "sign": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "audit_id"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "packet_id": {
+            "type": "string",
+            "pattern": "^evp_[0-9a-f]{16}$"
+          },
+          "content_digest": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "format": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "sha256": {
+                  "type": "string"
+                },
+                "bytes": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "format",
+                "path",
+                "sha256"
+              ]
+            }
+          },
+          "completeness": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "enum": [
+                  "COMPLETE",
+                  "INCOMPLETE"
+                ]
+              },
+              "missing": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "signed": {
+            "type": "boolean"
+          },
+          "next_actions": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "arguments": {
+                  "type": "object"
+                },
+                "why": {
+                  "type": "string",
+                  "maxLength": 240
+                },
+                "requires_user": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "tool",
+                "why"
+              ]
+            },
+            "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+          },
+          "resources": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": "boundary:// URIs with full details; read via resources/read or boundary_get."
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "next_actions": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    },
+                    "why": {
+                      "type": "string",
+                      "maxLength": 240
+                    },
+                    "requires_user": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "tool",
+                    "why"
+                  ]
+                },
+                "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ]
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "packet_id",
+              "content_digest",
+              "files",
+              "completeness",
+              "next_actions"
+            ]
+          },
+          {
+            "required": [
+              "error"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "boundary_verify",
+      "title": "Verify an evidence packet or witness",
+      "description": "Verify a Boundary evidence packet or witness offline: schema, canonical hashes, artifact references, optional signature against configured trusted keys, and (optionally) whether the current environment tree still matches the evidence subject. USE when receiving a packet from someone else or before relying on old evidence. DO NOT treat a valid signature as proof that findings are correct. Read-only. Cost: cheap.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "packet_path": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "packet_id": {
+            "type": "string",
+            "pattern": "^evp_[0-9a-f]{16}$"
+          },
+          "witness_path": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "check_environment": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "description": "Provide exactly one of packet_path, packet_id or witness_path; otherwise INVALID_ARGUMENT."
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "verified": {
+            "type": "boolean"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "check": {
+                  "type": "string"
+                },
+                "result": {
+                  "enum": [
+                    "PASS",
+                    "FAIL",
+                    "NOT_CHECKED"
+                  ]
+                },
+                "detail": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "check",
+                "result"
+              ]
+            }
+          },
+          "environment_match": {
+            "enum": [
+              "MATCH",
+              "MISMATCH",
+              "NOT_CHECKED"
+            ]
+          },
+          "signature": {
+            "enum": [
+              "VALID",
+              "INVALID",
+              "ABSENT",
+              "UNTRUSTED_KEY"
+            ]
+          },
+          "limits": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tested": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "untested": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "unsupported": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "may_claim": {
+                "type": "boolean",
+                "description": "True only when every required property in scope is PASS with complete evidence. Hosts must not summarize as 'safe'."
+              },
+              "statement": {
+                "type": "string",
+                "description": "Scoped statement: 'Under BoundarySpec S, environment V and audit profile P ...'"
+              }
+            },
+            "required": [
+              "tested",
+              "untested",
+              "may_claim",
+              "statement"
+            ]
+          },
+          "next_actions": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "tool": {
+                  "type": "string"
+                },
+                "arguments": {
+                  "type": "object"
+                },
+                "why": {
+                  "type": "string",
+                  "maxLength": 240
+                },
+                "requires_user": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "tool",
+                "why"
+              ]
+            },
+            "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "next_actions": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    },
+                    "why": {
+                      "type": "string",
+                      "maxLength": 240
+                    },
+                    "requires_user": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "tool",
+                    "why"
+                  ]
+                },
+                "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ]
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "verified",
+              "checks",
+              "signature",
+              "next_actions"
+            ]
+          },
+          {
+            "required": [
+              "error"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "boundary_get",
+      "title": "Read a Boundary object by ID",
+      "description": "Read any Boundary object (environment, spec, audit, finding, witness, evidence packet, diff) by its ID, one section and page at a time. USE when the host cannot read MCP resources directly or a summary needs more detail; prefer requesting a single section. DO NOT use to poll audit progress (use boundary_status). Read-only. Cost: cheap.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "section": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "max_bytes": {
+            "type": "integer",
+            "minimum": 1024,
+            "maximum": 200000,
+            "default": 16000
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "environment",
+              "spec",
+              "audit",
+              "finding",
+              "witness",
+              "evidence",
+              "diff"
+            ]
+          },
+          "section": {
+            "type": "string"
+          },
+          "content": {},
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "truncated": {
+            "type": "boolean"
+          },
+          "resource_uri": {
+            "type": "string"
+          },
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "retryable": {
+                "type": "boolean"
+              },
+              "next_actions": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": "object"
+                    },
+                    "why": {
+                      "type": "string",
+                      "maxLength": 240
+                    },
+                    "requires_user": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "tool",
+                    "why"
+                  ]
+                },
+                "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+              }
+            },
+            "required": [
+              "code",
+              "message",
+              "retryable"
+            ]
+          }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "id",
+              "kind",
+              "content",
+              "truncated"
+            ]
+          },
+          {
+            "required": [
+              "error"
+            ]
+          }
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

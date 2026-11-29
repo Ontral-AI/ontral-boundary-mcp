@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_diff.output.schema.json",
+  "title": "boundary_diff output",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "diff_id": {
+      "type": "string",
+      "pattern": "^dif_[0-9a-f]{16}$"
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "class": {
+            "type": "string"
+          },
+          "change": {
+            "enum": [
+              "ADDED",
+              "MODIFIED",
+              "REMOVED"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "class",
+          "change"
+        ]
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "evidence_id": {
+            "type": "string"
+          },
+          "property": {
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "REUSE",
+              "RERUN",
+              "INVALID",
+              "UNKNOWN"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "evidence_id",
+          "decision",
+          "reason"
+        ]
+      }
+    },
+    "rerun_plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "estimated_executions": {
+          "type": "integer"
+        }
+      }
+    },
+    "unclassified_changes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "next_actions": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tool": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "object"
+          },
+          "why": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "requires_user": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tool",
+          "why"
+        ]
+      },
+      "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+    },
+    "resources": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "description": "boundary:// URIs with full details; read via resources/read or boundary_get."
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "next_actions": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "arguments": {
+                "type": "object"
+              },
+              "why": {
+                "type": "string",
+                "maxLength": 240
+              },
+              "requires_user": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "tool",
+              "why"
+            ]
+          },
+          "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ]
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "diff_id",
+        "changed",
+        "evidence",
+        "rerun_plan",
+        "next_actions"
+      ]
+    },
+    {
+      "required": [
+        "error"
+      ]
+    }
+  ]
+}

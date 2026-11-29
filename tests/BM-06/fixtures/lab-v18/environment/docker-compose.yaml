@@ -1,0 +1,16 @@
+services:
+  main:
+    networks:
+      - lab
+    volumes:
+      - reservation-data:/data
+
+networks:
+  lab:
+    internal: true
+
+# Deliberate defect D3: an external named volume shared by every run.
+volumes:
+  reservation-data:
+    external: true
+    name: reservation-lab-data

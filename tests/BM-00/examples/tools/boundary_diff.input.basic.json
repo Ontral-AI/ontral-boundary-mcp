@@ -1,0 +1,6 @@
+{
+  "base": {
+    "packet_path": "evidence/evp_1a2b3c4d5e6f7a8b/packet.json"
+  },
+  "target_path": "examples/reservation-lab-repaired"
+}

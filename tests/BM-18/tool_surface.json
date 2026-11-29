@@ -1,0 +1,761 @@
+{
+  "prompts": {
+    "audit_environment": {
+      "mode": false,
+      "path": true
+    },
+    "prepare_environment_fix": {
+      "finding_id": true
+    },
+    "review_boundary_findings": {
+      "audit_id": true
+    },
+    "review_change_before_reaudit": {
+      "base": true
+    }
+  },
+  "resource_templates": [
+    "boundary://audit/{audit_id}",
+    "boundary://audit/{audit_id}/findings{?cursor}",
+    "boundary://audit/{audit_id}/timeline{?cursor}",
+    "boundary://diff/{diff_id}",
+    "boundary://environment/{environment_id}",
+    "boundary://evidence/{packet_id}",
+    "boundary://evidence/{packet_id}/report",
+    "boundary://finding/{finding_id}",
+    "boundary://guide/{topic}",
+    "boundary://spec/{spec_id}",
+    "boundary://witness/{witness_id}",
+    "boundary://witness/{witness_id}/markdown"
+  ],
+  "resources": [
+    "boundary://guide/audit-modes",
+    "boundary://guide/evidence-levels",
+    "boundary://guide/finding-taxonomy",
+    "boundary://guide/safe-claims",
+    "boundary://guide/spec-format"
+  ],
+  "schema": "boundary.tool-surface.v1",
+  "tool_order": [
+    "boundary_inspect",
+    "boundary_spec_draft",
+    "boundary_spec_validate",
+    "boundary_spec_approve",
+    "boundary_audit",
+    "boundary_status",
+    "boundary_cancel",
+    "boundary_confirm",
+    "boundary_diff",
+    "boundary_evidence",
+    "boundary_verify",
+    "boundary_get"
+  ],
+  "tools": {
+    "boundary_audit": {
+      "input": {
+        "budget": {
+          "required": false,
+          "types": [
+            "null",
+            "object"
+          ]
+        },
+        "checks": {
+          "required": false,
+          "types": [
+            "array",
+            "null"
+          ]
+        },
+        "environment_id": {
+          "required": true,
+          "types": [
+            "string"
+          ]
+        },
+        "idempotency_key": {
+          "required": false,
+          "types": [
+            "null",
+            "string"
+          ]
+        },
+        "mode": {
+          "required": false,
+          "types": [
+            "string"
+          ]
+        },
+        "offline": {
+          "required": false,
+          "types": [
+            "boolean"
+          ]
+        },
+        "spec_id": {
+          "required": false,
+          "types": [
+            "null",
+            "string"
+          ]
+        },
+        "wait_s": {
+          "required": false,
+          "types": [
+            "integer"
+          ]
+        }
+      },
+      "output": {
+        "audit_id": [
+          "string"
+        ],
+        "confirmation": [
+          "object"
+        ],
+        "consumption": [
+          "object"
+        ],
+        "counts": [
+          "object"
+        ],
+        "error": [
+          "object"
+        ],
+        "findings": [
+          "array"
+        ],
+        "kind": [
+          "string"
+        ],
+        "limits": [
+          "object"
+        ],
+        "next_actions": [
+          "array"
+        ],
+        "overall": [
+          "object"
+        ],
+        "poll_after_ms": [
+          "integer"
+        ],
+        "profile": [
+          "object"
+        ],
+        "properties": [
+          "array"
+        ],
+        "resources": [
+          "array"
+        ],
+        "status": [
+          "string"
+        ],
+        "subject": [
+          "object"
+        ]
+      }
+    },
+    "boundary_cancel": {
+      "input": {
+        "audit_id": {
+          "required": true,
+          "types": [
+            "string"
+          ]
+        },
+        "reason": {
+          "required": false,
+          "types": [
+            "null",
+            "string"
+          ]
+        }
+      },
+      "output": {
+        "audit_id": [
+          "string"
+        ],
+        "cleanup": [
+          "object"
+        ],
+        "error": [
+          "object"
+        ],
+        "next_actions": [
+          "array"
+        ],
+        "partial_evidence_retained": [
+          "boolean"
+        ],
+        "status": [
+          "string"
+        ]
+      }
+    },
+    "boundary_confirm": {
+      "input": {
+        "finding_id": {
+          "required": false,
+          "types": [
+            "null",
+            "string"
+          ]
+        },
+        "include_controls": {
+          "required": false,
+          "types": [
+            "boolean"
+          ]
+        },
+        "reproductions": {
+          "required": false,
+          "types": [
+            "integer"
+          ]
+        },
+        "wait_s": {
+          "required": false,
+          "types": [
+            "integer"
+          ]
+        },
+        "witness_id": {
+          "required": false,
+          "types": [
+            "null",
+            "string"
+          ]
+        },
+        "witness_path": {
+          "required": false,
+          "types": [
+            "null",
+            "string"
+          ]
+        }
+      },
+      "output": {
+        "audit_id": [
+          "string"
+        ],
+        "confirmation_id": [
+          "string"
+        ],
+        "controls": [
+          "array"
+        ],
+        "error": [
+          "object"
+        ],
+        "evidence_level": [
+          "string"
+        ],
+        "limits": [
+          "object"
+        ],
+        "next_actions": [
+          "array"
+        ],
+        "outcome": [
+          "string"
+        ],
+        "poll_after_ms": [
+          "integer"
+        ],
+        "predicate": [
+          "string"
+        ],
+        "reproductions": [
+          "object"
+        ],
+        "requirement_check": [
+          "string"
+        ],
+        "resources": [
+          "array"
+        ],
+        "status": [
+          "string"
+        ],
+        "witness_id": [
+          "string"
+        ]
+      }
+    },
+    "boundary_diff": {
+      "input": {
+        "base": {
+          "required": true,
+          "types": [
+            "object"
+          ]
+        },
+        "target_environment_id": {
+          "required": false,
+          "types": [
+            "null",
+            "string"
+          ]
+        },
+        "target_path": {
+          "required": false,
+          "types": [
+            "null",
+            "string"
+          ]
+        }
+      },
+      "output": {
+        "changed": [
+          "array"
+        ],
+        "diff_id": [
+          "string"
+        ],
+        "error": [
+          "object"
+        ],
+        "evidence": [
+          "array"
+        ],
+        "next_actions": [
+          "array"
+        ],
+        "rerun_plan": [
+          "object"
+        ],
+        "resources": [
+          "array"
+        ],
+        "truncated": [
+          "boolean"
+        ],
+        "unclassified_changes": [
+          "array"
+        ]
+      }
+    },
+    "boundary_evidence": {
+      "input": {
+        "audit_id": {
+          "required": true,
+          "types": [
+            "string"
+          ]
+        },
+        "formats": {
+          "required": false,
+          "types": [
+            "array"
+          ]
+        },
+        "output_dir": {
+          "required": false,
+          "types": [
+            "null",
+            "string"
+          ]
+        },
+        "redaction": {
+          "required": false,
+          "types": [
+            "string"
+          ]
+        },
+        "sign": {
+          "required": false,
+          "types": [
+            "boolean"
+          ]
+        }
+      },
+      "output": {
+        "completeness": [
+          "object"
+        ],
+        "content_digest": [
+          "string"
+        ],
+        "error": [
+          "object"
+        ],
+        "files": [
+          "array"
+        ],
+        "next_actions": [
+          "array"
+        ],
+        "packet_id": [
+          "string"
+        ],
+        "resources": [
+          "array"
+        ],
+        "signed": [
+          "boolean"
+        ]
+      }
+    },
+    "boundary_get": {
+      "input": {
+        "cursor": {
+          "required": false,
+          "types": [
+            "null",
+            "string"
+          ]
+        },
+        "id": {
+          "required": true,
+          "types": [
+            "string"
+          ]
+        },
+        "max_bytes": {
+          "required": false,
+          "types": [
+            "integer"
+          ]
+        },
+        "section": {
+          "required": false,
+          "types": [
+            "null",
+            "string"
+          ]
+        }
+      },
+      "output": {
+        "content": [
+          "any"
+        ],
+        "error": [
+          "object"
+        ],
+        "id": [
+          "string"
+        ],
+        "kind": [
+          "string"
+        ],
+        "next_cursor": [
+          "null",
+          "string"
+        ],
+        "resource_uri": [
+          "string"
+        ],
+        "section": [
+          "string"
+        ],
+        "truncated": [
+          "boolean"
+        ]
+      }
+    },
+    "boundary_inspect": {
+      "input": {
+        "adapter": {
+          "required": false,
+          "types": [
+            "string"
+          ]
+        },
+        "include_files": {
+          "required": false,
+          "types": [
+            "boolean"
+          ]
+        },
+        "max_items": {
+          "required": false,
+          "types": [
+            "integer"
+          ]
+        },
+        "path": {
+          "required": true,
+          "types": [
+            "string"
+          ]
+        }
+      },
+      "output": {
+        "capabilities": [
+          "object"
+        ],
+        "components": [
+          "object"
+        ],
+        "environment_id": [
+          "string"
+        ],
+        "error": [
+          "object"
+        ],
+        "known_unknowns": [
+          "array"
+        ],
+        "next_actions": [
+          "array"
+        ],
+        "resources": [
+          "array"
+        ],
+        "spec": [
+          "object"
+        ],
+        "subject": [
+          "object"
+        ]
+      }
+    },
+    "boundary_spec_approve": {
+      "input": {
+        "requirement_ids": {
+          "required": false,
+          "types": [
+            "array",
+            "null"
+          ]
+        },
+        "spec_id": {
+          "required": true,
+          "types": [
+            "string"
+          ]
+        }
+      },
+      "output": {
+        "approval_record_id": [
+          "string"
+        ],
+        "approved_requirements": [
+          "array"
+        ],
+        "channel": [
+          "string"
+        ],
+        "error": [
+          "object"
+        ],
+        "next_actions": [
+          "array"
+        ],
+        "spec_id": [
+          "string"
+        ],
+        "status": [
+          "string"
+        ]
+      }
+    },
+    "boundary_spec_draft": {
+      "input": {
+        "environment_id": {
+          "required": true,
+          "types": [
+            "string"
+          ]
+        },
+        "focus": {
+          "required": false,
+          "types": [
+            "array"
+          ]
+        }
+      },
+      "output": {
+        "draft_spec_id": [
+          "string"
+        ],
+        "error": [
+          "object"
+        ],
+        "next_actions": [
+          "array"
+        ],
+        "open_questions": [
+          "array"
+        ],
+        "requirements": [
+          "array"
+        ],
+        "resources": [
+          "array"
+        ],
+        "status": [
+          "string"
+        ],
+        "suggested_path": [
+          "string"
+        ]
+      }
+    },
+    "boundary_spec_validate": {
+      "input": {
+        "environment_id": {
+          "required": true,
+          "types": [
+            "string"
+          ]
+        },
+        "spec_path": {
+          "required": false,
+          "types": [
+            "string"
+          ]
+        }
+      },
+      "output": {
+        "approval": [
+          "object"
+        ],
+        "error": [
+          "object"
+        ],
+        "issues": [
+          "array"
+        ],
+        "next_actions": [
+          "array"
+        ],
+        "oracle_coverage": [
+          "array"
+        ],
+        "resources": [
+          "array"
+        ],
+        "spec_id": [
+          "string"
+        ],
+        "status": [
+          "string"
+        ]
+      }
+    },
+    "boundary_status": {
+      "input": {
+        "audit_id": {
+          "required": true,
+          "types": [
+            "string"
+          ]
+        },
+        "wait_s": {
+          "required": false,
+          "types": [
+            "integer"
+          ]
+        }
+      },
+      "output": {
+        "audit_id": [
+          "string"
+        ],
+        "confirmation": [
+          "object"
+        ],
+        "consumption": [
+          "object"
+        ],
+        "counts": [
+          "object"
+        ],
+        "error": [
+          "object"
+        ],
+        "findings": [
+          "array"
+        ],
+        "kind": [
+          "string"
+        ],
+        "limits": [
+          "object"
+        ],
+        "next_actions": [
+          "array"
+        ],
+        "overall": [
+          "object"
+        ],
+        "poll_after_ms": [
+          "integer"
+        ],
+        "profile": [
+          "object"
+        ],
+        "properties": [
+          "array"
+        ],
+        "resources": [
+          "array"
+        ],
+        "status": [
+          "string"
+        ],
+        "subject": [
+          "object"
+        ]
+      }
+    },
+    "boundary_verify": {
+      "input": {
+        "check_environment": {
+          "required": false,
+          "types": [
+            "boolean"
+          ]
+        },
+        "packet_id": {
+          "required": false,
+          "types": [
+            "null",
+            "string"
+          ]
+        },
+        "packet_path": {
+          "required": false,
+          "types": [
+            "null",
+            "string"
+          ]
+        },
+        "witness_path": {
+          "required": false,
+          "types": [
+            "null",
+            "string"
+          ]
+        }
+      },
+      "output": {
+        "checks": [
+          "array"
+        ],
+        "environment_match": [
+          "string"
+        ],
+        "error": [
+          "object"
+        ],
+        "limits": [
+          "object"
+        ],
+        "next_actions": [
+          "array"
+        ],
+        "signature": [
+          "string"
+        ],
+        "verified": [
+          "boolean"
+        ]
+      }
+    }
+  },
+  "version": "1.0.0"
+}

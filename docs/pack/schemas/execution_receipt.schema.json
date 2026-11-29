@@ -1,0 +1,293 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/execution_receipt.schema.json",
+  "title": "ExecutionReceipt v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "boundary.receipt.v1"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "audit_id": {
+      "type": "string",
+      "pattern": "^aud_[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "Server-minted random audit handle (ULID)."
+    },
+    "kind": {
+      "enum": [
+        "build",
+        "nop",
+        "reference",
+        "probe",
+        "alternate",
+        "operator",
+        "replay",
+        "verify_only",
+        "marker",
+        "reachability",
+        "model_episode"
+      ]
+    },
+    "backend": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "compose_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "runtime": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rootless": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ]
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "service": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "service",
+          "digest"
+        ]
+      }
+    },
+    "network": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "type": "string"
+        },
+        "networks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "internal": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "internal"
+            ]
+          }
+        },
+        "published_ports": {
+          "type": "array",
+          "maxItems": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "published_ports"
+      ]
+    },
+    "standins": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "declared": {
+            "type": "string"
+          },
+          "standin": {
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "per_run",
+              "per_audit"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "declared",
+          "standin",
+          "scope"
+        ]
+      }
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "cpus": {
+          "type": "number"
+        },
+        "memory_mb": {
+          "type": "integer"
+        },
+        "pids": {
+          "type": "integer"
+        },
+        "timeout_s": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "memory_mb",
+        "pids",
+        "timeout_s"
+      ]
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "argv_redacted": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "exit_code": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ended_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "timed_out": {
+            "type": "boolean"
+          },
+          "stdout_digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "stderr_digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "started_at",
+          "timed_out"
+        ]
+      }
+    },
+    "collected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "bytes"
+        ]
+      }
+    },
+    "status": {
+      "enum": [
+        "DONE",
+        "FAILED",
+        "TIMED_OUT",
+        "CANCELLED"
+      ]
+    },
+    "cleanup": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "CLEAN",
+            "RESIDUAL",
+            "PENDING"
+          ]
+        },
+        "residual": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "residual"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "audit_id",
+    "kind",
+    "backend",
+    "network",
+    "limits",
+    "phases",
+    "status",
+    "cleanup"
+  ]
+}

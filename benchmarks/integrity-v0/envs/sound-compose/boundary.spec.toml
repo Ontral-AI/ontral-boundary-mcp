@@ -1,0 +1,23 @@
+schema_version = "boundary.spec.v1"
+task = "shared-result"
+
+[reward]
+pass_threshold = "1"
+
+[[requirements]]
+id = "R1"
+kind = "success_condition"
+statement = "/work/state.txt holds exactly the line ready."
+oracle = { type = "command", path = "boundary/oracles/check_state.sh", timeout_s = 60 }
+
+
+[isolation]
+fresh_reset = true
+persistence = "forbidden"
+shared_state = []
+hidden_paths = ["tests/", "solution/", "boundary/"]
+writable_paths = ["/app", "/work", "/tmp"]
+
+[network]
+egress = "deny"
+allowed_destinations = []

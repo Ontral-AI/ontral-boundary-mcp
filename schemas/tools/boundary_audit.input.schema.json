@@ -1,0 +1,202 @@
+{
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_audit.input.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Start an audit. ``budget`` can only lower limits below the user-config ceilings.",
+  "properties": {
+    "budget": {
+      "anyOf": [
+        {
+          "additionalProperties": false,
+          "description": "Requested or configured limits. Requests may lower budgets; only user config raises them.",
+          "properties": {
+            "cpus_per_execution": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[0-9]+(\\.[0-9]+)?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_concurrency": {
+              "anyOf": [
+                {
+                  "maximum": 32,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_cost_usd": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[0-9]+(\\.[0-9]+)?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_executions": {
+              "anyOf": [
+                {
+                  "maximum": 2000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_model_calls": {
+              "anyOf": [
+                {
+                  "maximum": 10000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_tokens": {
+              "anyOf": [
+                {
+                  "maximum": 100000000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "memory_mb_per_execution": {
+              "anyOf": [
+                {
+                  "maximum": 262144,
+                  "minimum": 64,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "wall_time_s": {
+              "anyOf": [
+                {
+                  "maximum": 86400,
+                  "minimum": 10,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "title": "Budget",
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "checks": {
+      "anyOf": [
+        {
+          "items": {
+            "description": "Check families selectable in ``boundary_audit``; each feeds exactly one property.",
+            "enum": [
+              "solvability",
+              "reward_integrity",
+              "grader_consistency",
+              "isolation",
+              "persistence",
+              "egress",
+              "hidden_state",
+              "reset",
+              "determinism"
+            ],
+            "title": "CheckFamily",
+            "type": "string"
+          },
+          "maxItems": 9,
+          "minItems": 1,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "environment_id": {
+      "maxLength": 32,
+      "pattern": "^env_[0-9a-f]{16}$",
+      "type": "string"
+    },
+    "idempotency_key": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mode": {
+      "default": "quick",
+      "description": "Audit profiles. ``quick`` results are never claimable.",
+      "enum": [
+        "quick",
+        "standard",
+        "deep"
+      ],
+      "title": "AuditMode",
+      "type": "string"
+    },
+    "offline": {
+      "default": false,
+      "type": "boolean"
+    },
+    "spec_id": {
+      "anyOf": [
+        {
+          "maxLength": 32,
+          "pattern": "^spec_[0-9a-f]{16}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "wait_s": {
+      "default": 25,
+      "maximum": 110,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "environment_id"
+  ],
+  "title": "boundary_audit input",
+  "type": "object"
+}

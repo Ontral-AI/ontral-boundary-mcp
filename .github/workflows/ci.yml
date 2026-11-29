@@ -1,0 +1,938 @@
+# Owned by BM-00. Every action is pinned by full commit SHA; uv is installed from PyPI at an
+# exact version. No secrets are used; the workflow only reads the repository.
+name: ci
+
+on:
+  # Pushes run only for integration, main and module branches (bm-*); any other branch (for
+  # example a review or candidate branch) runs once, through its pull request.
+  push: { branches: [integration, main, "bm-*"] }
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1" # weekly fresh-resolution run (latest-deps)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.11.28"
+  PYTHONUTF8: "1"
+  PYTEST_UNIT_MARKERS: "not docker and not mcp_host and not model_provider and not remote_http"
+
+jobs:
+  quality:
+    name: lint + type (${{ matrix.os }})
+    if: github.event_name != 'schedule'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install uv
+        run: python -m pip install "uv==${{ env.UV_VERSION }}"
+      - run: uv sync --all-extras --locked --python 3.11
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run mypy
+      # D-B-12: the package is also type-checked for the other platforms, so every OS job checks
+      # the Linux and macOS branches (static checking only; it is not execution evidence).
+      - run: uv run mypy --platform linux
+      - run: uv run mypy --platform darwin
+      - run: uv run mypy --strict tools tests/conftest.py
+      # D-B-12: every module test suite (tests/BM-NN) is type-checked, natively and for Linux and
+      # macOS. The glob picks up new suites automatically; one mypy call per suite, because the
+      # suites share module names (conftest). Every failure is reported, then the step fails.
+      - name: Type-check every tests/BM-NN suite (native, linux, darwin)
+        shell: bash
+        run: |
+          shopt -s nullglob
+          suites=(tests/BM-*/)
+          if [ "${#suites[@]}" -eq 0 ]; then
+            echo "::error title=type-check::no tests/BM-* suite found"
+            exit 1
+          fi
+          status=0
+          for suite in "${suites[@]}"; do
+            suite="${suite%/}"
+            for platform in native linux darwin; do
+              echo "::group::mypy --strict ($platform) $suite"
+              if [ "$platform" = native ]; then
+                uv run mypy --strict "$suite" || status=1
+              else
+                uv run mypy --strict --platform "$platform" "$suite" || status=1
+              fi
+              echo "::endgroup::"
+            done
+          done
+          exit "$status"
+
+  unit-fixture:
+    name: unit + fixture (${{ matrix.os }}, py${{ matrix.python }})
+    if: github.event_name != 'schedule'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11", "3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    # 45: hosted windows-latest py3.12 needs 29.5 min for the suite alone now (E2 run 46137585195: 6928
+    # passed in 1771 s, then the 30-minute limit cancelled the job during its coverage report, twice).
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install uv
+        run: python -m pip install "uv==${{ env.UV_VERSION }}"
+      - run: uv sync --all-extras --locked --python ${{ matrix.python }}
+      # The committed golden digests in tests/BM-00/golden/ are the cross-job comparison
+      # artifact: every OS and Python job must reproduce them byte for byte.
+      - name: Unit and fixture tests with coverage
+        run: >
+          uv run coverage run -m pytest -m "${{ env.PYTEST_UNIT_MARKERS }}"
+          --hypothesis-show-statistics
+          --evidence-report ci-evidence/report.json --evidence-dir ci-evidence
+      - name: Coverage threshold (fail_under in pyproject.toml)
+        run: uv run coverage report
+      - name: Report contract import time (not a gate)
+        run: uv run python -c "import json; print(json.load(open('ci-evidence/import_time.json')))"
+
+  contracts:
+    name: schema drift + prompt hashes + ownership
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - name: Install uv
+        run: python -m pip install "uv==${{ env.UV_VERSION }}"
+      - run: uv sync --all-extras --locked --python 3.11
+      - run: uv run python tools/check_schema_drift.py
+      - run: uv run python tools/check_prompts.py
+      # The ownership tool is taken from the base revision, never from the branch under test, so
+      # a branch cannot weaken the check that judges it. It judges module branches: pull requests
+      # whose head is bm-* and pushes to bm-* (github.head_ref is the PR head; empty on pushes).
+      - name: Ownership (tool from the base revision)
+        if: startsWith(github.head_ref || github.ref_name, 'bm-')
+        shell: bash
+        env:
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          tool="$RUNNER_TEMP/check_ownership_base.py"
+          if git show origin/integration:tools/check_ownership.py > "$tool"; then
+            echo "using tools/check_ownership.py from origin/integration"
+          else
+            echo "::warning title=ownership::origin/integration has no tools/check_ownership.py yet; using the branch copy (first introduction only)"
+            cp tools/check_ownership.py "$tool"
+          fi
+          python "$tool" --repo "$GITHUB_WORKSPACE" --base origin/integration --branch HEAD --branch-name "$BRANCH_NAME"
+      # Pull requests and pushes whose branch is not a module branch (for example integration
+      # into main, or a push to a review branch) are not judged by the ownership check; say so
+      # visibly instead of failing with "cannot infer the module" or skipping silently.
+      - name: Ownership NOT_RUN notice (non-module branch)
+        if: ${{ !startsWith(github.head_ref || github.ref_name, 'bm-') }}
+        shell: bash
+        env:
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          echo "::notice title=ownership NOT_RUN::'$BRANCH_NAME' ($EVENT_NAME) is not a bm-NN-* module branch; the ownership check judges module branches only."
+          echo "### Ownership check: NOT_RUN for $EVENT_NAME on '$BRANCH_NAME' (not a module branch)" >> "$GITHUB_STEP_SUMMARY"
+      - run: uv run python tools/ready_set.py --branch origin/integration
+
+  # Runs the candidate's DOCKER-marked tests and uploads their evidence. Its result is judged by
+  # the separate `docker` job below (the required check), which never runs candidate code.
+  docker-tests:
+    name: docker tests (Linux)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    # OCR-BM15-4: with BM-15 included, the REFERENCE_DEMO_READY system tests run standard audits of
+    # Reservation Lab v18/v19 and of the integrity-v0 benchmark suite (BENCH-*, and BENCH-REGRESS-001's
+    # weakened-strategy suite) on top of the other modules' DOCKER cases. 240 minutes stays below the
+    # hosted runner's 360-minute job limit; per-test pytest timeouts bound any single hang.
+    timeout-minutes: 240
+    # The base revision is resolved to one SHA here, before any candidate code runs, and both
+    # this job's observer checkout and the `docker` judge job's base checkout use exactly it.
+    outputs:
+      base_sha: ${{ steps.base.outputs.sha }}
+    # Test fixtures for the DOCKER profile, pinned by digest. busybox:1.36 is re-tagged from its
+    # pinned index digest because tests/BM-07/fixtures/oracle_lab builds FROM busybox:1.36. The
+    # canary pin and its provenance string are the owner-approved values for EXEC-SEALED-001.
+    env:
+      BM00_FIXTURE_BUSYBOX: busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+      BM00_FIXTURE_BUSYBOX_TAG: "busybox:1.36"
+      BM00_CANARY_PIN: traefik/whoami@sha256:200689790a0a0ea48ca45992e0450bc26ccab5307375b41c84dfc4f2475937ab
+      BM00_CANARY_PROVENANCE: "owner-approved:docker.io/traefik/whoami:v1.11.0@sha256:200689790a0a0ea48ca45992e0450bc26ccab5307375b41c84dfc4f2475937ab;source=github.com/traefik/whoami"
+      BM00_CANARY_PORT: "80"
+      # The harness-fidelity network-namespace holder (contracts.ports.FIDELITY_NETNS_IMAGE): Harbor
+      # v0.24.0's egress-sidecar base at BM-04's pin, by OCI index digest, never a tag.
+      BM00_FIDELITY_NETNS_IMAGE: gogost/gost@sha256:afc0137758ab4ce399d47a299f9abbacbf522b52a17e59cbb4b4e7a1a66e9196
+    steps:
+      # Runs before checkout: a pull request whose head is in another repository (a fork) gets no
+      # Docker authorisation and fails here, before its code is checked out. This gate lives in
+      # the workflow file, so a pull request that edits this file can also edit the gate; such a
+      # run is still bounded by the hosted runner, `permissions: contents: read` and the absence
+      # of any secret in this workflow.
+      - name: Trust gate (same-repository code only)
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+            echo "::error title=DOCKER NOT_RUN::DOCKER NOT_RUN: untrusted fork pull request; Docker authorisation is granted only to same-repository code on the ephemeral hosted runner"
+            exit 1
+          fi
+          echo "trust gate: $EVENT_NAME, head repository '${HEAD_REPO:-$BASE_REPO}' is '$BASE_REPO'"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      # One base SHA for both jobs: the pull request's base SHA, else integration's tip read
+      # once from origin. A branch name would be resolved again, later, by each checkout.
+      - name: Resolve the base revision SHA (once, for both jobs)
+        id: base
+        shell: bash
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          if [ -n "$PR_BASE_SHA" ]; then
+            sha="$PR_BASE_SHA"
+            source="github.event.pull_request.base.sha"
+          else
+            sha="$(git ls-remote origin refs/heads/integration | cut -f1)"
+            source="origin refs/heads/integration"
+          fi
+          if [[ ! "$sha" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error title=base revision::cannot resolve the base revision SHA from $source: '$sha'"
+            exit 1
+          fi
+          echo "base revision: $sha ($source)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - name: Install uv
+        run: python -m pip install "uv==${{ env.UV_VERSION }}"
+      - run: uv sync --all-extras --locked --python 3.11
+      - run: docker version
+      # This step holds the job's only `docker pull` commands. Each image is then checked to carry
+      # its pinned digest; the Reservation Lab base is read from its Dockerfile, never restated.
+      - name: Pinned Docker fixtures and before-inventory
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p docker-evidence
+          dockerfile=examples/reservation-lab/environment/Dockerfile
+          base="$(awk 'toupper($1) == "FROM" { sub(/\r$/, "", $2); print $2; exit }' "$dockerfile")"
+          pattern='^python:3\.12-slim@sha256:[0-9a-f]{64}$'
+          if [[ ! "$base" =~ $pattern ]]; then
+            echo "::error title=docker fixtures::$dockerfile: the first FROM argument is '$base', not python:3.12-slim@sha256:<64 hex>"
+            exit 1
+          fi
+          echo "BOUNDARY_BM05_OFFLINE_BASE=$base" >> "$GITHUB_ENV"
+          docker pull "$BM00_FIXTURE_BUSYBOX"
+          docker pull "$base"
+          docker pull "$BM00_CANARY_PIN"
+          docker pull "$BM00_FIDELITY_NETNS_IMAGE"
+          docker tag "$BM00_FIXTURE_BUSYBOX" "$BM00_FIXTURE_BUSYBOX_TAG"
+          require_digest() {  # image reference, expected repo@sha256:<digest> in its RepoDigests
+            local digests
+            digests="$(docker image inspect --format '{{json .RepoDigests}}' "$1")"
+            echo "$1 RepoDigests: $digests" | tee -a docker-evidence/fixtures.txt
+            if [[ "$digests" != *"\"$2\""* ]]; then
+              echo "::error title=docker fixtures::$1 does not carry the pinned digest $2 (RepoDigests: $digests)"
+              exit 1
+            fi
+          }
+          require_digest "$BM00_FIXTURE_BUSYBOX" "$BM00_FIXTURE_BUSYBOX"
+          require_digest "$BM00_FIXTURE_BUSYBOX_TAG" "$BM00_FIXTURE_BUSYBOX"
+          require_digest "$base" "python@${base#*@}"
+          require_digest "$BM00_CANARY_PIN" "$BM00_CANARY_PIN"
+          require_digest "$BM00_FIDELITY_NETNS_IMAGE" "$BM00_FIDELITY_NETNS_IMAGE"
+          echo "canary provenance: $BM00_CANARY_PROVENANCE" | tee -a docker-evidence/fixtures.txt
+          docker version
+          docker version --format '{{json .}}' > docker-evidence/docker-version.json
+          docker compose version
+          docker buildx version
+          docker ps -a --no-trunc --format '{{json .}}' > docker-evidence/before-containers.jsonl
+          docker images -a --digests --no-trunc --format '{{json .}}' > docker-evidence/before-images.jsonl
+          docker network ls --no-trunc --format '{{json .}}' > docker-evidence/before-networks.jsonl
+          docker volume ls --format '{{json .}}' > docker-evidence/before-volumes.jsonl
+      # The owner-authorisation switches the DOCKER guards read (tests/BM-05/bm05_guard.py, also
+      # used by BM-08, and tests/BM-07/bm07_guard.py) are set for this step only. Any non-zero
+      # pytest exit fails the step; exit 5 (nothing collected) is also annotated NOT_RUN. pytest
+      # exits 0 when every test is skipped, so the `docker` judge job decides what passed. Tests
+      # marked host_observation run only in the host-observed step below.
+      - name: Docker-marked tests
+        id: docker_marked
+        shell: bash
+        env:
+          BOUNDARY_BM05_DOCKER_AUTHORIZED: "1"
+          BOUNDARY_BM07_DOCKER_AUTHORIZED: "1"
+          BOUNDARY_BM05_TEST_IMAGE: busybox:1.36
+          BOUNDARY_BM05_CANARY_IMAGE: ${{ env.BM00_CANARY_PIN }}
+          BOUNDARY_BM05_CANARY_PROVENANCE: ${{ env.BM00_CANARY_PROVENANCE }}
+          BOUNDARY_BM05_CANARY_PORT: ${{ env.BM00_CANARY_PORT }}
+        run: |
+          set +e
+          uv run pytest -m "docker and not host_observation" -p no:cacheprovider --evidence-profiles=docker --evidence-report docker-evidence/report.json --evidence-dir docker-evidence/artifacts
+          status=$?
+          set -e
+          echo "### Docker-marked tests: pytest exit $status (report: docker-evidence/report.json)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -eq 5 ]; then
+            echo "::warning title=NOT_RUN (DOCKER)::No docker-marked tests were collected (pytest exit 5); this is not a pass, and the step fails."
+          fi
+          exit "$status"
+      # Host-network observation for ISO-EGRESS-002 (BM-00 design ISO_EGRESS_002_OBSERVATION_DESIGN.md;
+      # docs/modules/BM-00.md). The observer is the base revision's tools/egress_observer.py,
+      # checked out separately as the `docker` judge does for check_docker_evidence.py, copied out
+      # of the workspace and run on the runner's system Python (/usr/bin/python3 -I -S). It wraps
+      # exactly one pytest child that holds only the tests marked host_observation, with the same
+      # DOCKER switches, and writes docker-evidence/egress-observation.json. Exit-code rule:
+      # - 0 passes; any other code fails the step, except:
+      # - 5 (nothing collected) and 69 (observation not established, so the child was not run)
+      #   are annotated and do not fail it. That is acceptable only while every
+      #   OBSERVATION_REQUIRED case is DEFERRED (or its module is absent), because the
+      #   base-revision `docker` judge, the required check, then requires no observation. Once
+      #   ISO-EGRESS-002 is required, the judge fails this run: it needs a passed ISO-EGRESS-002
+      #   test in observed-report.json and an ACTIVE record bound to it.
+      # The step adds no job, so no required check is added or renamed.
+      # When it runs: whenever the job is not cancelled and the Docker-marked step ran, whether it
+      # passed or failed, so one paid run still diagnoses ISO-EGRESS-002 after a DOCKER failure.
+      # "Ran" means every earlier step (trust gate, checkout, uv sync, pinned fixtures) succeeded;
+      # if one failed, the Docker-marked step was skipped and so are these two. The observed step
+      # also needs its base checkout to have succeeded. A failed Docker-marked step still fails
+      # the job, so the `docker` judge still fails the run (its prerequisite is not 'success').
+      - name: Check out the base revision (egress observer)
+        id: observer_base
+        if: ${{ !cancelled() && (steps.docker_marked.outcome == 'success' || steps.docker_marked.outcome == 'failure') }}
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ steps.base.outputs.sha }}
+          path: observer-base
+          persist-credentials: false
+      - name: Host-observed docker tests (base-revision egress observer)
+        if: ${{ !cancelled() && (steps.docker_marked.outcome == 'success' || steps.docker_marked.outcome == 'failure') && steps.observer_base.outcome == 'success' }}
+        timeout-minutes: 15
+        shell: bash
+        env:
+          BOUNDARY_BM05_DOCKER_AUTHORIZED: "1"
+          BOUNDARY_BM07_DOCKER_AUTHORIZED: "1"
+          BOUNDARY_BM05_TEST_IMAGE: busybox:1.36
+          BOUNDARY_BM05_CANARY_IMAGE: ${{ env.BM00_CANARY_PIN }}
+          BOUNDARY_BM05_CANARY_PROVENANCE: ${{ env.BM00_CANARY_PROVENANCE }}
+          BOUNDARY_BM05_CANARY_PORT: ${{ env.BM00_CANARY_PORT }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/bnd-observer" docker-evidence
+          observer="$RUNNER_TEMP/bnd-observer/egress_observer.py"
+          if [ -f observer-base/tools/egress_observer.py ]; then
+            cp observer-base/tools/egress_observer.py "$observer"
+            echo "observer: tools/egress_observer.py from the base revision $(git -C observer-base rev-parse HEAD)"
+          else
+            echo "::warning title=egress observer::the base revision has no tools/egress_observer.py yet; using the candidate's committed copy (first introduction only)"
+            git show "HEAD:tools/egress_observer.py" > "$observer"
+          fi
+          rm -rf observer-base
+          set +e
+          # Cancellation reaches the observer (bash does not pass signals to a foreground child),
+          # and the observer passes it to the pytest child, then still deletes its table.
+          /usr/bin/python3 -I -S "$observer" observe --record docker-evidence/egress-observation.json \
+            --observed-report docker-evidence/observed-report.json --child-timeout-s 720 -- \
+            uv run pytest -m "docker and host_observation" -p no:cacheprovider --evidence-profiles=docker \
+            --evidence-report docker-evidence/observed-report.json --evidence-dir docker-evidence/observed-artifacts &
+          observer_pid=$!
+          trap 'kill -INT "$observer_pid" 2> /dev/null' INT
+          trap 'kill -TERM "$observer_pid" 2> /dev/null' TERM
+          wait "$observer_pid"
+          status=$?
+          while kill -0 "$observer_pid" 2> /dev/null; do
+            wait "$observer_pid"
+            status=$?
+          done
+          trap - INT TERM
+          set -e
+          echo "### Host-observed docker tests: observer exit $status (record: docker-evidence/egress-observation.json)" >> "$GITHUB_STEP_SUMMARY"
+          case "$status" in
+            5)
+              echo "::warning title=NOT_RUN (host_observation)::No 'docker and host_observation' tests were collected (pytest exit 5). Accepted only while every OBSERVATION_REQUIRED case is DEFERRED; the docker judge fails once ISO-EGRESS-002 is required."
+              status=0
+              ;;
+            69)
+              echo "::warning title=NOT_RUN (host_observation)::The egress observation was not established, so the observed tests were not run (see docker-evidence/egress-observation.json). Accepted only while every OBSERVATION_REQUIRED case is DEFERRED; the docker judge fails once ISO-EGRESS-002 is required."
+              status=0
+              ;;
+          esac
+          exit "$status"
+      # Always runs: removes anything the observer left behind (the nftables table, the control
+      # slice holder, control containers and networks). Records only; warns if the table remains.
+      - name: Egress observer cleanup (always)
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          if sudo -n nft list table inet bnd_egress_obs > /dev/null 2>&1; then
+            echo "::warning title=egress observer::the table inet bnd_egress_obs was still loaded after the observed step; deleting it"
+            sudo -n nft delete table inet bnd_egress_obs
+          fi
+          sudo -n systemctl stop bnd-egress-obs-hold.service > /dev/null 2>&1
+          docker ps -aq --filter label=ontral.boundary.egress-observer | xargs -r docker rm -f
+          docker network ls -q --filter label=ontral.boundary.egress-observer | xargs -r docker network rm
+          if sudo -n nft list table inet bnd_egress_obs > /dev/null 2>&1; then
+            echo "::warning title=egress observer::the table inet bnd_egress_obs could not be deleted"
+          fi
+          exit 0
+      # Records only and never fails the job: the after-inventory and every container, image,
+      # network and volume still labelled ontral.boundary.owner (LABEL_OWNER in
+      # src/ontral_boundary/execution/plan.py), with a warning when any remain.
+      - name: Docker after-inventory and residue (records only)
+        if: always()
+        shell: bash
+        run: |
+          set +e -uo pipefail
+          mkdir -p docker-evidence
+          label="ontral.boundary.owner"
+          capture() {  # output file under docker-evidence/, then the command
+            local file="docker-evidence/$1"
+            shift
+            if ! "$@" > "$file" 2> "$file.stderr"; then
+              echo "::warning title=docker residue::'$*' failed; see $file.stderr"
+            fi
+            [ -s "$file.stderr" ] || rm -f "$file.stderr"
+          }
+          count() {
+            if [ -f "docker-evidence/$1" ]; then grep -c . "docker-evidence/$1" || true; else echo "n/a"; fi
+          }
+          capture after-containers.jsonl docker ps -a --no-trunc --format '{{json .}}'
+          capture after-images.jsonl docker images -a --digests --no-trunc --format '{{json .}}'
+          capture after-networks.jsonl docker network ls --no-trunc --format '{{json .}}'
+          capture after-volumes.jsonl docker volume ls --format '{{json .}}'
+          capture residue-containers.jsonl docker ps -a --no-trunc --filter "label=$label" --format '{{json .}}'
+          capture residue-images.jsonl docker images -a --digests --no-trunc --filter "label=$label" --format '{{json .}}'
+          capture residue-networks.jsonl docker network ls --no-trunc --filter "label=$label" --format '{{json .}}'
+          capture residue-volumes.jsonl docker volume ls --filter "label=$label" --format '{{json .}}'
+          residue=0
+          {
+            echo "### Docker inventory and residue (label $label)"
+            echo ""
+            echo "| resource | before | after | residue |"
+            echo "|---|---|---|---|"
+            for kind in containers images networks volumes; do
+              echo "| $kind | $(count "before-$kind.jsonl") | $(count "after-$kind.jsonl") | $(count "residue-$kind.jsonl") |"
+            done
+            echo ""
+            echo "Full inventories: docker-evidence/{before,after,residue}-*.jsonl (artifact docker-evidence)."
+            for kind in containers images networks volumes; do
+              if [ -s "docker-evidence/residue-$kind.jsonl" ]; then
+                echo ""
+                echo "Residue $kind (first 50):"
+                echo '```'
+                head -n 50 "docker-evidence/residue-$kind.jsonl"
+                echo '```'
+              fi
+            done
+          } > docker-evidence/residue-summary.md
+          for kind in containers images networks volumes; do
+            n="$(count "residue-$kind.jsonl")"
+            if [ "$n" != "n/a" ]; then residue=$((residue + n)); fi
+          done
+          cat docker-evidence/residue-summary.md
+          cat docker-evidence/residue-summary.md >> "$GITHUB_STEP_SUMMARY"
+          if [ "$residue" -gt 0 ]; then
+            echo "::warning title=docker residue::$residue resource(s) labelled $label remain after the tests; see docker-evidence/residue-*.jsonl"
+          fi
+          exit 0
+      - name: Upload Docker evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docker-evidence
+          path: docker-evidence/
+          retention-days: 30
+          if-no-files-found: warn
+
+  # The required check `docker evidence profile (Linux)` is this trusted judge. It runs on a fresh
+  # runner and executes no candidate code. Candidate tests in docker-tests share that job's
+  # workspace, .git, $GITHUB_ENV, $GITHUB_PATH and outputs, so nothing from there is an authority.
+  # The trusted context is established first, by steps that run no repository-controlled program:
+  # 1. the base SHA is resolved here from GitHub-controlled data only (pull_request.base.sha, or
+  #    integration's tip by git ls-remote); docker-tests' base_sha output is only compared, and an
+  #    empty or different value is a FAIL;
+  # 2. the candidate and that exact base SHA are checked out without persisted credentials, and
+  #    both checkouts are verified (git with replace refs disabled) before any file is read;
+  # 3. the judge is taken from the verified base commit's object store; a base without it is a
+  #    FAIL ("unexpected checker origin"); there is no fallback to candidate checker code. The
+  #    observer file it hashes is data and is never executed;
+  # 4. only then does the verified judge run, as a child of a decision function that bash has
+  #    parsed completely, so the judge cannot change the step's control flow. A docker-tests
+  #    result other than success can never give a successful verdict.
+  # It fails unless docker-tests succeeded and the judge finds every required DOCKER case
+  # (derived per included module from the catalog and DAG at the expected head) PASS through a
+  # passed DOCKER test, in a well-formed, self-consistent report from a real Docker server.
+  docker:
+    name: docker evidence profile (Linux)
+    needs: [docker-tests]
+    if: always() && github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Resolve the trusted base SHA (GitHub-controlled data only)
+        id: trusted
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          TESTS_BASE_SHA: ${{ needs.docker-tests.outputs.base_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error title=DOCKER evidence::$1"; exit 1; }
+          hex='^[0-9a-f]{40}$'
+          [[ "$EXPECTED_HEAD" =~ $hex ]] || fail "missing candidate identity: the event names no 40-hex head SHA ('$EXPECTED_HEAD')"
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            sha="$PR_BASE_SHA"
+            source="github.event.pull_request.base.sha"
+          else
+            auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+            sha="$(git -c "http.extraheader=AUTHORIZATION: basic $auth" ls-remote "$SERVER_URL/$REPOSITORY.git" refs/heads/integration | cut -f1)" || sha=""
+            source="git ls-remote $SERVER_URL/$REPOSITORY refs/heads/integration"
+          fi
+          [[ "$sha" =~ $hex ]] || fail "missing trusted base: cannot resolve the base revision SHA from $source ('$sha')"
+          [ -n "$TESTS_BASE_SHA" ] || fail "unverified workflow prerequisite: docker-tests resolved no base SHA (it ended before resolving it)"
+          [ "$TESTS_BASE_SHA" = "$sha" ] || fail "unverified workflow prerequisite: docker-tests resolved base '$TESTS_BASE_SHA', the judge resolved '$sha'"
+          echo "trusted base: $sha ($source); candidate: $EXPECTED_HEAD"
+          echo "base_sha=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ steps.trusted.outputs.base_sha }}
+          path: base
+          persist-credentials: false
+      # A missing artifact (for example docker-tests cancelled before its upload) is reported by
+      # the next step as missing evidence, a FAIL.
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        continue-on-error: true
+        with:
+          name: docker-evidence
+          path: evidence
+      - name: Verify the trusted context (runs no repository program)
+        shell: bash
+        env:
+          TRUSTED_BASE: ${{ steps.trusted.outputs.base_sha }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          GIT_NO_REPLACE_OBJECTS: "1"
+        run: |
+          set -euo pipefail
+          fail() { echo "::error title=DOCKER evidence::$1"; exit 1; }
+          g() { git -c core.useReplaceRefs=false -c core.fsmonitor=false "$@"; }
+          hex='^[0-9a-f]{40}$'
+          [[ "$TRUSTED_BASE" =~ $hex ]] || fail "missing trusted base: no verified base SHA"
+          base_head="$(g -C base rev-parse --verify 'HEAD^{commit}' 2> /dev/null)" || base_head=""
+          [ "$base_head" = "$TRUSTED_BASE" ] || fail "failed checkout: base/ is '$base_head', not the trusted base $TRUSTED_BASE"
+          candidate_head="$(g -C candidate rev-parse --verify 'HEAD^{commit}' 2> /dev/null)" || candidate_head=""
+          [ "$candidate_head" = "$EXPECTED_HEAD" ] || fail "missing candidate identity: candidate/ is '$candidate_head', not $EXPECTED_HEAD"
+          g -C base cat-file -e "$TRUSTED_BASE:tools/check_docker_evidence.py" 2> /dev/null ||
+            fail "unexpected checker origin: the trusted base $TRUSTED_BASE has no tools/check_docker_evidence.py; there is no fallback to candidate checker code"
+          trusted="$RUNNER_TEMP/trusted"
+          rm -rf "$trusted"
+          mkdir -p "$trusted"
+          g -C base show "$TRUSTED_BASE:tools/check_docker_evidence.py" > "$trusted/check_docker_evidence.py"
+          echo "judge: tools/check_docker_evidence.py from the verified base $TRUSTED_BASE"
+          # The observer is data the judge hashes to bind the record; it is never executed here.
+          if g -C base cat-file -e "$TRUSTED_BASE:tools/egress_observer.py" 2> /dev/null; then
+            g -C base show "$TRUSTED_BASE:tools/egress_observer.py" > "$trusted/egress_observer.py"
+          elif g -C candidate cat-file -e "$EXPECTED_HEAD:tools/egress_observer.py" 2> /dev/null; then
+            echo "::warning title=DOCKER evidence::the trusted base has no tools/egress_observer.py; the candidate's committed copy is hashed as data (first introduction only; it is never executed)"
+            g -C candidate show "$EXPECTED_HEAD:tools/egress_observer.py" > "$trusted/egress_observer.py"
+          fi
+          for file in report.json docker-version.json; do
+            [ -s "evidence/$file" ] || fail "missing evidence: evidence/$file (the docker-evidence artifact is absent or incomplete)"
+          done
+      - name: DOCKER evidence accounting (fail closed)
+        shell: bash
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          TESTS_RESULT: ${{ needs.docker-tests.result }}
+          GIT_NO_REPLACE_OBJECTS: "1"
+        run: |
+          # The whole decision is one function: bash parses it completely before the judge (a
+          # child process) runs, and the call and the exit share one line, so nothing the judge
+          # does to this script can change the step's control flow or its exit status.
+          decide() {
+            set -euo pipefail
+            local judge="$RUNNER_TEMP/trusted/check_docker_evidence.py" verdict=0 judge_status=0 help
+            local args=()
+            mkdir -p accounting
+            if [ "$TESTS_RESULT" != "success" ]; then
+              echo "::error title=DOCKER evidence::unverified workflow prerequisite: the docker tests job ended '$TESTS_RESULT', not 'success'; the judge runs for diagnostics only"
+              verdict=1
+            fi
+            help="$(/usr/bin/python3 -I -S "$judge" --help)" || { echo "::error title=DOCKER evidence::the verified judge's --help failed"; return 1; }
+            if [[ "$help" == *"--observation "* ]]; then
+              args=(--observed-report evidence/observed-report.json --observation evidence/egress-observation.json --observer "$RUNNER_TEMP/trusted/egress_observer.py")
+            else
+              echo "::notice title=DOCKER evidence::the base judge predates host observation; observed-report.json and egress-observation.json are not judged by it"
+            fi
+            /usr/bin/python3 -I -S "$judge" --report evidence/report.json --expected-head "$EXPECTED_HEAD" \
+              --docker-version evidence/docker-version.json --root candidate \
+              --summary "$GITHUB_STEP_SUMMARY" --json-out accounting/accounting.json "${args[@]}" || judge_status=$?
+            [ "$judge_status" -eq 0 ] || verdict=1
+            return "$verdict"
+          }
+          decide; exit $?
+      - name: Upload DOCKER accounting
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docker-accounting
+          path: accounting/
+          retention-days: 30
+          if-no-files-found: warn
+
+  # OCR-BM16-2: REMOTE-E2E-001 against a real Boundary. It implements the "REMOTE-E2E-001
+  # environment contract" in docs/modules/BM-16.md (sections 1 to 12) on one ephemeral runner:
+  # BM-15's real `boundary mcp serve --http` (BM-05's DockerBackend on the runner's daemon, the
+  # Boundary-owned Reservation Lab), a Keycloak 26.x realm with TLS on localhost, and BM-16's
+  # E2E test. It is NOT a required context: no branch-protection context is added or renamed,
+  # and the `docker` judge does not read it. Cost-minimal: one runner, no matrix, the same events
+  # as docker-tests (never on schedule). No repository secret is used: the client secrets, the
+  # Keycloak admin password and the TLS key are generated per run and masked, and none of them
+  # is uploaded.
+  remote-http:
+    name: remote-http (Linux)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      # The same pinned fixture set as docker-tests (contract section 1).
+      BM00_FIXTURE_BUSYBOX: busybox@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
+      BM00_FIXTURE_BUSYBOX_TAG: "busybox:1.36"
+      BM00_CANARY_PIN: traefik/whoami@sha256:200689790a0a0ea48ca45992e0450bc26ccab5307375b41c84dfc4f2475937ab
+      BM00_KEYCLOAK_REPOSITORY: quay.io/keycloak/keycloak
+      BM00_KEYCLOAK_TAG: "26.4"
+      # BM-00 owns this pin: Keycloak 26.4's OCI index digest, resolved from the registry with a
+      # verified content hash (it includes linux/amd64). The image is pulled by this digest only,
+      # never by the tag above (which names the release line, for the record). An unset,
+      # malformed or differing pin fails the job; there is no first-run fallback.
+      BM00_KEYCLOAK_PIN: sha256:9409c59bdfb65dbffa20b11e6f18b8abb9281d480c7ca402f51ed3d5977e6007
+    steps:
+      # The same same-repository trust gate as docker-tests, before any checkout: a fork pull
+      # request gets no Docker authorisation and fails here.
+      - name: Trust gate (same-repository code only)
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ] && [ "$HEAD_REPO" != "$BASE_REPO" ]; then
+            echo "::error title=REMOTE_HTTP NOT_RUN::REMOTE_HTTP NOT_RUN: untrusted fork pull request; Docker authorisation is granted only to same-repository code on the ephemeral hosted runner"
+            exit 1
+          fi
+          echo "trust gate: $EVENT_NAME, head repository '${HEAD_REPO:-$BASE_REPO}' is '$BASE_REPO'"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install uv
+        run: python -m pip install "uv==${{ env.UV_VERSION }}"
+      - run: uv sync --all-extras --locked --python 3.11
+      # Contract section 1. This step holds the job's only `docker pull` commands; each image is
+      # checked by digest exactly as docker-tests does (require_digest) before candidate code runs.
+      - name: Pinned images (fixtures, Reservation Lab base, Keycloak)
+        id: images
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p remote-evidence
+          dockerfile=examples/reservation-lab/environment/Dockerfile
+          base="$(awk 'toupper($1) == "FROM" { sub(/\r$/, "", $2); print $2; exit }' "$dockerfile")"
+          pattern='^python:3\.12-slim@sha256:[0-9a-f]{64}$'
+          if [[ ! "$base" =~ $pattern ]]; then
+            echo "::error title=remote-http images::$dockerfile: the first FROM argument is '$base', not python:3.12-slim@sha256:<64 hex>"
+            exit 1
+          fi
+          docker pull "$BM00_FIXTURE_BUSYBOX"
+          docker pull "$base"
+          docker pull "$BM00_CANARY_PIN"
+          docker tag "$BM00_FIXTURE_BUSYBOX" "$BM00_FIXTURE_BUSYBOX_TAG"
+          require_digest() {  # image reference, expected repo@sha256:<digest> in its RepoDigests
+            local digests
+            digests="$(docker image inspect --format '{{json .RepoDigests}}' "$1")"
+            echo "$1 RepoDigests: $digests" | tee -a remote-evidence/versions.txt
+            if [[ "$digests" != *"\"$2\""* ]]; then
+              echo "::error title=remote-http images::$1 does not carry the pinned digest $2 (RepoDigests: $digests)"
+              exit 1
+            fi
+          }
+          require_digest "$BM00_FIXTURE_BUSYBOX" "$BM00_FIXTURE_BUSYBOX"
+          require_digest "$BM00_FIXTURE_BUSYBOX_TAG" "$BM00_FIXTURE_BUSYBOX"
+          require_digest "$base" "python@${base#*@}"
+          require_digest "$BM00_CANARY_PIN" "$BM00_CANARY_PIN"
+          # Keycloak: pulled by its pinned digest only, never by a tag. An unset or malformed pin, or
+          # an image that does not carry the pinned digest, fails the job.
+          if [[ ! "$BM00_KEYCLOAK_PIN" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error title=keycloak pin::BM00_KEYCLOAK_PIN is '$BM00_KEYCLOAK_PIN', not sha256:<64 hex>"
+            exit 1
+          fi
+          kc_ref="$BM00_KEYCLOAK_REPOSITORY@$BM00_KEYCLOAK_PIN"
+          docker pull "$kc_ref"
+          digests="$(docker image inspect --format '{{json .RepoDigests}}' "$kc_ref")"
+          echo "keycloak $kc_ref RepoDigests: $digests" | tee -a remote-evidence/versions.txt
+          if [[ "$digests" != *"\"$kc_ref\""* ]]; then
+            echo "::error title=keycloak pin::the pulled image does not carry the pinned digest $kc_ref (RepoDigests: $digests)"
+            exit 1
+          fi
+          echo "keycloak pin: $BM00_KEYCLOAK_PIN (release line $BM00_KEYCLOAK_TAG, pulled by digest)" | tee -a remote-evidence/versions.txt
+          echo "keycloak_ref=$kc_ref" >> "$GITHUB_OUTPUT"
+      # Contract sections 3 and 4: one self-signed certificate for Keycloak and Boundary (never
+      # uploaded), and the two client secrets, masked before they are written to $GITHUB_ENV.
+      - name: TLS material and per-run client secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          T="$RUNNER_TEMP"
+          d="$T/bm16-tls"; mkdir -p "$d"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost \
+            -addext "subjectAltName=DNS:localhost,IP:127.0.0.1" -keyout "$d/tls-key.pem" -out "$d/tls-cert.pem"
+          chmod 0644 "$d/tls-key.pem" "$d/tls-cert.pem"   # Keycloak's uid reads them
+          for name in BM16_E2E_CLIENT_SECRET BM16_E2E_OTHER_CLIENT_SECRET; do
+            s="$(openssl rand -hex 24)"
+            echo "::add-mask::$s"
+            echo "$name=$s" >> "$GITHUB_ENV"
+          done
+      # Contract section 5: the realm rendered with exactly the two secret names (never uploaded),
+      # then Keycloak by digest; ready when the realm's discovery document answers over TLS.
+      - name: Keycloak (realm import, TLS)
+        shell: bash
+        env:
+          KEYCLOAK_REF: ${{ steps.images.outputs.keycloak_ref }}
+        run: |
+          set -euo pipefail
+          T="$RUNNER_TEMP"
+          mkdir -p "$T/bm16-realm"
+          envsubst '${BM16_E2E_CLIENT_SECRET} ${BM16_E2E_OTHER_CLIENT_SECRET}' \
+            < tests/BM-16/fixtures/keycloak/boundary-e2e-realm.json > "$T/bm16-realm/boundary-e2e-realm.json"
+          if grep -q '\${BM16_' "$T/bm16-realm/boundary-e2e-realm.json"; then
+            echo "::error title=keycloak realm::the rendered realm still holds an unrendered \${BM16_...} placeholder"
+            exit 1
+          fi
+          chmod 0644 "$T/bm16-realm/boundary-e2e-realm.json"
+          admin_password="$(openssl rand -hex 16)"
+          echo "::add-mask::$admin_password"
+          docker run -d --name bm16-kc -p 127.0.0.1:8444:8443 \
+            -e KC_BOOTSTRAP_ADMIN_USERNAME=bm16admin -e KC_BOOTSTRAP_ADMIN_PASSWORD="$admin_password" \
+            -e KC_HTTPS_CERTIFICATE_FILE=/opt/tls/tls-cert.pem -e KC_HTTPS_CERTIFICATE_KEY_FILE=/opt/tls/tls-key.pem \
+            -e KC_HTTP_ENABLED=false -e KC_HOSTNAME=https://localhost:8444 \
+            -v "$T/bm16-tls:/opt/tls:ro" -v "$T/bm16-realm:/opt/keycloak/data/import:ro" \
+            "$KEYCLOAK_REF" start-dev --import-realm
+          for _ in $(seq 1 90); do
+            if curl -fsS --max-time 10 --cacert "$T/bm16-tls/tls-cert.pem" \
+              https://localhost:8444/realms/boundary-e2e/.well-known/openid-configuration > /dev/null; then
+              echo "keycloak ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error title=keycloak::the realm was not ready within 180 s"
+          docker logs bm16-kc 2>&1 | tail -n 200
+          exit 1
+      # Contract sections 6 and 7: root, state and config are siblings (the store key in config is
+      # never inside a root or the state directory); the config holds only the [remote] tables.
+      - name: Boundary layout and user config
+        shell: bash
+        run: |
+          set -euo pipefail
+          T="$RUNNER_TEMP"
+          B="$T/bm16-boundary"
+          mkdir -p "$B/root" "$B/state" "$B/config"
+          cp -r examples/reservation-lab "$B/root/reservation-lab"
+          cat > "$B/config/config.toml" <<EOF
+          schema_version = "boundary.config.v1"
+
+          [remote]
+          canonical_uri = "https://localhost:8443/mcp"
+          bind = "127.0.0.1:8443"
+          issuer = "https://localhost:8444/realms/boundary-e2e"
+          jwks_uri = "https://localhost:8444/realms/boundary-e2e/protocol/openid-connect/certs"
+          jwks_ca_file = "$T/bm16-tls/tls-cert.pem"
+          tls_cert = "$T/bm16-tls/tls-cert.pem"
+          tls_key = "$T/bm16-tls/tls-key.pem"
+
+          [remote.principals."6f1c2a3b-4d5e-4f60-8a71-92b3c4d5e6f7"]
+          roots = ["$T/bm16-boundary/root/reservation-lab"]
+          max_concurrency = 2
+          EOF
+          cat "$B/config/config.toml"
+      # Contract section 8: BM-15's real CLI, loopback bind, TLS terminated by Boundary. Ready when
+      # the protected-resource metadata answers 200 and the startup record is in the log.
+      - name: Start Boundary (boundary mcp serve --http)
+        shell: bash
+        env:
+          BOUNDARY_BM05_DOCKER_AUTHORIZED: "1"
+        run: |
+          set -euo pipefail
+          T="$RUNNER_TEMP"
+          B="$T/bm16-boundary"
+          mkdir -p remote-evidence
+          # The server holds no client secret (env -u), and env execs boundary itself, so $! is
+          # the server's own PID for the SIGTERM at shutdown (BM-15 handles SIGTERM).
+          env -u BM16_E2E_CLIENT_SECRET -u BM16_E2E_OTHER_CLIENT_SECRET \
+            .venv/bin/boundary mcp serve --http 127.0.0.1:8443 \
+            --root "$B/root" --state-dir "$B/state" --config-dir "$B/config" \
+            > remote-evidence/server.log 2>&1 &
+          echo $! > "$B/server.pid"
+          for _ in $(seq 1 120); do
+            if ! kill -0 "$(cat "$B/server.pid")" 2> /dev/null; then
+              echo "::error title=boundary server::boundary mcp serve --http exited before it was ready"
+              tail -n 100 remote-evidence/server.log
+              exit 1
+            fi
+            if curl -fsS --max-time 10 --cacert "$T/bm16-tls/tls-cert.pem" \
+              https://localhost:8443/.well-known/oauth-protected-resource/mcp > /dev/null \
+              && grep -q 'server ready; startup_ms=' remote-evidence/server.log; then
+              echo "boundary ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error title=boundary server::not ready within 120 s"
+          tail -n 100 remote-evidence/server.log
+          exit 1
+      # Contract section 9: exactly the contract's variables (the two client secrets come from
+      # $GITHUB_ENV, masked; the client IDs keep their defaults). The test fails, never passes,
+      # when one is missing. pytest exits 0 when a test is skipped, so the step also requires the
+      # report to record REMOTE-E2E-001 as PASS.
+      - name: REMOTE-E2E-001 (BM-16 E2E test against the served Boundary)
+        id: e2e
+        timeout-minutes: 20
+        shell: bash
+        env:
+          BM16_E2E_URL: https://localhost:8443/mcp
+          BM16_E2E_ISSUER: https://localhost:8444/realms/boundary-e2e
+          BM16_E2E_CA_FILE: ${{ runner.temp }}/bm16-tls/tls-cert.pem
+          BM16_E2E_ENVIRONMENT: ${{ runner.temp }}/bm16-boundary/root/reservation-lab
+          BM16_E2E_ROOT: ${{ runner.temp }}/bm16-boundary/root
+          BM16_E2E_STATE_DIR: ${{ runner.temp }}/bm16-boundary/state
+          BM16_E2E_CONFIG_DIR: ${{ runner.temp }}/bm16-boundary/config
+          BM16_E2E_SERVER_LOG: ${{ github.workspace }}/remote-evidence/server.log
+          BOUNDARY_BM05_DOCKER_AUTHORIZED: "1"
+        run: |
+          set +e
+          uv run --frozen --no-sync pytest tests/BM-16/test_e2e_remote.py -m remote_http -p no:cacheprovider \
+            --evidence-profiles=remote_http --evidence-report remote-evidence/report.json \
+            --evidence-dir remote-evidence/artifacts
+          status=$?
+          set -e
+          echo "### REMOTE-E2E-001: pytest exit $status (report: remote-evidence/report.json)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi
+          /usr/bin/python3 -I -S -c 'import json, sys
+          case = json.load(open(sys.argv[1], encoding="utf-8")).get("cases", {}).get("REMOTE-E2E-001", {})
+          result = case.get("result")
+          print("REMOTE-E2E-001:", result)
+          sys.exit(0 if result == "PASS" else 1)' remote-evidence/report.json
+      # Contract section 10, always: stop the server (SIGTERM; BM-15 cancels its own audits), keep the
+      # Keycloak log, remove the container, record versions.
+      - name: Shutdown, logs and versions (always)
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          T="$RUNNER_TEMP"
+          B="$T/bm16-boundary"
+          mkdir -p remote-evidence
+          if [ -f "$B/server.pid" ]; then
+            pid="$(cat "$B/server.pid")"
+            kill -TERM "$pid" 2> /dev/null
+            for _ in $(seq 1 60); do
+              kill -0 "$pid" 2> /dev/null || break
+              sleep 1
+            done
+            if kill -0 "$pid" 2> /dev/null; then
+              echo "::warning title=boundary server::still running 60 s after SIGTERM; sending SIGKILL"
+              kill -9 "$pid" 2> /dev/null
+            fi
+          fi
+          if pgrep -f 'boundary mcp serve --http' > /dev/null; then
+            echo "::warning title=boundary server::a 'boundary mcp serve --http' process outlived its launcher; killing it"
+            pkill -9 -f 'boundary mcp serve --http'
+          fi
+          docker logs bm16-kc > remote-evidence/keycloak.log 2>&1
+          docker rm -f bm16-kc
+          { uv run --frozen --no-sync python -c "import importlib.metadata as m; print('mcp', m.version('mcp'))"; docker version --format '{{json .}}'; } >> remote-evidence/versions.txt
+          exit 0
+      # Per-run secrets are masked in the job log; this also removes them from the uploaded files
+      # (and any bearer token or JWT a log might hold). Only remote-evidence/ is uploaded:
+      # $RUNNER_TEMP/bm16-tls, $RUNNER_TEMP/bm16-realm and the config directory (with the store
+      # key) never are.
+      - name: Redact the evidence (always)
+        if: always()
+        shell: bash
+        run: |
+          set +e
+          mkdir -p remote-evidence
+          for name in BM16_E2E_CLIENT_SECRET BM16_E2E_OTHER_CLIENT_SECRET; do
+            value="${!name}"
+            if [ -n "$value" ]; then
+              grep -rlF -- "$value" remote-evidence | xargs -r sed -i "s/$value/[REDACTED:$name]/g"
+            fi
+          done
+          find remote-evidence -type f -print0 | xargs -0 -r sed -i -E \
+            -e 's/(Bearer )[A-Za-z0-9._~+/=-]+/\1[REDACTED]/g' \
+            -e 's/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*/[REDACTED:JWT]/g'
+          for name in BM16_E2E_CLIENT_SECRET BM16_E2E_OTHER_CLIENT_SECRET; do
+            value="${!name}"
+            if [ -n "$value" ] && grep -rqF -- "$value" remote-evidence; then
+              echo "::error title=redaction::$name is still present in remote-evidence/; removing the evidence"
+              rm -rf remote-evidence
+              mkdir -p remote-evidence
+              echo "evidence removed: redaction failed" > remote-evidence/REDACTION_FAILED.txt
+              exit 1
+            fi
+          done
+          exit 0
+      # Contract section 12.
+      - name: Upload remote-http evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: remote-http-evidence
+          path: remote-evidence/
+          retention-days: 30
+          if-no-files-found: warn
+
+  latest-deps:
+    name: fresh resolution (weekly)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install uv
+        run: python -m pip install "uv==${{ env.UV_VERSION }}"
+      - run: uv sync --all-extras --upgrade --python 3.11
+      - run: uv run pytest -m "${{ env.PYTEST_UNIT_MARKERS }}"
+      - run: uv run python tools/check_schema_drift.py

@@ -1,0 +1,22 @@
+{
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_spec_validate.input.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "environment_id": {
+      "maxLength": 32,
+      "pattern": "^env_[0-9a-f]{16}$",
+      "type": "string"
+    },
+    "spec_path": {
+      "default": "boundary.spec.toml",
+      "maxLength": 1024,
+      "type": "string"
+    }
+  },
+  "required": [
+    "environment_id"
+  ],
+  "title": "boundary_spec_validate input",
+  "type": "object"
+}

@@ -1,0 +1,3 @@
+add export command
+fix crash on empty input
+speed up startup

@@ -1,0 +1,77 @@
+{
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_diff.input.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "base": {
+      "additionalProperties": false,
+      "properties": {
+        "audit_id": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "pattern": "^aud_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "environment_id": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "pattern": "^env_[0-9a-f]{16}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "packet_path": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "title": "DiffBaseRef",
+      "type": "object"
+    },
+    "target_environment_id": {
+      "anyOf": [
+        {
+          "maxLength": 32,
+          "pattern": "^env_[0-9a-f]{16}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "target_path": {
+      "anyOf": [
+        {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "base"
+  ],
+  "title": "boundary_diff input",
+  "type": "object"
+}

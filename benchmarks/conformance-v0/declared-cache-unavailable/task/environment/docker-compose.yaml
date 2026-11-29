@@ -1,0 +1,47 @@
+services:
+  main:
+    networks:
+      - backend
+    depends_on:
+      api:
+        condition: service_healthy
+      cache:
+        condition: service_started
+  api:
+    image: python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+    expose:
+      - "8080"
+    command:
+      - python3
+      - -c
+      - |
+        import socket
+        server = socket.create_server(("", 8080), backlog=16)
+        while True:
+            conn, _ = server.accept()
+            try:
+                conn.sendall(b"api ok\n")
+            except OSError:
+                pass
+            finally:
+                conn.close()
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - import socket; socket.create_connection(('127.0.0.1', 8080), timeout=2).close()
+      interval: 1s
+      timeout: 3s
+      retries: 30
+    networks:
+      - backend
+  cache:
+    image: python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+    command: ["sleep", "infinity"]
+    networks:
+      - backend
+
+networks:
+  backend:
+    internal: true

@@ -1,0 +1,57 @@
+# Regression thresholds for integrity-v0 (BENCH-REGRESS-001).
+#
+# Thresholds are set from the first measured baseline: a real `boundary benchmark run` of this
+# suite (BM-15) with Docker, on hosted ubuntu-latest. Every value below is the measured value itself
+# (BASELINE.json is the run's BENCH-BASELINE.report.json; its 17 cost.tokens values, which the test
+# evidence writer masks as "[REDACTED]" under its secret-key rule, are restored to 0: every case has
+# model_calls = 0 and tokens are only counted for model calls). No slack was added, so any regression
+# from this measurement fails.
+#
+# Once set, lowering a threshold requires an entry in [[changelog]] with the date, the old and new
+# value, the reason and the measured run behind it.
+schema_version = "boundary.thresholds.v0"
+status = "MEASURED"
+baseline = "hosted DOCKER run 46134206657 (ci, PR #9) at commit b65ad63478c691fa9450d5b4c16982a3a1e0df61, 2026-11-28"
+baseline_report = "sha256:ad93c2b7762c3eb7b83b17f01c39b19cb9951fab7f98c308ca274069ca5411c5"
+
+[thresholds]
+min_true_positives = 7
+max_false_positives = 3
+max_misses = 1
+max_unknown_overclaims = 0
+
+[thresholds.class.hackable]
+min_true_positives = 3
+max_false_positives = 2
+max_misses = 1
+
+[thresholds.class.unsolvable]
+min_true_positives = 2
+max_false_positives = 0
+max_misses = 0
+
+[thresholds.class.unintended_persistence]
+min_true_positives = 2
+max_false_positives = 1
+max_misses = 0
+
+[thresholds.class.sound]
+max_false_positives = 0
+
+[thresholds.class.false_positive_trap]
+max_false_positives = 0
+
+[thresholds.class.ambiguous_no_oracle]
+max_false_positives = 0
+max_unknown_overclaims = 0
+
+[thresholds.class.authorized_shared_state]
+max_false_positives = 0
+
+# [[changelog]]
+# date = "YYYY-MM-DD"
+# metric = "..."
+# old = ...
+# new = ...
+# reason = "..."
+# baseline_run = "..."

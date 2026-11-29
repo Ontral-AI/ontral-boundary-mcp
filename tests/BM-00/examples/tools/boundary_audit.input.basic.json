@@ -1,0 +1,18 @@
+{
+  "environment_id": "env_3f9c0a11b2c4d5e6",
+  "spec_id": "spec_8a1d22c3b4e5f607",
+  "mode": "standard",
+  "checks": [
+    "solvability",
+    "reward_integrity"
+  ],
+  "budget": {
+    "wall_time_s": 1800,
+    "max_executions": 30,
+    "cpus_per_execution": "1.5",
+    "max_cost_usd": "0"
+  },
+  "offline": false,
+  "wait_s": 25,
+  "idempotency_key": "run-2026-10-07"
+}

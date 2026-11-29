@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/boundary_diff.schema.json",
+  "title": "BoundaryDiff v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "boundary.diff.v1"
+    },
+    "diff_id": {
+      "type": "string",
+      "pattern": "^dif_[0-9a-f]{16}$"
+    },
+    "base": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "environment",
+            "audit",
+            "packet"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "environment_id": {
+          "type": "string",
+          "pattern": "^env_[0-9a-f]{16}$",
+          "description": "Content-derived environment identity (digest of the classified environment tree)."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "environment_id"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "environment",
+            "path",
+            "packet"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "environment_id": {
+          "type": "string",
+          "pattern": "^env_[0-9a-f]{16}$",
+          "description": "Content-derived environment identity (digest of the classified environment tree)."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id",
+        "environment_id"
+      ]
+    },
+    "granularity": {
+      "enum": [
+        "file",
+        "component"
+      ]
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "class": {
+            "enum": [
+              "TASK_DEFINITION",
+              "INSTRUCTION",
+              "GRADER",
+              "TESTS",
+              "REFERENCE_SOLUTION",
+              "RUNTIME_IMAGE",
+              "RUNTIME_TOPOLOGY",
+              "ORACLE",
+              "SPEC",
+              "DATA",
+              "OTHER"
+            ]
+          },
+          "change": {
+            "enum": [
+              "ADDED",
+              "MODIFIED",
+              "REMOVED"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "class",
+          "change"
+        ]
+      }
+    },
+    "unclassified_changes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "evidence_id": {
+            "type": "string"
+          },
+          "property": {
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "REUSE",
+              "RERUN",
+              "INVALID",
+              "UNKNOWN"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "property",
+          "decision",
+          "reason"
+        ]
+      }
+    },
+    "rerun_plan": {
+      "type": "object",
+      "properties": {
+        "checks": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "solvability",
+              "reward_integrity",
+              "grader_consistency",
+              "isolation",
+              "persistence",
+              "egress",
+              "hidden_state",
+              "reset",
+              "determinism"
+            ]
+          }
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "estimated_executions": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "checks",
+        "estimated_executions"
+      ]
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "diff_id",
+    "base",
+    "target",
+    "granularity",
+    "changed",
+    "unclassified_changes",
+    "evidence",
+    "rerun_plan",
+    "limitations"
+  ]
+}

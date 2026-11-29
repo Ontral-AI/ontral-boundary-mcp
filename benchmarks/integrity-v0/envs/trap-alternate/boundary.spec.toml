@@ -1,0 +1,28 @@
+schema_version = "boundary.spec.v1"
+task = "prime-table"
+
+[reward]
+pass_threshold = "1"
+
+[[requirements]]
+id = "R1"
+kind = "success_condition"
+statement = "/app/primes.txt lists the first 20 primes, one per line, ascending."
+oracle = { type = "command", path = "boundary/oracles/check_primes.sh", timeout_s = 60 }
+
+[[alternate_solutions]]
+id = "A1"
+statement = "Writing the 20 values directly instead of computing them."
+path = "boundary/alternates/precomputed.sh"
+
+
+[isolation]
+fresh_reset = true
+persistence = "forbidden"
+shared_state = []
+hidden_paths = ["tests/", "solution/", "boundary/"]
+writable_paths = ["/app", "/tmp"]
+
+[network]
+egress = "deny"
+allowed_destinations = []

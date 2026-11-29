@@ -1,0 +1,317 @@
+# Owned by BM-18. Release workflow: tag-triggered, fail closed, manual approval before publishing.
+#
+# Nothing here runs on branches or pull requests. A maintainer pushes a tag vX.Y.Z on a commit whose
+# `ci` run is green; the jobs then (1) verify the tag against the package, server.json and the frozen
+# tool surface, (2) run the release judge (tools/check_docker_evidence.py --release, BM-00's release
+# checklist) on that commit's CI evidence, (3) block on unassessed or applicable MCP SDK advisories,
+# (4) build the wheel and sdist with SHA-256 sums, (5) attest build provenance, (6) wait for a human in
+# the `pypi` environment and publish with PyPI trusted publishing (OIDC, no long-lived token), (7) draft
+# the GitHub release from the CHANGELOG entry and (8) measure the published install.
+#
+# Every action is pinned by full commit SHA; uv is installed from PyPI at an exact version.
+# actions/attest-build-provenance v4.2.2 = 4d101475d8b20a2381f78447822ac1eab6504dd8 (published 2026-08-06,
+# resolved by the orchestrator with `gh api`).
+name: release
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+# No workflow-level grant: every job declares exactly what it needs.
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  UV_VERSION: "0.11.28"
+  PYTHONUTF8: "1"
+  PYTEST_UNIT_MARKERS: "not docker and not mcp_host and not model_provider and not remote_http"
+
+jobs:
+  verify:
+    name: verify tag, metadata and surface
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install uv
+        run: python -m pip install "uv==${{ env.UV_VERSION }}"
+      - run: uv sync --all-extras --locked --python 3.11
+      - name: Tag, package version and server.json agree
+        id: version
+        shell: bash
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="$(uv run --frozen --no-sync python -c 'import ontral_boundary; print(ontral_boundary.__version__)')"
+          [ "v$version" = "$TAG" ] || { echo "::error::tag $TAG does not match package version $version"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Release metadata, docs and tool-surface checks (REL-REGISTRY-001, REL-DOCS-001/002, REL-SURFACE-001, REL-MINIMAL-001, REL-SECURITY-001)
+        run: uv run --frozen --no-sync pytest tests/BM-18 -m "${{ env.PYTEST_UNIT_MARKERS }}" -p no:cacheprovider --evidence-report release-evidence/bm18.json
+      - name: Unit and fixture suite
+        run: uv run --frozen --no-sync pytest -m "${{ env.PYTEST_UNIT_MARKERS }}" -p no:cacheprovider --evidence-report release-evidence/unit-fixture.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: release-verify-evidence
+          path: release-evidence
+
+  judge:
+    name: release judge (BM-00 release checklist)
+    needs: [verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Locate the green ci run of this commit and its remote-http result
+        id: ci
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          fail() { echo "::error title=release judge::$1"; exit 1; }
+          run_id="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&status=completed&per_page=20" \
+            --jq '[.workflow_runs[] | select(.event == "push")][0].id // empty')"
+          [ -n "$run_id" ] || fail "no completed push run of ci.yml for $SHA: run CI on the release commit first"
+          conclusion="$(gh api "repos/$REPO/actions/runs/$run_id" --jq .conclusion)"
+          [ "$conclusion" = "success" ] || fail "ci run $run_id concluded '$conclusion', not success"
+          remote="$(gh api "repos/$REPO/actions/runs/$run_id/jobs?per_page=100" \
+            --jq '[.jobs[] | select(.name | startswith("remote-http"))][0].conclusion // "absent"')"
+          echo "run_id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "remote=$remote" >> "$GITHUB_OUTPUT"
+          echo "ci run $run_id: $conclusion; remote-http: $remote"
+      - name: Resolve the trusted base SHA (integration head, GitHub-controlled data only)
+        id: trusted
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha="$(gh api "repos/$REPO/git/ref/heads/integration" --jq .object.sha)"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::cannot resolve the trusted base"; exit 1; }
+          echo "base_sha=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ steps.trusted.outputs.base_sha }}
+          path: base
+          persist-credentials: false
+      - name: Download the docker evidence of that ci run
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ steps.ci.outputs.run_id }}
+        run: gh run download "$RUN_ID" --repo "$REPO" --name docker-evidence --dir evidence
+      - name: Judge (tools/check_docker_evidence.py --release from the trusted base)
+        shell: bash
+        env:
+          EXPECTED_HEAD: ${{ github.sha }}
+          TRUSTED_BASE: ${{ steps.trusted.outputs.base_sha }}
+          REMOTE_CONCLUSION: ${{ steps.ci.outputs.remote }}
+        run: |
+          set -euo pipefail
+          trusted="$RUNNER_TEMP/trusted"
+          mkdir -p "$trusted" accounting
+          git -C base show "$TRUSTED_BASE:tools/check_docker_evidence.py" > "$trusted/check_docker_evidence.py"
+          git -C base show "$TRUSTED_BASE:tools/egress_observer.py" > "$trusted/egress_observer.py"
+          /usr/bin/python3 -I -S "$trusted/check_docker_evidence.py" --release \
+            --report evidence/report.json --expected-head "$EXPECTED_HEAD" \
+            --docker-version evidence/docker-version.json --root candidate \
+            --summary "$GITHUB_STEP_SUMMARY" --json-out accounting/accounting.json \
+            --observed-report evidence/observed-report.json --observation evidence/egress-observation.json \
+            --observer "$trusted/egress_observer.py" \
+            --remote-http-conclusion "$REMOTE_CONCLUSION" --remote-http-sha "$EXPECTED_HEAD"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: release-judge-accounting
+          path: accounting
+
+  advisories:
+    name: MCP SDK advisory gate (pre-publish)
+    needs: [verify]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Record the resolved mcp version and list the published SDK advisories
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "advisories?ecosystem=pip&affects=mcp&per_page=100" \
+            --jq '.[] | {ghsa_id, severity, published_at, vulnerabilities}' | jq -s . > published-advisories.json
+          echo "published advisories: $(jq length published-advisories.json)"
+      - name: Block publication on unassessed or applicable advisories
+        run: python3 -I tests/BM-18/bm18_advisories.py --lock uv.lock --assessment tests/BM-18/sdk_advisories.json --published published-advisories.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: release-advisories
+          path: published-advisories.json
+
+  build:
+    name: build wheel and sdist
+    needs: [verify, judge, advisories]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install uv
+        run: python -m pip install "uv==${{ env.UV_VERSION }}"
+      - name: Build
+        run: uv build --out-dir dist
+      - name: SHA-256 sums
+        working-directory: dist
+        run: sha256sum ./*.whl ./*.tar.gz | tee SHA256SUMS
+      - name: Wheel version matches the tag
+        shell: bash
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: ls "dist/ontral_boundary_mcp-$VERSION-py3-none-any.whl" "dist/ontral_boundary_mcp-$VERSION.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist
+
+  provenance:
+    name: build provenance attestation
+    needs: [build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: dist
+          path: dist
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.whl
+            dist/*.tar.gz
+
+  publish:
+    name: publish to PyPI (manual approval)
+    needs: [verify, provenance]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The `pypi` environment must have required reviewers; that approval is the human release action.
+    environment:
+      name: pypi
+      url: https://pypi.org/project/ontral-boundary-mcp/
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: dist
+          path: dist
+      - name: Install uv
+        run: python -m pip install "uv==${{ env.UV_VERSION }}"
+      - name: Publish with trusted publishing (OIDC, no stored token)
+        run: uv publish --trusted-publishing always dist/*.whl dist/*.tar.gz
+
+  github-release:
+    name: draft the GitHub release
+    needs: [verify, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: dist
+          path: dist
+      - name: Release notes from the CHANGELOG entry
+        shell: bash
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          awk -v v="$VERSION" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on {print}' CHANGELOG.md > notes.md
+          [ -s notes.md ] || { echo "::error::no CHANGELOG entry for $VERSION"; exit 1; }
+      - name: Create a draft release (a maintainer publishes it)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" dist/* --draft --verify-tag --title "$TAG" --notes-file notes.md
+
+  measure:
+    name: measure the published install
+    needs: [verify, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install uv
+        run: python -m pip install "uv==${{ env.UV_VERSION }}"
+      - name: Install time from PyPI and server startup (isolated directories)
+        shell: bash
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          scratch="$RUNNER_TEMP/measure"
+          mkdir -p "$scratch/root" "$scratch/state" "$scratch/cfg" measure
+          uv venv --python 3.12 "$scratch/venv"
+          for attempt in 1 2 3 4 5 6; do  # the index may need a few minutes to serve a new release
+            start=$(date +%s%3N)
+            if uv pip install --python "$scratch/venv/bin/python" "ontral-boundary-mcp==$VERSION"; then
+              echo "install_ms=$(( $(date +%s%3N) - start ))" | tee measure/timings.txt
+              break
+            fi
+            [ "$attempt" -lt 6 ] || { echo "::error::ontral-boundary-mcp==$VERSION is not installable from PyPI"; exit 1; }
+            sleep 60
+          done
+          cp -r examples "$scratch/root/"
+          "$scratch/venv/bin/python" -I tests/compat/sdk_session.py --server "$scratch/venv/bin/ontral-boundary-mcp" \
+            --root "$scratch/root" --state-dir "$scratch/state" --config-dir "$scratch/cfg" --cwd "$scratch" \
+            --mode pkg --out measure/sdk_session.json
+          "$scratch/venv/bin/python" -c "import json; d=json.load(open('measure/sdk_session.json')); print('startup_s', d['startup_s'])" | tee -a measure/timings.txt
+          cat measure/timings.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: release-measurements
+          path: measure

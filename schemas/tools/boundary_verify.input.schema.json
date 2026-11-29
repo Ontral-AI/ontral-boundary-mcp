@@ -1,0 +1,48 @@
+{
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_verify.input.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Verify a packet or witness. Exactly one target is required.",
+  "properties": {
+    "check_environment": {
+      "default": false,
+      "type": "boolean"
+    },
+    "packet_id": {
+      "anyOf": [
+        {
+          "maxLength": 32,
+          "pattern": "^evp_[0-9a-f]{16}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "packet_path": {
+      "anyOf": [
+        {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "witness_path": {
+      "anyOf": [
+        {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "title": "boundary_verify input",
+  "type": "object"
+}

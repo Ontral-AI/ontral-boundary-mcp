@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_evidence.output.schema.json",
+  "title": "boundary_evidence output",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "packet_id": {
+      "type": "string",
+      "pattern": "^evp_[0-9a-f]{16}$"
+    },
+    "content_digest": {
+      "type": "string"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "format": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "bytes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "format",
+          "path",
+          "sha256"
+        ]
+      }
+    },
+    "completeness": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "COMPLETE",
+            "INCOMPLETE"
+          ]
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "signed": {
+      "type": "boolean"
+    },
+    "next_actions": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tool": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "object"
+          },
+          "why": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "requires_user": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tool",
+          "why"
+        ]
+      },
+      "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+    },
+    "resources": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "description": "boundary:// URIs with full details; read via resources/read or boundary_get."
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "next_actions": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "arguments": {
+                "type": "object"
+              },
+              "why": {
+                "type": "string",
+                "maxLength": 240
+              },
+              "requires_user": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "tool",
+              "why"
+            ]
+          },
+          "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ]
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "packet_id",
+        "content_digest",
+        "files",
+        "completeness",
+        "next_actions"
+      ]
+    },
+    {
+      "required": [
+        "error"
+      ]
+    }
+  ]
+}

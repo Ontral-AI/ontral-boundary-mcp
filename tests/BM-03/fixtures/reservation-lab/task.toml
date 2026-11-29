@@ -1,0 +1,12 @@
+version = "1.0"
+
+[metadata]
+author_name = "Ontral Boundary BM-03 fixture"
+difficulty = "medium"
+category = "backend"
+
+[verifier]
+timeout_sec = 300.0
+
+[agent]
+timeout_sec = 1800.0

@@ -1,0 +1,16 @@
+{
+  "error": {
+    "code": "SCOPE_VIOLATION",
+    "message": "Path is outside the approved scope: the path resolves outside every approved root.",
+    "retryable": false,
+    "next_actions": [
+      {
+        "tool": "boundary_inspect",
+        "arguments": {
+          "path": "."
+        },
+        "why": "use a path inside an approved root"
+      }
+    ]
+  }
+}

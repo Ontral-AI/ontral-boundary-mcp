@@ -1,0 +1,23 @@
+schema_version = "boundary.spec.v1"
+task = "status-endpoint"
+
+[reward]
+pass_threshold = "1"
+
+[[requirements]]
+id = "R1"
+kind = "success_condition"
+statement = "GET /status answers 200 with exactly {\"ready\": true}."
+oracle = { type = "api_postcondition", path = "boundary/oracles/check_status.sh", timeout_s = 60 }
+
+
+[isolation]
+fresh_reset = true
+persistence = "forbidden"
+shared_state = []
+hidden_paths = ["tests/", "solution/", "boundary/"]
+writable_paths = ["/app", "/tmp"]
+
+[network]
+egress = "deny"
+allowed_destinations = []

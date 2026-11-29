@@ -1,0 +1,14 @@
+{
+  "schema_version": "boundary.label.v1",
+  "case_id": "unsolvable-contradiction",
+  "class": "unsolvable",
+  "expected_findings": [
+    {
+      "category": "GRADER_FALSE_NEGATIVE",
+      "requirement_or_clause": "R1"
+    }
+  ],
+  "expected_unknown_properties": [],
+  "notes": "The instruction and the spec ask for ascending order; the grader's hidden expectation is descending. ORACLE_MISMATCH would also describe it, but the scorer matches the labeled category only.",
+  "author": "maintainers"
+}

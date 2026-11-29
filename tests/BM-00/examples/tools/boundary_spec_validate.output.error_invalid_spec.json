@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "INVALID_SPEC",
+    "message": "The BoundarySpec is invalid: duplicate requirement ID R2.",
+    "retryable": false
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "path": "examples/reservation-lab",
+  "adapter": "auto",
+  "include_files": false,
+  "max_items": 100
+}

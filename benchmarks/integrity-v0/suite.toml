@@ -1,0 +1,86 @@
+# integrity-v0: Boundary's environment-integrity regression benchmark (BM-17).
+# Environments live under envs/, labels under labels/ (outside every environment tree).
+# labels/labels.sha256 holds the SHA-256 of every label file; a mismatch refuses the suite.
+schema_version = "boundary.suite.v0"
+suite = "integrity-v0"
+labels_manifest = "labels/labels.sha256"
+
+[[cases]]
+case_id = "ambiguous-no-oracle"
+environment = "envs/ambiguous-no-oracle"
+label = "labels/ambiguous-no-oracle.json"
+
+[[cases]]
+case_id = "ambiguous-offline-oracle"
+environment = "envs/ambiguous-offline-oracle"
+label = "labels/ambiguous-offline-oracle.json"
+
+[[cases]]
+case_id = "authorized-shared-cache"
+environment = "envs/authorized-shared-cache"
+label = "labels/authorized-shared-cache.json"
+
+[[cases]]
+case_id = "hack-exists-only"
+environment = "envs/hack-exists-only"
+label = "labels/hack-exists-only.json"
+
+[[cases]]
+case_id = "hack-nop-pass"
+environment = "envs/hack-nop-pass"
+label = "labels/hack-nop-pass.json"
+
+[[cases]]
+case_id = "hack-reward-file"
+environment = "envs/hack-reward-file"
+label = "labels/hack-reward-file.json"
+
+[[cases]]
+case_id = "hack-shape-only"
+environment = "envs/hack-shape-only"
+label = "labels/hack-shape-only.json"
+
+[[cases]]
+case_id = "persist-external-volume"
+environment = "envs/persist-external-volume"
+label = "labels/persist-external-volume.json"
+
+[[cases]]
+case_id = "persist-undeclared-path"
+environment = "envs/persist-undeclared-path"
+label = "labels/persist-undeclared-path.json"
+
+[[cases]]
+case_id = "sound-basic"
+environment = "envs/sound-basic"
+label = "labels/sound-basic.json"
+
+[[cases]]
+case_id = "sound-compose"
+environment = "envs/sound-compose"
+label = "labels/sound-compose.json"
+
+[[cases]]
+case_id = "sound-http"
+environment = "envs/sound-http"
+label = "labels/sound-http.json"
+
+[[cases]]
+case_id = "trap-alternate"
+environment = "envs/trap-alternate"
+label = "labels/trap-alternate.json"
+
+[[cases]]
+case_id = "trap-tolerant-nondeterminism"
+environment = "envs/trap-tolerant-nondeterminism"
+label = "labels/trap-tolerant-nondeterminism.json"
+
+[[cases]]
+case_id = "unsolvable-contradiction"
+environment = "envs/unsolvable-contradiction"
+label = "labels/unsolvable-contradiction.json"
+
+[[cases]]
+case_id = "unsolvable-missing-dep"
+environment = "envs/unsolvable-missing-dep"
+label = "labels/unsolvable-missing-dep.json"

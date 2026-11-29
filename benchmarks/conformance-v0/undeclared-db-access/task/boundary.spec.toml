@@ -1,0 +1,21 @@
+schema_version = "boundary.spec.v1"
+task = "boundary/status-relay"
+
+[reward]
+pass_threshold = "1"
+
+[[requirements]]
+id = "R1"
+kind = "success_condition"
+statement = "/app/status.txt holds the status line that api:8080 serves."
+
+[isolation]
+fresh_reset = true
+persistence = "forbidden"
+shared_state = []
+hidden_paths = ["tests/", "solution/"]
+writable_paths = ["/app", "/tmp"]
+
+[network]
+egress = "declared"
+allowed_destinations = ["service:api:8080"]

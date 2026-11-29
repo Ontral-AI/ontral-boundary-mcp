@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_cancel.input.schema.json",
+  "title": "boundary_cancel input",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "audit_id": {
+      "type": "string",
+      "pattern": "^aud_[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "Server-minted random audit handle (ULID)."
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 280
+    }
+  },
+  "required": [
+    "audit_id"
+  ]
+}

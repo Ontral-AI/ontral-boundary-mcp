@@ -1,0 +1,47 @@
+{
+  "environment_id": "env_3f9c0a11b2c4d5e6",
+  "subject": {
+    "environment_id": "env_3f9c0a11b2c4d5e6",
+    "spec_id": "spec_8a1d22c3b4e5f607",
+    "spec_status": "DRAFT",
+    "adapter": "harbor",
+    "adapter_version": "0.1.0",
+    "boundary_version": "0.1.0",
+    "execution_backend": "docker"
+  },
+  "components": {
+    "TASK_DEFINITION": {
+      "digest": "sha256:0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+      "files": 1
+    },
+    "TESTS": {
+      "digest": "sha256:0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+      "files": 3
+    }
+  },
+  "capabilities": {
+    "supports_fresh_reset": true,
+    "supports_reference_solution": true
+  },
+  "known_unknowns": [
+    "production harness network policy is not visible to Boundary"
+  ],
+  "spec": {
+    "found": true,
+    "path": "boundary.spec.toml",
+    "spec_id": "spec_8a1d22c3b4e5f607",
+    "status": "DRAFT"
+  },
+  "next_actions": [
+    {
+      "tool": "boundary_spec_validate",
+      "arguments": {
+        "environment_id": "env_3f9c0a11b2c4d5e6"
+      },
+      "why": "check the spec and its oracle coverage"
+    }
+  ],
+  "resources": [
+    "boundary://environment/env_3f9c0a11b2c4d5e6"
+  ]
+}

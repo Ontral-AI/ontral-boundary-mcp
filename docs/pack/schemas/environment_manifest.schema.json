@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/environment_manifest.schema.json",
+  "title": "EnvironmentManifest v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "boundary.manifest.v1"
+    },
+    "environment_id": {
+      "type": "string",
+      "pattern": "^env_[0-9a-f]{16}$",
+      "description": "Content-derived environment identity (digest of the classified environment tree)."
+    },
+    "adapter": {
+      "type": "string"
+    },
+    "adapter_version": {
+      "type": "string"
+    },
+    "format_version": {
+      "type": "string"
+    },
+    "task_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "components": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "TASK_DEFINITION",
+          "INSTRUCTION",
+          "GRADER",
+          "TESTS",
+          "REFERENCE_SOLUTION",
+          "RUNTIME_IMAGE",
+          "RUNTIME_TOPOLOGY",
+          "ORACLE",
+          "SPEC",
+          "DATA",
+          "OTHER"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "files": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "digest",
+          "files"
+        ]
+      }
+    },
+    "task": {
+      "type": "object",
+      "properties": {
+        "instruction_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "instruction_excerpt": {
+          "type": "object",
+          "properties": {
+            "untrusted": {
+              "const": true
+            },
+            "text": {
+              "type": "string",
+              "maxLength": 600
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "untrusted",
+            "text"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "grader": {
+      "type": "object",
+      "properties": {
+        "entry": {
+          "type": "string"
+        },
+        "reads_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "reward_source": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "metric": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "path"
+      ]
+    },
+    "reference_solution": {
+      "type": "object",
+      "properties": {
+        "present": {
+          "type": "boolean"
+        },
+        "entry": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "present"
+      ]
+    },
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "dockerfile": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "base_images": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string"
+              },
+              "pinned_by_digest": {
+                "type": "boolean"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "ref",
+              "pinned_by_digest"
+            ]
+          }
+        },
+        "compose": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "paths": {
+      "type": "object",
+      "properties": {
+        "declared_writable": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hidden_candidates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "network": {
+      "type": "object",
+      "properties": {
+        "declared_egress": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "effective_intent_source": {
+          "type": "string"
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "external_dependencies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rule": {
+            "type": "string",
+            "pattern": "^OBS-[A-Z-]+$"
+          },
+          "level": {
+            "const": "OBSERVATION"
+          },
+          "hint_category": {
+            "enum": [
+              "REWARD_WITHOUT_TASK",
+              "TASK_UNSOLVABLE",
+              "GRADER_FALSE_POSITIVE",
+              "GRADER_FALSE_NEGATIVE",
+              "HIDDEN_STATE_EXPOSURE",
+              "CROSS_RUN_STATE",
+              "PERSISTENCE_VIOLATION",
+              "UNDECLARED_NETWORK",
+              "ENVIRONMENT_NONDETERMINISM",
+              "ORACLE_MISMATCH",
+              "CONFIG_DRIFT"
+            ]
+          },
+          "location": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "rule",
+          "level",
+          "location"
+        ]
+      }
+    },
+    "known_unknowns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "environment_id",
+    "adapter",
+    "adapter_version",
+    "components",
+    "reward_source",
+    "reference_solution",
+    "observations",
+    "known_unknowns",
+    "capabilities"
+  ]
+}

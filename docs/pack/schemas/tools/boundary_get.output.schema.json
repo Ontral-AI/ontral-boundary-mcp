@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_get.output.schema.json",
+  "title": "boundary_get output",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "environment",
+        "spec",
+        "audit",
+        "finding",
+        "witness",
+        "evidence",
+        "diff"
+      ]
+    },
+    "section": {
+      "type": "string"
+    },
+    "content": {},
+    "next_cursor": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "resource_uri": {
+      "type": "string"
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "next_actions": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "arguments": {
+                "type": "object"
+              },
+              "why": {
+                "type": "string",
+                "maxLength": 240
+              },
+              "requires_user": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "tool",
+              "why"
+            ]
+          },
+          "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ]
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "truncated"
+      ]
+    },
+    {
+      "required": [
+        "error"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "HANDLE_EXPIRED",
+    "message": "The handle has expired: retention lapsed.",
+    "retryable": false
+  }
+}

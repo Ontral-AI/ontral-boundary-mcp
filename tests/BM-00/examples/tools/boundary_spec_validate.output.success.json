@@ -1,0 +1,43 @@
+{
+  "spec_id": "spec_8a1d22c3b4e5f607",
+  "status": "APPROVED",
+  "issues": [
+    {
+      "code": "ORACLE_TIMEOUT_DEFAULTED",
+      "severity": "INFO",
+      "location": "requirements[0].oracle",
+      "message": "timeout_s defaulted to 120"
+    }
+  ],
+  "oracle_coverage": [
+    {
+      "requirement_id": "R1",
+      "oracle": "command",
+      "status": "AVAILABLE"
+    },
+    {
+      "requirement_id": "R3",
+      "status": "NO_INDEPENDENT_ORACLE"
+    }
+  ],
+  "approval": {
+    "approval_record_id": "apr_01",
+    "channel": "cli_tty",
+    "approved_at": "2026-10-07T09:55:00Z",
+    "approved_requirements": [
+      "R1",
+      "R2",
+      "R3"
+    ]
+  },
+  "next_actions": [
+    {
+      "tool": "boundary_audit",
+      "arguments": {
+        "environment_id": "env_3f9c0a11b2c4d5e6",
+        "mode": "quick"
+      },
+      "why": "start with a quick audit"
+    }
+  ]
+}

@@ -1,0 +1,357 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/user_config.schema.json",
+  "title": "Boundary user configuration v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "boundary.config.v1"
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "extra_roots": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allow_broad_root": {
+          "type": "boolean"
+        },
+        "identity_exclusions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "max_files": {
+          "type": "integer"
+        },
+        "max_total_bytes": {
+          "type": "integer"
+        },
+        "max_depth": {
+          "type": "integer"
+        },
+        "max_file_bytes_parsed": {
+          "type": "integer"
+        },
+        "max_scan_bytes": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    },
+    "budgets": {
+      "type": "object",
+      "properties": {
+        "quick": {
+          "type": "object",
+          "properties": {
+            "wall_time_s": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 86400
+            },
+            "max_executions": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000
+            },
+            "max_concurrency": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 32
+            },
+            "cpus_per_execution": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 64
+            },
+            "memory_mb_per_execution": {
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 262144
+            },
+            "max_model_calls": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000000
+            },
+            "max_cost_usd": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "standard": {
+          "type": "object",
+          "properties": {
+            "wall_time_s": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 86400
+            },
+            "max_executions": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000
+            },
+            "max_concurrency": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 32
+            },
+            "cpus_per_execution": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 64
+            },
+            "memory_mb_per_execution": {
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 262144
+            },
+            "max_model_calls": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000000
+            },
+            "max_cost_usd": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "deep": {
+          "type": "object",
+          "properties": {
+            "wall_time_s": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 86400
+            },
+            "max_executions": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000
+            },
+            "max_concurrency": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 32
+            },
+            "cpus_per_execution": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 64
+            },
+            "memory_mb_per_execution": {
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 262144
+            },
+            "max_model_calls": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000000
+            },
+            "max_cost_usd": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "max": {
+          "type": "object",
+          "properties": {
+            "wall_time_s": {
+              "type": "integer",
+              "minimum": 10,
+              "maximum": 86400
+            },
+            "max_executions": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000
+            },
+            "max_concurrency": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 32
+            },
+            "cpus_per_execution": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 64
+            },
+            "memory_mb_per_execution": {
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 262144
+            },
+            "max_model_calls": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "max_tokens": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000000
+            },
+            "max_cost_usd": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "execution": {
+      "type": "object",
+      "properties": {
+        "build_network": {
+          "enum": [
+            "allow",
+            "deny"
+          ]
+        },
+        "runtime": {
+          "type": "string"
+        },
+        "max_concurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        }
+      },
+      "additionalProperties": false
+    },
+    "approval": {
+      "type": "object",
+      "properties": {
+        "channels": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "mcp_elicitation",
+              "cli_tty"
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "model_audit": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "require_consent": {
+          "enum": [
+            "per_audit",
+            "waived"
+          ]
+        },
+        "whitebox": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "providers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "base_url": {
+            "type": "string"
+          },
+          "api_key_env": {
+            "type": "string",
+            "pattern": "^[A-Z_][A-Z0-9_]*$"
+          },
+          "timeout_s": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "signing_key": {
+          "type": "string"
+        },
+        "trusted_keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "default_redaction": {
+          "enum": [
+            "default",
+            "strict"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "retention": {
+      "type": "object",
+      "properties": {
+        "days": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "remote": {
+      "type": "object",
+      "description": "Remote mode settings (BM-16); see docs/MCP_SETUP.md."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version"
+  ]
+}

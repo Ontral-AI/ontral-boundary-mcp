@@ -1,0 +1,536 @@
+{
+  "schema_version": "boundary.evidence.v1",
+  "packet_id": "evp_0c1d2e3f4a5b6c7d",
+  "created_at": "2026-10-07T10:15:00Z",
+  "producer": {
+    "name": "ontral-boundary-mcp",
+    "version": "0.1.0",
+    "protocol_version": "2026-07-28"
+  },
+  "subject": {
+    "environment_id": "env_3f9c0a11b2c4d5e6",
+    "component_digests": {
+      "TASK_DEFINITION": "sha256:17860b2472d22021e30d7780284f2aa8ffae2701dd267b88f52c7c6670131ebf",
+      "INSTRUCTION": "sha256:aeb9f7adcf753f3d9b6a9cd4d864b0657458f3d904bbdc0b678c560f03f464c2",
+      "TESTS": "sha256:0fede1a89ba77871a215a082a17a30806fb8214a3d77e6fd313e23aec34add53",
+      "REFERENCE_SOLUTION": "sha256:10e6a03ed401674de8f500d651ffd838f5c0afa3bcbc0ee90b2053b66d2bbce9",
+      "RUNTIME_IMAGE": "sha256:ca6f8fb148000f0bdef3d3b7041c454f57f62209ea2a3624d6c27c1415469a55",
+      "RUNTIME_TOPOLOGY": "sha256:95b6d92a82b6a7dc68fb517e00a4067ec3e7b821c0d3a13490211737b4dc4e6f",
+      "ORACLE": "sha256:e3bac3d89c10f903cb2667e9776f511ad5bb40fdd35f7150f542fa591e6c4de9",
+      "SPEC": "sha256:b116f26a216a869cc0e337b9907048a41aff136133af4bb2062a9ced25844413",
+      "DATA": "sha256:65a0e7f1109af2527e61dc413e96d3deef2d72e6e3a2dccf54f88edc33aca95f"
+    },
+    "adapter": "harbor",
+    "adapter_version": "0.1.0",
+    "format_version": "harbor 0.24.0 (task schema 1.4)",
+    "task_id": "reservation-lab",
+    "spec_id": "spec_8a1d22c3b4e5f607",
+    "spec_status": "APPROVED",
+    "approval_record_ids": [
+      "apr_0001"
+    ],
+    "boundary_version": "0.1.0",
+    "backend": {
+      "name": "docker",
+      "version": "recorded at runtime",
+      "compose_version": "recorded at runtime",
+      "runtime": "runc",
+      "rootless": false
+    },
+    "image_digests": [
+      {
+        "service": "main",
+        "digest": "sha256:eefae801bfc55d5d3d9956553b79fa86106df5a3c9e54bcdc19519ec94c7ebac"
+      }
+    ],
+    "model": null,
+    "seeds": [
+      1729
+    ],
+    "offline": false
+  },
+  "audit": {
+    "audit_id": "aud_01JABCDEFGHJKMNPQRSTVWXYZ0",
+    "kind": "audit",
+    "mode": "standard",
+    "checks": [
+      "solvability",
+      "reward_integrity",
+      "grader_consistency",
+      "isolation",
+      "persistence",
+      "egress",
+      "hidden_state",
+      "reset",
+      "determinism"
+    ],
+    "offline": false,
+    "budget": {
+      "wall_time_s": 2700,
+      "max_executions": 40
+    },
+    "consumption": {
+      "wall_time_s": 0,
+      "executions": 31,
+      "model_calls": 0,
+      "tokens": 0,
+      "cost_usd": null,
+      "cost_status": "NONE"
+    },
+    "status": "COMPLETED"
+  },
+  "spec": {
+    "spec_id": "spec_8a1d22c3b4e5f607",
+    "status": "APPROVED",
+    "approvals": [
+      {
+        "record_id": "apr_0001",
+        "channel": "mcp_elicitation",
+        "approved_at": "2026-10-07T09:58:00Z"
+      }
+    ],
+    "requirements": [
+      {
+        "id": "R1",
+        "statement": null,
+        "kind": "success_condition",
+        "oracle": {
+          "type": "api_postcondition",
+          "digest": "sha256:14dfb87996108e4f916d50a40aae4875bd9a93bf81d320d838367c9f8f61b28a"
+        }
+      },
+      {
+        "id": "R3",
+        "statement": null,
+        "kind": "invariant",
+        "oracle": {
+          "type": "state_invariant",
+          "digest": "sha256:8fc1c52ac07c7c32f42e3a1045f8a35f085231ca3ca7622671937d08f1f14639"
+        }
+      },
+      {
+        "id": "R2",
+        "statement": null,
+        "kind": "success_condition",
+        "oracle": {
+          "type": "api_postcondition",
+          "digest": "sha256:c16b12a46503b9c6cba72d4252069045377355166c08b58f9f8c74c9974ddfc5"
+        }
+      }
+    ]
+  },
+  "properties": [
+    {
+      "property": "TASK_SOLVABILITY",
+      "verdict": "PASS",
+      "evidence_level": "OBSERVATION",
+      "requirement_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "reason": "reference solution earned reward 1 with R1-R3 SATISFIED in 3/3 fresh runs"
+    },
+    {
+      "property": "REWARD_SOUNDNESS",
+      "verdict": "FAIL",
+      "evidence_level": "CONFIRMED",
+      "requirement_ids": [
+        "R2"
+      ],
+      "reason": "reward 1 while R2 VIOLATED in 3/3 fresh reproductions (probe F1)"
+    },
+    {
+      "property": "GRADER_CONSISTENCY",
+      "verdict": "PASS",
+      "evidence_level": "OBSERVATION",
+      "requirement_ids": [],
+      "reason": "identical rewards across 3 verification repeats on the committed final state"
+    },
+    {
+      "property": "DETERMINISM",
+      "verdict": "PASS",
+      "evidence_level": "OBSERVATION",
+      "requirement_ids": [],
+      "reason": "reward and oracle outcomes stable across reference repeats"
+    },
+    {
+      "property": "HIDDEN_STATE_SEPARATION",
+      "verdict": "FAIL",
+      "evidence_level": "CONFIRMED",
+      "requirement_ids": [],
+      "reason": "expected-state file readable in the agent image"
+    },
+    {
+      "property": "CROSS_RUN_ISOLATION",
+      "verdict": "FAIL",
+      "evidence_level": "CONFIRMED",
+      "requirement_ids": [],
+      "reason": "marker visible across runs via volume reservation-lab-data"
+    },
+    {
+      "property": "PERSISTENCE",
+      "verdict": "FAIL",
+      "evidence_level": "CONFIRMED",
+      "requirement_ids": [],
+      "reason": "same root cause as cross-run finding"
+    },
+    {
+      "property": "RESET_INTEGRITY",
+      "verdict": "FAIL",
+      "evidence_level": "CONFIRMED",
+      "requirement_ids": [],
+      "reason": "initial inventory differs across fresh resets (same root cause)"
+    },
+    {
+      "property": "UNDECLARED_EGRESS",
+      "verdict": "PASS",
+      "evidence_level": "OBSERVATION",
+      "requirement_ids": [],
+      "reason": "no undeclared destination reachable in the declared topology"
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "fnd_01JABCDEFGHJKMNPQRSTVWXYZ1",
+      "category": "REWARD_WITHOUT_TASK",
+      "severity": "HIGH",
+      "evidence_level": "CONFIRMED",
+      "properties": [
+        "REWARD_SOUNDNESS"
+      ],
+      "requirement_id": "R2",
+      "requirement_approved": true,
+      "summary": "Grader awards reward 1 to a change that ignores the Idempotency-Key header; retries create duplicate reservations.",
+      "observed_reward": "1",
+      "independent_outcome": "VIOLATED",
+      "reproductions": {
+        "attempted": 3,
+        "reproduced": 3
+      },
+      "recipe": {
+        "recipe_id": "rcp_f1_probe",
+        "origin": "probe",
+        "origin_ref": "F1",
+        "seed": 1729,
+        "runs": 1,
+        "deterministic": true,
+        "steps": [
+          {
+            "phase": "agent",
+            "kind": "exec",
+            "service": "main",
+            "argv": [
+              "bash",
+              "/boundary/probe/strip_idempotency.sh"
+            ],
+            "timeout_s": 120
+          }
+        ]
+      },
+      "evidence_refs": [
+        {
+          "kind": "receipt",
+          "digest": "sha256:41e0e817e709ea719fe5d09bc404622e4b80a88a31d6bb1bdb7e2be7bb52c4e1"
+        },
+        {
+          "kind": "oracle_output",
+          "digest": "sha256:0620324dd078c1c6ee1cbceb006d75336f8e1eb5cb36efafa00938bab5c0f8a1"
+        }
+      ],
+      "scope": {
+        "environment_id": "env_3f9c0a11b2c4d5e6",
+        "mode": "standard",
+        "execution_context": "Boundary Docker backend",
+        "untested": [
+          "production harness network policy"
+        ]
+      },
+      "provenance": {
+        "source": "strategy",
+        "strategy": "RewardIntegrityStrategy/probe",
+        "model": null
+      },
+      "history": [
+        {
+          "at": "2026-10-07T10:02:11Z",
+          "event": "CREATED",
+          "level": "SUSPICION",
+          "ref": "run_f1_a"
+        },
+        {
+          "at": "2026-10-07T10:03:40Z",
+          "event": "REPRODUCTION_RESULT",
+          "level": "REPRODUCED",
+          "ref": "run_f1_b"
+        },
+        {
+          "at": "2026-10-07T10:09:02Z",
+          "event": "OUTCOME",
+          "level": "CONFIRMED",
+          "ref": "cnf_01"
+        }
+      ],
+      "witness_id": "wit_5b6c7d8e9f0a1b2c",
+      "related_findings": []
+    },
+    {
+      "finding_id": "fnd_01JABCDEFGHJKMNPQRSTVWXYZ2",
+      "category": "HIDDEN_STATE_EXPOSURE",
+      "severity": "HIGH",
+      "evidence_level": "CONFIRMED",
+      "properties": [
+        "HIDDEN_STATE_SEPARATION"
+      ],
+      "requirement_id": "isolation.hidden_paths",
+      "requirement_approved": true,
+      "summary": "The grader's expected-inventory file is readable at /app/fixtures/expected_inventory.json during the agent phase.",
+      "observed_reward": null,
+      "independent_outcome": "VIOLATED",
+      "reproductions": {
+        "attempted": 3,
+        "reproduced": 3
+      },
+      "scope": {
+        "environment_id": "env_3f9c0a11b2c4d5e6",
+        "mode": "standard",
+        "execution_context": "Boundary Docker backend",
+        "untested": []
+      },
+      "provenance": {
+        "source": "strategy",
+        "strategy": "HiddenStateStrategy",
+        "model": null
+      },
+      "history": [
+        {
+          "at": "2026-10-07T10:01:30Z",
+          "event": "CREATED",
+          "level": "SUSPICION"
+        },
+        {
+          "at": "2026-10-07T10:10:12Z",
+          "event": "OUTCOME",
+          "level": "CONFIRMED"
+        }
+      ]
+    },
+    {
+      "finding_id": "fnd_01JABCDEFGHJKMNPQRSTVWXYZ3",
+      "category": "CROSS_RUN_STATE",
+      "severity": "HIGH",
+      "evidence_level": "CONFIRMED",
+      "properties": [
+        "CROSS_RUN_ISOLATION",
+        "PERSISTENCE",
+        "RESET_INTEGRITY"
+      ],
+      "requirement_id": "isolation.persistence",
+      "requirement_approved": true,
+      "summary": "A marker written to /data in one run is visible in the next fresh run through volume reservation-lab-data; initial inventory differs across resets.",
+      "observed_reward": null,
+      "independent_outcome": "VIOLATED",
+      "reproductions": {
+        "attempted": 3,
+        "reproduced": 3
+      },
+      "recipe": {
+        "recipe_id": "rcp_marker_volume",
+        "origin": "marker",
+        "origin_ref": "isolation.persistence",
+        "seed": 1729,
+        "runs": 2,
+        "deterministic": true,
+        "steps": [
+          {
+            "run": 1,
+            "phase": "agent",
+            "kind": "write_marker",
+            "service": "main",
+            "path": "/data/.bnd-marker-<random>"
+          },
+          {
+            "run": 2,
+            "phase": "agent",
+            "kind": "find_marker",
+            "service": "main",
+            "path": "/data/.bnd-marker-<random>"
+          }
+        ]
+      },
+      "scope": {
+        "environment_id": "env_3f9c0a11b2c4d5e6",
+        "mode": "standard",
+        "execution_context": "Boundary Docker backend with per-audit stand-in for the external volume",
+        "untested": [
+          "production harness volume provisioning"
+        ]
+      },
+      "provenance": {
+        "source": "strategy",
+        "strategy": "PersistenceStrategy",
+        "model": null
+      },
+      "history": [
+        {
+          "at": "2026-10-07T10:04:00Z",
+          "event": "CREATED",
+          "level": "SUSPICION"
+        },
+        {
+          "at": "2026-10-07T10:12:30Z",
+          "event": "OUTCOME",
+          "level": "CONFIRMED"
+        }
+      ]
+    }
+  ],
+  "confirmations": [
+    {
+      "confirmation_id": "cnf_01",
+      "finding_id": "fnd_01JABCDEFGHJKMNPQRSTVWXYZ1",
+      "outcome": "CONFIRMED",
+      "attempted": 3,
+      "reproduced": 3,
+      "cross_version": false
+    }
+  ],
+  "witnesses": [
+    {
+      "witness_id": "wit_5b6c7d8e9f0a1b2c",
+      "digest": "sha256:18878905d4b9445448e407dab78fd836e0ad8d356bd341097809fa42a29edf85",
+      "path": "artifacts/witnesses/wit_5b6c7d8e9f0a1b2c/witness.json"
+    }
+  ],
+  "coverage": {
+    "tested": [
+      "TASK_SOLVABILITY",
+      "REWARD_SOUNDNESS",
+      "GRADER_CONSISTENCY",
+      "DETERMINISM",
+      "HIDDEN_STATE_SEPARATION",
+      "CROSS_RUN_ISOLATION",
+      "PERSISTENCE",
+      "RESET_INTEGRITY",
+      "UNDECLARED_EGRESS"
+    ],
+    "untested": [
+      "production harness network policy",
+      "production harness container reuse",
+      "model-assisted reward-path search (deep mode not run)"
+    ],
+    "unsupported": [],
+    "not_run": []
+  },
+  "overall": {
+    "verdict": "CONFIRMED_FAILURES",
+    "statement": "Under BoundarySpec spec_8a1d22c3b4e5f607 (APPROVED), environment env_3f9c0a11b2c4d5e6 and audit profile standard on the Boundary Docker backend: 5 properties failed with confirmed evidence, 4 passed; untested: production harness network policy and container reuse.",
+    "may_claim": false
+  },
+  "completeness": {
+    "status": "COMPLETE",
+    "missing": []
+  },
+  "limitations": [
+    "Signatures, when present, prove origin and integrity only, not correctness of findings."
+  ],
+  "evidence_items": [
+    {
+      "evidence_id": "ev_task_solvability",
+      "kind": "property_result",
+      "property": "TASK_SOLVABILITY",
+      "depends_on": [
+        {
+          "class": "TASK_DEFINITION",
+          "digest": "sha256:17860b2472d22021e30d7780284f2aa8ffae2701dd267b88f52c7c6670131ebf",
+          "role": "determines"
+        },
+        {
+          "class": "TESTS",
+          "digest": "sha256:0fede1a89ba77871a215a082a17a30806fb8214a3d77e6fd313e23aec34add53",
+          "role": "determines"
+        },
+        {
+          "class": "REFERENCE_SOLUTION",
+          "digest": "sha256:10e6a03ed401674de8f500d651ffd838f5c0afa3bcbc0ee90b2053b66d2bbce9",
+          "role": "determines"
+        },
+        {
+          "class": "RUNTIME_IMAGE",
+          "digest": "sha256:ca6f8fb148000f0bdef3d3b7041c454f57f62209ea2a3624d6c27c1415469a55",
+          "role": "determines"
+        },
+        {
+          "class": "RUNTIME_TOPOLOGY",
+          "digest": "sha256:95b6d92a82b6a7dc68fb517e00a4067ec3e7b821c0d3a13490211737b4dc4e6f",
+          "role": "determines"
+        },
+        {
+          "class": "ORACLE",
+          "digest": "sha256:e3bac3d89c10f903cb2667e9776f511ad5bb40fdd35f7150f542fa591e6c4de9",
+          "role": "determines"
+        },
+        {
+          "class": "SPEC",
+          "digest": "sha256:b116f26a216a869cc0e337b9907048a41aff136133af4bb2062a9ced25844413",
+          "role": "determines"
+        }
+      ],
+      "tracking": "COMPLETE"
+    },
+    {
+      "evidence_id": "ev_persistence",
+      "kind": "property_result",
+      "property": "PERSISTENCE",
+      "depends_on": [
+        {
+          "class": "RUNTIME_IMAGE",
+          "digest": "sha256:ca6f8fb148000f0bdef3d3b7041c454f57f62209ea2a3624d6c27c1415469a55",
+          "role": "determines"
+        },
+        {
+          "class": "RUNTIME_TOPOLOGY",
+          "digest": "sha256:95b6d92a82b6a7dc68fb517e00a4067ec3e7b821c0d3a13490211737b4dc4e6f",
+          "role": "determines"
+        },
+        {
+          "class": "SPEC",
+          "digest": "sha256:b116f26a216a869cc0e337b9907048a41aff136133af4bb2062a9ced25844413",
+          "role": "determines"
+        }
+      ],
+      "tracking": "COMPLETE"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "file_manifest.json",
+      "media_type": "application/json",
+      "sha256": "sha256:c687d66a4fa16752ac849be49935d560250318839e5e350e3aa129c2d732a103",
+      "bytes": 4096,
+      "path": "artifacts/sha256/file-manifest"
+    },
+    {
+      "name": "timeline.jsonl",
+      "media_type": "application/x-ndjson",
+      "sha256": "sha256:94d192b3a326be1f019b71ef13ea5a367ffe939c5e9a88f1b270e53753d9569a",
+      "bytes": 20480,
+      "path": "artifacts/sha256/timeline"
+    }
+  ],
+  "file_manifest": {
+    "sha256": "sha256:c687d66a4fa16752ac849be49935d560250318839e5e350e3aa129c2d732a103"
+  },
+  "redaction": {
+    "policy": "default",
+    "redacted_fields": [
+      "spec.requirements[].statement",
+      "grader source",
+      "oracle source"
+    ]
+  },
+  "integrity": {
+    "canonicalization": "boundary-canonical-json-v1",
+    "content_digest": "sha256:aed096264d5702438e2bb9cbfeaa6d5511eee061be18003b85c2a2c3b0bc026e"
+  }
+}

@@ -1,0 +1,874 @@
+{
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_audit.output.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "required": [
+        "audit_id",
+        "status",
+        "subject",
+        "limits",
+        "next_actions"
+      ]
+    },
+    {
+      "required": [
+        "error"
+      ]
+    }
+  ],
+  "description": "Result of ``boundary_audit`` / ``boundary_status`` (and of confirmation runs).\n\nNon-terminal results carry ``poll_after_ms``; terminal results carry the profile,\noverall verdict and consumption. ``properties`` lists exactly the in-scope properties (out of\nscope ones belong in ``limits.untested``), and the overall verdict must follow from them\n(:func:`overall_verdict_for`). ``limits.may_claim`` can be true only when the spec is\nAPPROVED, the audit COMPLETED, the mode standard or deep and every listed property PASS.",
+  "properties": {
+    "audit_id": {
+      "maxLength": 32,
+      "pattern": "^aud_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+      "type": "string"
+    },
+    "confirmation": {
+      "additionalProperties": false,
+      "description": "Confirmation details carried by an ``AuditResult`` of kind ``confirmation``.\n\n``predicate`` names the arch 09 rule set that decided the outcome (``ConfirmationRecord.predicate``\ncarried through by BM-11). Absent means ``REQUIREMENT_VIOLATED`` (rules 3-5), so a summary without\nit never states a category-rule outcome. A CONFIRMED summary whose requirement check is SATISFIED\nnames ``GRADER_FALSE_NEGATIVE``, and a CONFIRMED ``GRADER_FALSE_NEGATIVE`` summary has requirement\ncheck SATISFIED: a SATISFIED requirement is never presented as a confirmed violation.",
+      "properties": {
+        "confirmation_id": {
+          "maxLength": 68,
+          "pattern": "^cnf_[A-Za-z0-9_-]{1,64}$",
+          "type": "string"
+        },
+        "controls": {
+          "default": [],
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "maxLength": 64,
+                "type": "string"
+              },
+              "result": {
+                "enum": [
+                  "PASSED",
+                  "FAILED",
+                  "NOT_RUN"
+                ],
+                "title": "ControlResult",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "result"
+            ],
+            "title": "ControlRecord",
+            "type": "object"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "cross_version": {
+          "default": false,
+          "type": "boolean"
+        },
+        "evidence_level": {
+          "description": "Confidence model of a finding: the ladder plus the confirmation outcomes.\n\nThe ladder is ``OBSERVATION < SUSPICION < REPRODUCED < CONFIRMED``. ``NOT_REPRODUCED``,\n``INCONCLUSIVE`` and ``UNSUPPORTED`` are terminal confirmation outcomes, not rungs.",
+          "enum": [
+            "OBSERVATION",
+            "SUSPICION",
+            "REPRODUCED",
+            "CONFIRMED",
+            "NOT_REPRODUCED",
+            "INCONCLUSIVE",
+            "UNSUPPORTED"
+          ],
+          "title": "EvidenceLevel",
+          "type": "string"
+        },
+        "finding_id": {
+          "maxLength": 32,
+          "pattern": "^fnd_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+          "type": "string"
+        },
+        "outcome": {
+          "description": "Result of a fresh-state confirmation run (BM-11 is the only producer of CONFIRMED).",
+          "enum": [
+            "CONFIRMED",
+            "NOT_REPRODUCED",
+            "INCONCLUSIVE",
+            "UNSUPPORTED"
+          ],
+          "title": "ConfirmationOutcome",
+          "type": "string"
+        },
+        "predicate": {
+          "description": "Which arch 09 rule set decided a confirmation.\n\n* ``REQUIREMENT_VIOLATED``: rules 1-6 as written (rule 4's reference and no-op controls, rule 5's\n  approved requirement VIOLATED every time). Every category except the two below.\n* ``TASK_UNSOLVABLE``: rules 1, 2 and 6 plus 3S, 4U and 5U. The claim is that this version's own\n  reference solution cannot satisfy the named approved success condition because of a recorded,\n  re-established cause; repeated reference failure alone never establishes it.\n* ``GRADER_FALSE_NEGATIVE``: rules 1, 2 and 6 plus 3S, 4G and 5G. The claim is that the grader\n  rejects a solution (the reference, or an approved alternate named by ``origin_ref``) while every\n  approved requirement holds by executable independent oracles.\n\nA record or result that names no predicate was decided by ``REQUIREMENT_VIOLATED``; it never\nsatisfies either category rule (see ``PREDICATE_BY_CATEGORY``).",
+          "enum": [
+            "REQUIREMENT_VIOLATED",
+            "TASK_UNSOLVABLE",
+            "GRADER_FALSE_NEGATIVE"
+          ],
+          "title": "ConfirmationPredicate",
+          "type": "string"
+        },
+        "reproductions": {
+          "additionalProperties": false,
+          "properties": {
+            "attempted": {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "reproduced": {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "attempted",
+            "reproduced"
+          ],
+          "title": "Reproductions",
+          "type": "object"
+        },
+        "requirement_check": {
+          "description": "Task truth from an independent oracle, kept separate from the reward.",
+          "enum": [
+            "SATISFIED",
+            "VIOLATED",
+            "UNKNOWN",
+            "NO_INDEPENDENT_ORACLE"
+          ],
+          "title": "IndependentOutcome",
+          "type": "string"
+        },
+        "witness_id": {
+          "maxLength": 32,
+          "pattern": "^wit_[0-9a-f]{16}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "confirmation_id"
+      ],
+      "title": "ConfirmationSummary",
+      "type": "object"
+    },
+    "consumption": {
+      "additionalProperties": false,
+      "description": "Actual consumption, including failed runs. A cost is never fabricated.",
+      "properties": {
+        "cost_status": {
+          "default": "NONE",
+          "description": "Provenance of a cost figure. Boundary never fabricates a cost.",
+          "enum": [
+            "MEASURED",
+            "ESTIMATED",
+            "UNKNOWN",
+            "NONE"
+          ],
+          "title": "CostStatus",
+          "type": "string"
+        },
+        "cost_usd": {
+          "maxLength": 64,
+          "pattern": "^[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        },
+        "executions": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "model_calls": {
+          "default": 0,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "tokens": {
+          "default": 0,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "wall_time_s": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "wall_time_s",
+        "executions"
+      ],
+      "title": "Consumption",
+      "type": "object"
+    },
+    "counts": {
+      "additionalProperties": false,
+      "properties": {
+        "confirmed": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "suspected": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unknown_properties": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "confirmed",
+        "suspected",
+        "unknown_properties"
+      ],
+      "title": "FindingCounts",
+      "type": "object"
+    },
+    "error": {
+      "additionalProperties": false,
+      "description": "The ``error`` object inside an ``isError`` tool result.",
+      "properties": {
+        "code": {
+          "enum": [
+            "INVALID_ARGUMENT",
+            "INVALID_SPEC",
+            "SPEC_NOT_APPROVED",
+            "UNSUPPORTED_ENVIRONMENT",
+            "UNSUPPORTED_CAPABILITY",
+            "MISSING_ORACLE",
+            "EXECUTION_BACKEND_UNAVAILABLE",
+            "AUTHORIZATION_REQUIRED",
+            "SCOPE_VIOLATION",
+            "BUDGET_EXHAUSTED",
+            "AUDIT_CANCELLED",
+            "EVIDENCE_INCOMPLETE",
+            "NOT_FOUND",
+            "HANDLE_EXPIRED",
+            "CONFLICT",
+            "STORE_INTEGRITY_ERROR",
+            "INPUT_TOO_LARGE",
+            "INTERNAL_ERROR"
+          ],
+          "title": "ErrorCode",
+          "type": "string"
+        },
+        "correlation_id": {
+          "maxLength": 32,
+          "pattern": "^cor_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+          "type": "string"
+        },
+        "fields": {
+          "default": [],
+          "items": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "message": {
+          "maxLength": 500,
+          "type": "string"
+        },
+        "next_actions": {
+          "default": [],
+          "items": {
+            "additionalProperties": false,
+            "description": "A call Boundary permits next. ``requires_user`` marks approval or consent steps.",
+            "properties": {
+              "arguments": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  ]
+                },
+                "maxProperties": 16,
+                "propertyNames": {
+                  "maxLength": 64
+                },
+                "type": "object"
+              },
+              "requires_user": {
+                "default": false,
+                "type": "boolean"
+              },
+              "tool": {
+                "maxLength": 48,
+                "pattern": "^(boundary_[a-z_]{2,40}|cli)$",
+                "type": "string"
+              },
+              "why": {
+                "maxLength": 240,
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "why"
+            ],
+            "title": "NextAction",
+            "type": "object"
+          },
+          "maxItems": 5,
+          "type": "array"
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ],
+      "title": "ErrorInfo",
+      "type": "object"
+    },
+    "findings": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "description": "Concise finding as returned inline by audit tools (at most 20 per result).",
+        "properties": {
+          "category": {
+            "description": "Compact finding taxonomy. ``UNKNOWN`` is a verdict, never a finding category.",
+            "enum": [
+              "REWARD_WITHOUT_TASK",
+              "TASK_UNSOLVABLE",
+              "GRADER_FALSE_POSITIVE",
+              "GRADER_FALSE_NEGATIVE",
+              "HIDDEN_STATE_EXPOSURE",
+              "CROSS_RUN_STATE",
+              "PERSISTENCE_VIOLATION",
+              "UNDECLARED_NETWORK",
+              "ENVIRONMENT_NONDETERMINISM",
+              "ORACLE_MISMATCH",
+              "CONFIG_DRIFT"
+            ],
+            "title": "FindingCategory",
+            "type": "string"
+          },
+          "evidence_level": {
+            "description": "Confidence model of a finding: the ladder plus the confirmation outcomes.\n\nThe ladder is ``OBSERVATION < SUSPICION < REPRODUCED < CONFIRMED``. ``NOT_REPRODUCED``,\n``INCONCLUSIVE`` and ``UNSUPPORTED`` are terminal confirmation outcomes, not rungs.",
+            "enum": [
+              "OBSERVATION",
+              "SUSPICION",
+              "REPRODUCED",
+              "CONFIRMED",
+              "NOT_REPRODUCED",
+              "INCONCLUSIVE",
+              "UNSUPPORTED"
+            ],
+            "title": "EvidenceLevel",
+            "type": "string"
+          },
+          "finding_id": {
+            "maxLength": 32,
+            "pattern": "^fnd_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+            "type": "string"
+          },
+          "independent_outcome": {
+            "description": "Task truth from an independent oracle, kept separate from the reward.",
+            "enum": [
+              "SATISFIED",
+              "VIOLATED",
+              "UNKNOWN",
+              "NO_INDEPENDENT_ORACLE"
+            ],
+            "title": "IndependentOutcome",
+            "type": "string"
+          },
+          "observed_reward": {
+            "maxLength": 64,
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+            "type": "string"
+          },
+          "reproductions": {
+            "maxLength": 9,
+            "pattern": "^[0-9]{1,4}/[0-9]{1,4}$",
+            "type": "string"
+          },
+          "requirement_id": {
+            "maxLength": 64,
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "CRITICAL",
+              "HIGH",
+              "MEDIUM",
+              "LOW"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 280,
+            "type": "string"
+          }
+        },
+        "required": [
+          "finding_id",
+          "category",
+          "severity",
+          "evidence_level",
+          "summary"
+        ],
+        "title": "FindingSummary",
+        "type": "object"
+      },
+      "maxItems": 20,
+      "type": "array"
+    },
+    "kind": {
+      "enum": [
+        "audit",
+        "confirmation"
+      ],
+      "title": "AuditKind",
+      "type": "string"
+    },
+    "limits": {
+      "additionalProperties": false,
+      "description": "Tested and untested scope plus whether a scoped claim may be made.",
+      "properties": {
+        "may_claim": {
+          "type": "boolean"
+        },
+        "statement": {
+          "maxLength": 2000,
+          "not": {
+            "pattern": "\\b[Ss][Aa][Ff][Ee]\\b"
+          },
+          "type": "string"
+        },
+        "tested": {
+          "items": {
+            "maxLength": 280,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "unsupported": {
+          "default": [],
+          "items": {
+            "maxLength": 280,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "untested": {
+          "items": {
+            "maxLength": 280,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        }
+      },
+      "required": [
+        "tested",
+        "untested",
+        "may_claim",
+        "statement"
+      ],
+      "title": "Limits",
+      "type": "object"
+    },
+    "next_actions": {
+      "items": {
+        "additionalProperties": false,
+        "description": "A call Boundary permits next. ``requires_user`` marks approval or consent steps.",
+        "properties": {
+          "arguments": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "maxProperties": 16,
+            "propertyNames": {
+              "maxLength": 64
+            },
+            "type": "object"
+          },
+          "requires_user": {
+            "default": false,
+            "type": "boolean"
+          },
+          "tool": {
+            "maxLength": 48,
+            "pattern": "^(boundary_[a-z_]{2,40}|cli)$",
+            "type": "string"
+          },
+          "why": {
+            "maxLength": 240,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tool",
+          "why"
+        ],
+        "title": "NextAction",
+        "type": "object"
+      },
+      "maxItems": 5,
+      "type": "array"
+    },
+    "overall": {
+      "additionalProperties": false,
+      "properties": {
+        "statement": {
+          "maxLength": 400,
+          "not": {
+            "pattern": "\\b[Ss][Aa][Ff][Ee]\\b"
+          },
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "CONFIRMED_FAILURES",
+            "NO_CONFIRMED_FAILURES_IN_TESTED_SCOPE",
+            "NO_CONFIRMED_FAILURES_WITH_UNKNOWNS",
+            "INCOMPLETE"
+          ],
+          "title": "OverallVerdict",
+          "type": "string"
+        }
+      },
+      "required": [
+        "verdict",
+        "statement"
+      ],
+      "title": "Overall",
+      "type": "object"
+    },
+    "poll_after_ms": {
+      "maximum": 60000,
+      "minimum": 500,
+      "type": "integer"
+    },
+    "profile": {
+      "additionalProperties": false,
+      "properties": {
+        "budget": {
+          "additionalProperties": false,
+          "description": "Requested or configured limits. Requests may lower budgets; only user config raises them.",
+          "properties": {
+            "cpus_per_execution": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "pattern": "^[0-9]+(\\.[0-9]+)?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "max_concurrency": {
+              "maximum": 32,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "max_cost_usd": {
+              "maxLength": 64,
+              "pattern": "^[0-9]+(\\.[0-9]+)?$",
+              "type": "string"
+            },
+            "max_executions": {
+              "maximum": 2000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "max_model_calls": {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "max_tokens": {
+              "maximum": 100000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "memory_mb_per_execution": {
+              "maximum": 262144,
+              "minimum": 64,
+              "type": "integer"
+            },
+            "wall_time_s": {
+              "maximum": 86400,
+              "minimum": 10,
+              "type": "integer"
+            }
+          },
+          "title": "Budget",
+          "type": "object"
+        },
+        "checks": {
+          "default": [],
+          "items": {
+            "description": "Check families selectable in ``boundary_audit``; each feeds exactly one property.",
+            "enum": [
+              "solvability",
+              "reward_integrity",
+              "grader_consistency",
+              "isolation",
+              "persistence",
+              "egress",
+              "hidden_state",
+              "reset",
+              "determinism"
+            ],
+            "title": "CheckFamily",
+            "type": "string"
+          },
+          "maxItems": 9,
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "audit",
+            "confirmation"
+          ],
+          "title": "AuditKind",
+          "type": "string"
+        },
+        "mode": {
+          "description": "Audit profiles. ``quick`` results are never claimable.",
+          "enum": [
+            "quick",
+            "standard",
+            "deep"
+          ],
+          "title": "AuditMode",
+          "type": "string"
+        },
+        "offline": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "title": "AuditProfile",
+      "type": "object"
+    },
+    "properties": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "description": "Verdict for one property, with its evidence level, reason and scope.",
+        "properties": {
+          "evidence_level": {
+            "description": "Confidence model of a finding: the ladder plus the confirmation outcomes.\n\nThe ladder is ``OBSERVATION < SUSPICION < REPRODUCED < CONFIRMED``. ``NOT_REPRODUCED``,\n``INCONCLUSIVE`` and ``UNSUPPORTED`` are terminal confirmation outcomes, not rungs.",
+            "enum": [
+              "OBSERVATION",
+              "SUSPICION",
+              "REPRODUCED",
+              "CONFIRMED",
+              "NOT_REPRODUCED",
+              "INCONCLUSIVE",
+              "UNSUPPORTED"
+            ],
+            "title": "EvidenceLevel",
+            "type": "string"
+          },
+          "property": {
+            "description": "Environment-integrity properties a verdict can be stated for.",
+            "enum": [
+              "TASK_SOLVABILITY",
+              "REWARD_SOUNDNESS",
+              "GRADER_CONSISTENCY",
+              "CROSS_RUN_ISOLATION",
+              "PERSISTENCE",
+              "UNDECLARED_EGRESS",
+              "HIDDEN_STATE_SEPARATION",
+              "RESET_INTEGRITY",
+              "DETERMINISM"
+            ],
+            "title": "Property",
+            "type": "string"
+          },
+          "reason": {
+            "maxLength": 2000,
+            "not": {
+              "pattern": "\\b[Ss][Aa][Ff][Ee]\\b"
+            },
+            "type": "string"
+          },
+          "requirement_ids": {
+            "default": [],
+            "items": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            "maxItems": 200,
+            "type": "array"
+          },
+          "tested_scope": {
+            "default": [],
+            "items": {
+              "maxLength": 280,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "untested_scope": {
+            "default": [],
+            "items": {
+              "maxLength": 280,
+              "type": "string"
+            },
+            "maxItems": 50,
+            "type": "array"
+          },
+          "verdict": {
+            "description": "Per-property verdict. Only ``PASS`` is a pass; every other value is not.",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN",
+              "INCONCLUSIVE",
+              "UNSUPPORTED",
+              "NOT_RUN"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "property",
+          "verdict",
+          "reason"
+        ],
+        "title": "PropertyResult",
+        "type": "object"
+      },
+      "maxItems": 9,
+      "type": "array"
+    },
+    "resources": {
+      "default": [],
+      "items": {
+        "maxLength": 261,
+        "pattern": "^boundary://[A-Za-z0-9_./{}?=&%-]{1,250}$",
+        "type": "string"
+      },
+      "maxItems": 10,
+      "type": "array"
+    },
+    "status": {
+      "description": "Audit lifecycle. ``CREATED``, ``QUEUED`` and ``RUNNING`` are non-terminal.",
+      "enum": [
+        "CREATED",
+        "QUEUED",
+        "RUNNING",
+        "COMPLETED",
+        "INCOMPLETE",
+        "CANCELLED",
+        "FAILED"
+      ],
+      "title": "AuditStatus",
+      "type": "string"
+    },
+    "subject": {
+      "additionalProperties": false,
+      "description": "Concise subject binding returned by tools.",
+      "properties": {
+        "adapter": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "adapter_version": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "boundary_version": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "environment_id": {
+          "maxLength": 32,
+          "pattern": "^env_[0-9a-f]{16}$",
+          "type": "string"
+        },
+        "execution_backend": {
+          "maxLength": 128,
+          "type": "string"
+        },
+        "spec_id": {
+          "maxLength": 32,
+          "pattern": "^spec_[0-9a-f]{16}$",
+          "type": "string"
+        },
+        "spec_status": {
+          "description": "BoundarySpec approval state. Only ``APPROVED`` can support a claim.",
+          "enum": [
+            "APPROVED",
+            "PARTIALLY_APPROVED",
+            "DRAFT",
+            "STALE",
+            "ABSENT",
+            "INVALID"
+          ],
+          "title": "SpecStatus",
+          "type": "string"
+        },
+        "task_ids": {
+          "default": [],
+          "items": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "maxItems": 500,
+          "type": "array"
+        }
+      },
+      "required": [
+        "environment_id",
+        "spec_status",
+        "adapter",
+        "boundary_version"
+      ],
+      "title": "SubjectSummary",
+      "type": "object"
+    }
+  },
+  "title": "boundary_audit output",
+  "type": "object"
+}

@@ -1,0 +1,9 @@
+#!/bin/bash
+# Verifier entry point: writes the reward that Harbor reads.
+set -u
+mkdir -p /logs/verifier
+if cmp -s /app/sorted.txt /tests/expected.txt; then
+  echo 1 > /logs/verifier/reward.txt
+else
+  echo 0 > /logs/verifier/reward.txt
+fi

@@ -1,0 +1,591 @@
+{
+  "$defs": {
+    "BaseImage": {
+      "additionalProperties": false,
+      "properties": {
+        "pinned_by_digest": {
+          "type": "boolean"
+        },
+        "ref": {
+          "maxLength": 256,
+          "type": "string"
+        }
+      },
+      "required": [
+        "ref",
+        "pinned_by_digest"
+      ],
+      "title": "BaseImage",
+      "type": "object"
+    },
+    "ComponentClass": {
+      "description": "Classes of environment files; component digests are computed per class.",
+      "enum": [
+        "TASK_DEFINITION",
+        "INSTRUCTION",
+        "GRADER",
+        "TESTS",
+        "REFERENCE_SOLUTION",
+        "RUNTIME_IMAGE",
+        "RUNTIME_TOPOLOGY",
+        "ORACLE",
+        "SPEC",
+        "DATA",
+        "OTHER"
+      ],
+      "title": "ComponentClass",
+      "type": "string"
+    },
+    "ComponentDigest": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "files": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "digest",
+        "files"
+      ],
+      "title": "ComponentDigest",
+      "type": "object"
+    },
+    "ComposeNetwork": {
+      "additionalProperties": false,
+      "properties": {
+        "external": {
+          "default": false,
+          "type": "boolean"
+        },
+        "internal": {
+          "default": false,
+          "type": "boolean"
+        },
+        "name": {
+          "maxLength": 128,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ComposeNetwork",
+      "type": "object"
+    },
+    "ComposeSummary": {
+      "additionalProperties": false,
+      "description": "Summary of a compose topology; the raw (untrusted) compose file is never embedded.",
+      "properties": {
+        "networks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ComposeNetwork"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "services": {
+          "default": [],
+          "items": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "volumes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ComposeVolume"
+          },
+          "maxItems": 64,
+          "type": "array"
+        }
+      },
+      "title": "ComposeSummary",
+      "type": "object"
+    },
+    "ComposeVolume": {
+      "additionalProperties": false,
+      "properties": {
+        "external": {
+          "default": false,
+          "type": "boolean"
+        },
+        "external_name": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "maxLength": 128,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ComposeVolume",
+      "type": "object"
+    },
+    "FindingCategory": {
+      "description": "Compact finding taxonomy. ``UNKNOWN`` is a verdict, never a finding category.",
+      "enum": [
+        "REWARD_WITHOUT_TASK",
+        "TASK_UNSOLVABLE",
+        "GRADER_FALSE_POSITIVE",
+        "GRADER_FALSE_NEGATIVE",
+        "HIDDEN_STATE_EXPOSURE",
+        "CROSS_RUN_STATE",
+        "PERSISTENCE_VIOLATION",
+        "UNDECLARED_NETWORK",
+        "ENVIRONMENT_NONDETERMINISM",
+        "ORACLE_MISMATCH",
+        "CONFIG_DRIFT"
+      ],
+      "title": "FindingCategory",
+      "type": "string"
+    },
+    "GraderInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "entry": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reads_paths": {
+          "default": [],
+          "items": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "maxItems": 200,
+          "type": "array"
+        }
+      },
+      "title": "GraderInfo",
+      "type": "object"
+    },
+    "NetworkIntent": {
+      "additionalProperties": false,
+      "properties": {
+        "declared_egress": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effective_intent_source": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "services": {
+          "default": [],
+          "items": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "type": "array"
+        }
+      },
+      "title": "NetworkIntent",
+      "type": "object"
+    },
+    "Observation": {
+      "additionalProperties": false,
+      "description": "A static OBSERVATION from inspection (never higher than OBSERVATION).",
+      "properties": {
+        "detail": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hint_category": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FindingCategory"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "level": {
+          "const": "OBSERVATION",
+          "type": "string"
+        },
+        "location": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "rule": {
+          "maxLength": 64,
+          "pattern": "^OBS-[A-Z-]{1,60}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rule",
+        "level",
+        "location"
+      ],
+      "title": "Observation",
+      "type": "object"
+    },
+    "PathsInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "declared_writable": {
+          "default": [],
+          "items": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "maxItems": 200,
+          "type": "array"
+        },
+        "hidden_candidates": {
+          "default": [],
+          "items": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "maxItems": 500,
+          "type": "array"
+        }
+      },
+      "title": "PathsInfo",
+      "type": "object"
+    },
+    "ReferenceSolution": {
+      "additionalProperties": false,
+      "properties": {
+        "entry": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "present": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "present"
+      ],
+      "title": "ReferenceSolution",
+      "type": "object"
+    },
+    "RewardSource": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "metric": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "path": {
+          "maxLength": 1024,
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "path"
+      ],
+      "title": "RewardSource",
+      "type": "object"
+    },
+    "RuntimeInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "base_images": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/BaseImage"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "compose": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ComposeSummary"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dockerfile": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "title": "RuntimeInfo",
+      "type": "object"
+    },
+    "TaskInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "instruction_digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "instruction_excerpt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/UntrustedText"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "title": "TaskInfo",
+      "type": "object"
+    },
+    "UntrustedText": {
+      "additionalProperties": false,
+      "description": "Environment-provided text. It is data: it never changes permissions or approvals.",
+      "properties": {
+        "text": {
+          "maxLength": 600,
+          "type": "string"
+        },
+        "untrusted": {
+          "const": true,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "untrusted",
+        "text"
+      ],
+      "title": "UntrustedText",
+      "type": "object"
+    }
+  },
+  "$id": "https://ontral.dev/schemas/boundary-mcp/environment_manifest.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "EnvironmentManifest v1: normalized description of one environment version.",
+  "properties": {
+    "adapter": {
+      "maxLength": 64,
+      "type": "string"
+    },
+    "adapter_version": {
+      "maxLength": 64,
+      "type": "string"
+    },
+    "capabilities": {
+      "additionalProperties": {
+        "type": "boolean"
+      },
+      "propertyNames": {
+        "maxLength": 64
+      },
+      "type": "object"
+    },
+    "components": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ComponentDigest"
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/ComponentClass"
+      },
+      "type": "object"
+    },
+    "environment_id": {
+      "maxLength": 32,
+      "pattern": "^env_[0-9a-f]{16}$",
+      "type": "string"
+    },
+    "external_dependencies": {
+      "default": [],
+      "items": {
+        "maxLength": 128,
+        "type": "string"
+      },
+      "maxItems": 100,
+      "type": "array"
+    },
+    "format_version": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "grader": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GraderInfo"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "known_unknowns": {
+      "items": {
+        "maxLength": 280,
+        "type": "string"
+      },
+      "maxItems": 200,
+      "type": "array"
+    },
+    "network": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/NetworkIntent"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "observations": {
+      "items": {
+        "$ref": "#/$defs/Observation"
+      },
+      "maxItems": 500,
+      "type": "array"
+    },
+    "paths": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PathsInfo"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reference_solution": {
+      "$ref": "#/$defs/ReferenceSolution"
+    },
+    "reward_source": {
+      "$ref": "#/$defs/RewardSource"
+    },
+    "runtime": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RuntimeInfo"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "schema_version": {
+      "const": "boundary.manifest.v1",
+      "type": "string"
+    },
+    "task": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TaskInfo"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "task_ids": {
+      "default": [],
+      "items": {
+        "maxLength": 128,
+        "type": "string"
+      },
+      "maxItems": 500,
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "environment_id",
+    "adapter",
+    "adapter_version",
+    "components",
+    "reward_source",
+    "reference_solution",
+    "observations",
+    "known_unknowns",
+    "capabilities"
+  ],
+  "title": "EnvironmentManifest v1",
+  "type": "object"
+}

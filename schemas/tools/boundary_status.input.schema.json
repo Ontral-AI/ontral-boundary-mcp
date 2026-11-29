@@ -1,0 +1,23 @@
+{
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_status.input.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "audit_id": {
+      "maxLength": 32,
+      "pattern": "^aud_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+      "type": "string"
+    },
+    "wait_s": {
+      "default": 0,
+      "maximum": 110,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "required": [
+    "audit_id"
+  ],
+  "title": "boundary_status input",
+  "type": "object"
+}

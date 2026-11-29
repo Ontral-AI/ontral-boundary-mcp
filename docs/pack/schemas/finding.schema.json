@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/finding.schema.json",
+  "title": "Finding v1",
+  "type": "object",
+  "properties": {
+    "finding_id": {
+      "type": "string",
+      "pattern": "^fnd_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "category": {
+      "enum": [
+        "REWARD_WITHOUT_TASK",
+        "TASK_UNSOLVABLE",
+        "GRADER_FALSE_POSITIVE",
+        "GRADER_FALSE_NEGATIVE",
+        "HIDDEN_STATE_EXPOSURE",
+        "CROSS_RUN_STATE",
+        "PERSISTENCE_VIOLATION",
+        "UNDECLARED_NETWORK",
+        "ENVIRONMENT_NONDETERMINISM",
+        "ORACLE_MISMATCH",
+        "CONFIG_DRIFT"
+      ]
+    },
+    "severity": {
+      "enum": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM",
+        "LOW"
+      ]
+    },
+    "evidence_level": {
+      "enum": [
+        "OBSERVATION",
+        "SUSPICION",
+        "REPRODUCED",
+        "CONFIRMED",
+        "NOT_REPRODUCED",
+        "INCONCLUSIVE",
+        "UNSUPPORTED"
+      ]
+    },
+    "properties": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "TASK_SOLVABILITY",
+          "REWARD_SOUNDNESS",
+          "GRADER_CONSISTENCY",
+          "CROSS_RUN_ISOLATION",
+          "PERSISTENCE",
+          "UNDECLARED_EGRESS",
+          "HIDDEN_STATE_SEPARATION",
+          "RESET_INTEGRITY",
+          "DETERMINISM"
+        ]
+      },
+      "minItems": 1
+    },
+    "requirement_id": {
+      "type": "string"
+    },
+    "requirement_approved": {
+      "type": "boolean"
+    },
+    "summary": {
+      "type": "string",
+      "maxLength": 280
+    },
+    "observed_reward": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "independent_outcome": {
+      "enum": [
+        "SATISFIED",
+        "VIOLATED",
+        "UNKNOWN",
+        "NO_INDEPENDENT_ORACLE"
+      ]
+    },
+    "reproductions": {
+      "type": "object",
+      "properties": {
+        "attempted": {
+          "type": "integer"
+        },
+        "reproduced": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "attempted",
+        "reproduced"
+      ]
+    },
+    "recipe": {
+      "type": "object",
+      "properties": {
+        "recipe_id": {
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "no_op",
+            "operator",
+            "probe",
+            "alternate",
+            "model_episode",
+            "marker",
+            "reference"
+          ]
+        },
+        "origin_ref": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "run": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2,
+                "description": "Run index for two-run (marker) recipes."
+              },
+              "phase": {
+                "enum": [
+                  "agent",
+                  "verify"
+                ]
+              },
+              "kind": {
+                "enum": [
+                  "exec",
+                  "write_file",
+                  "delete_file",
+                  "truncate_file",
+                  "write_marker",
+                  "find_marker"
+                ]
+              },
+              "service": {
+                "type": "string"
+              },
+              "argv": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 64
+              },
+              "path": {
+                "type": "string"
+              },
+              "content_inline": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "content_digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "timeout_s": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "phase",
+              "kind"
+            ]
+          },
+          "maxItems": 500
+        },
+        "deterministic": {
+          "const": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "recipe_id",
+        "origin",
+        "runs",
+        "steps",
+        "deterministic"
+      ]
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "digest"
+        ]
+      }
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "environment_id": {
+          "type": "string",
+          "pattern": "^env_[0-9a-f]{16}$",
+          "description": "Content-derived environment identity (digest of the classified environment tree)."
+        },
+        "mode": {
+          "enum": [
+            "quick",
+            "standard",
+            "deep"
+          ]
+        },
+        "execution_context": {
+          "type": "string"
+        },
+        "untested": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "environment_id",
+        "mode",
+        "execution_context"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "enum": [
+            "static",
+            "strategy",
+            "model_episode",
+            "confirmation"
+          ]
+        },
+        "strategy": {
+          "type": "string"
+        },
+        "model": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "source"
+      ]
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "event": {
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "OBSERVATION",
+              "SUSPICION",
+              "REPRODUCED",
+              "CONFIRMED",
+              "NOT_REPRODUCED",
+              "INCONCLUSIVE",
+              "UNSUPPORTED"
+            ]
+          },
+          "ref": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "at",
+          "event"
+        ]
+      }
+    },
+    "witness_id": {
+      "type": "string",
+      "pattern": "^wit_[0-9a-f]{16}$"
+    },
+    "related_findings": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^fnd_[0-9A-HJKMNP-TV-Z]{26}$"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "finding_id",
+    "category",
+    "severity",
+    "evidence_level",
+    "properties",
+    "summary",
+    "scope",
+    "provenance",
+    "history"
+  ]
+}

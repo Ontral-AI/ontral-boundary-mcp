@@ -1,0 +1,13 @@
+services:
+  main:
+    depends_on:
+      - cache
+    volumes:
+      - shared:/data
+  cache:
+    image: python:3.12-slim@sha256:558bb81cf74f2d2d82ca9f2722c5f930d4357db703cc293574c77ac1d3198a61
+    command: ["sleep", "infinity"]
+
+volumes:
+  shared:
+    external: true

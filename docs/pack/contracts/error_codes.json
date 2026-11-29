@@ -1,0 +1,112 @@
+{
+  "errors": [
+    {
+      "code": "INVALID_ARGUMENT",
+      "retryable": false,
+      "meaning": "Arguments failed schema or semantic validation.",
+      "next_action": "Fix the arguments as described in message."
+    },
+    {
+      "code": "INVALID_SPEC",
+      "retryable": false,
+      "meaning": "BoundarySpec is malformed or internally inconsistent.",
+      "next_action": "Run boundary_spec_validate and fix the listed issues."
+    },
+    {
+      "code": "SPEC_NOT_APPROVED",
+      "retryable": false,
+      "meaning": "Operation requires approved requirements and the spec is DRAFT or STALE.",
+      "next_action": "Ask the user to approve via boundary_spec_approve or the CLI; or run with approved_only=false where allowed (results stay non-claimable)."
+    },
+    {
+      "code": "UNSUPPORTED_ENVIRONMENT",
+      "retryable": false,
+      "meaning": "No installed adapter recognizes the environment, or a required feature is outside adapter support.",
+      "next_action": "Check boundary_inspect known_unknowns; use a supported format."
+    },
+    {
+      "code": "UNSUPPORTED_CAPABILITY",
+      "retryable": false,
+      "meaning": "The host or a backend lacks a capability the operation needs (e.g. elicitation).",
+      "next_action": "Follow next_actions (e.g. the CLI fallback)."
+    },
+    {
+      "code": "MISSING_ORACLE",
+      "retryable": false,
+      "meaning": "Operation strictly requires an independent oracle and none is configured for the requirement.",
+      "next_action": "Add an oracle to the spec; audits report NO_INDEPENDENT_ORACLE instead of failing."
+    },
+    {
+      "code": "EXECUTION_BACKEND_UNAVAILABLE",
+      "retryable": true,
+      "meaning": "No usable execution backend (e.g. Docker daemon unreachable).",
+      "next_action": "Start the backend or use mode=quick static checks; runtime properties will be UNSUPPORTED."
+    },
+    {
+      "code": "AUTHORIZATION_REQUIRED",
+      "retryable": false,
+      "meaning": "Operation exceeds configured authority (scope expansion, model use, network, approval).",
+      "next_action": "Ask the user to grant it through the host UI or the CLI command in next_actions."
+    },
+    {
+      "code": "SCOPE_VIOLATION",
+      "retryable": false,
+      "meaning": "A path resolves outside approved roots, through a symlink escape, or into a denied location.",
+      "next_action": "Use a path inside an approved root."
+    },
+    {
+      "code": "BUDGET_EXHAUSTED",
+      "retryable": false,
+      "meaning": "A budget limit was reached; partial evidence retained, audit INCOMPLETE.",
+      "next_action": "Raise the budget explicitly or accept INCOMPLETE results."
+    },
+    {
+      "code": "AUDIT_CANCELLED",
+      "retryable": false,
+      "meaning": "The audit was cancelled; partial evidence retained.",
+      "next_action": "Start a new audit if needed."
+    },
+    {
+      "code": "EVIDENCE_INCOMPLETE",
+      "retryable": false,
+      "meaning": "Required evidence is missing or failed integrity checks.",
+      "next_action": "Re-run the affected checks."
+    },
+    {
+      "code": "NOT_FOUND",
+      "retryable": false,
+      "meaning": "Unknown handle or object.",
+      "next_action": "Re-run boundary_inspect or check the ID."
+    },
+    {
+      "code": "HANDLE_EXPIRED",
+      "retryable": false,
+      "meaning": "The handle exists but its retention period lapsed.",
+      "next_action": "Re-run the producing tool."
+    },
+    {
+      "code": "CONFLICT",
+      "retryable": true,
+      "meaning": "A conflicting operation is in progress or an idempotency key was reused with different arguments.",
+      "next_action": "Use the existing audit_id or a new idempotency key."
+    },
+    {
+      "code": "STORE_INTEGRITY_ERROR",
+      "retryable": false,
+      "meaning": "Local store records failed integrity verification (possible tampering).",
+      "next_action": "Run boundary doctor; do not trust affected evidence."
+    },
+    {
+      "code": "INPUT_TOO_LARGE",
+      "retryable": false,
+      "meaning": "Input exceeds configured size, file-count or archive limits.",
+      "next_action": "Narrow the path or raise limits in user config."
+    },
+    {
+      "code": "INTERNAL_ERROR",
+      "retryable": true,
+      "meaning": "Unexpected failure; details are in local logs, never in the tool result.",
+      "next_action": "Retry once; report with the correlation ID if it persists."
+    }
+  ]
+}

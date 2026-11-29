@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_audit.input.schema.json",
+  "title": "boundary_audit input",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "environment_id": {
+      "type": "string",
+      "pattern": "^env_[0-9a-f]{16}$",
+      "description": "Content-derived environment identity (digest of the classified environment tree)."
+    },
+    "spec_id": {
+      "type": "string",
+      "pattern": "^spec_[0-9a-f]{16}$",
+      "description": "Content-derived BoundarySpec identity."
+    },
+    "mode": {
+      "enum": [
+        "quick",
+        "standard",
+        "deep"
+      ],
+      "default": "quick"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "solvability",
+          "reward_integrity",
+          "grader_consistency",
+          "isolation",
+          "persistence",
+          "egress",
+          "hidden_state",
+          "reset",
+          "determinism"
+        ]
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "wall_time_s": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 86400
+        },
+        "max_executions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2000
+        },
+        "max_concurrency": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "cpus_per_execution": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 64
+        },
+        "memory_mb_per_execution": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 262144
+        },
+        "max_model_calls": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "max_cost_usd": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "offline": {
+      "type": "boolean",
+      "default": false
+    },
+    "wait_s": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 110,
+      "default": 25
+    },
+    "idempotency_key": {
+      "type": "string",
+      "maxLength": 128
+    }
+  },
+  "required": [
+    "environment_id"
+  ]
+}

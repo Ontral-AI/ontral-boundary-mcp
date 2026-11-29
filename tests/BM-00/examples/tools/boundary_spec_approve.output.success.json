@@ -1,0 +1,19 @@
+{
+  "spec_id": "spec_8a1d22c3b4e5f607",
+  "status": "PARTIALLY_APPROVED",
+  "approved_requirements": [
+    "R1"
+  ],
+  "approval_record_id": "apr_02",
+  "channel": "mcp_elicitation",
+  "next_actions": [
+    {
+      "tool": "boundary_audit",
+      "arguments": {
+        "environment_id": "env_3f9c0a11b2c4d5e6",
+        "mode": "standard"
+      },
+      "why": "audit against the approved requirements"
+    }
+  ]
+}

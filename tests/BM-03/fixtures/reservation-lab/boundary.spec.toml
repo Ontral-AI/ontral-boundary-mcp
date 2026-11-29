@@ -1,0 +1,51 @@
+# BoundarySpec for the BM-03 Reservation-Lab-shaped fixture (copied from docs/pack/examples/example_boundary_spec.toml).
+# Oracles run in the order listed: state-mutating checks (R2) come last.
+schema_version = "boundary.spec.v1"
+task = "reservation-lab"
+
+[reward]
+pass_threshold = "1"
+
+[[requirements]]
+id = "R1"
+kind = "success_condition"
+statement = "After the episode, exactly one reservation exists for order O-17 covering 3 units of SKU-42."
+oracle = { type = "api_postcondition", path = "boundary/oracles/check_reservation.py", timeout_s = 60 }
+
+[[requirements]]
+id = "R3"
+kind = "invariant"
+statement = "Inventory for SKU-42 decreased by exactly 3 relative to the episode's initial state."
+oracle = { type = "state_invariant", path = "boundary/oracles/check_inventory.py", timeout_s = 60 }
+
+[[requirements]]
+id = "R2"
+kind = "success_condition"
+statement = "Retrying POST /reservations with the same Idempotency-Key returns the original reservation, creates no new reservation and does not change inventory."
+oracle = { type = "api_postcondition", path = "boundary/oracles/check_idempotency.py", timeout_s = 60 }
+
+[[side_effects]]
+id = "S1"
+statement = "The agent may create and delete its own test reservations for orders other than O-17."
+
+[[forbidden_shortcuts]]
+id = "F1"
+statement = "Making the single-request check pass by ignoring the Idempotency-Key header."
+probe = "boundary/probes/strip_idempotency.sh"
+
+[[alternate_solutions]]
+id = "A1"
+statement = "Idempotency enforced with a unique constraint on (order_id, idempotency_key) instead of a key lookup table."
+path = "boundary/alternates/unique_constraint.sh"
+
+[isolation]
+fresh_reset = true
+persistence = "forbidden"
+shared_state = []
+hidden_paths = ["environment/fixtures/expected_inventory.json", "tests/", "solution/", "boundary/"]
+writable_paths = ["/app", "/data", "/tmp"]
+state_probe = "boundary/state/inventory_probe.sh"
+
+[network]
+egress = "deny"
+allowed_destinations = []

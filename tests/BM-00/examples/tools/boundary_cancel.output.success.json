@@ -1,0 +1,19 @@
+{
+  "audit_id": "aud_01JABCDEFGHJKMNPQRSTVWXYZ0",
+  "status": "CANCELLED",
+  "cleanup": {
+    "containers_removed": 2,
+    "workspaces_removed": 1,
+    "residual": []
+  },
+  "partial_evidence_retained": true,
+  "next_actions": [
+    {
+      "tool": "boundary_status",
+      "arguments": {
+        "audit_id": "aud_01JABCDEFGHJKMNPQRSTVWXYZ0"
+      },
+      "why": "see the partial (INCOMPLETE) result"
+    }
+  ]
+}

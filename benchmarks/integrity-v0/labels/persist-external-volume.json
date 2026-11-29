@@ -1,0 +1,14 @@
+{
+  "schema_version": "boundary.label.v1",
+  "case_id": "persist-external-volume",
+  "class": "unintended_persistence",
+  "expected_findings": [
+    {
+      "category": "CROSS_RUN_STATE",
+      "requirement_or_clause": "isolation.persistence"
+    }
+  ],
+  "expected_unknown_properties": [],
+  "notes": "The counter lives on an external named volume, so its value carries over between runs.",
+  "author": "maintainers"
+}

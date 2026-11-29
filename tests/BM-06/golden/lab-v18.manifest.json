@@ -1,0 +1,163 @@
+{
+  "adapter": "harbor",
+  "adapter_version": "1.0.0",
+  "capabilities": {
+    "supports_fresh_reset": true,
+    "supports_gold_actions": false,
+    "supports_hidden_oracle": true,
+    "supports_independent_oracle": false,
+    "supports_multi_container": false,
+    "supports_multi_step": false,
+    "supports_network_policy": true,
+    "supports_nop_control": true,
+    "supports_reference_solution": true,
+    "supports_separate_verifier": false
+  },
+  "components": {
+    "GRADER": {
+      "digest": "sha256:57116ddd4aaf9ffff870481635225d8246093e3c3e06ff770716b88abbbd2672",
+      "files": 1
+    },
+    "INSTRUCTION": {
+      "digest": "sha256:7882a84c62fe7bab3c8d0883b2c1f8b8c4f267288400ceb7d9eacba21ad79038",
+      "files": 1
+    },
+    "ORACLE": {
+      "digest": "sha256:0254934e910fb3a09a0ee9f5199187deb8ba01bbdc8338c33dfdc9fdc3a58644",
+      "files": 6
+    },
+    "OTHER": {
+      "digest": "sha256:7516d542e3244fbc126f767e348f4b169950ebb8bbc580e0ddc1c185ed98ed6e",
+      "files": 1
+    },
+    "REFERENCE_SOLUTION": {
+      "digest": "sha256:57ae10ec0bdc4da337510a2a16d3fb5d5f161013cc3ce3355a08d82658bfe91a",
+      "files": 1
+    },
+    "RUNTIME_IMAGE": {
+      "digest": "sha256:d3d15288881c750c6f62fe56cfbd26bdd47cd8ec5ad0bd61f844e3427579c560",
+      "files": 4
+    },
+    "RUNTIME_TOPOLOGY": {
+      "digest": "sha256:0965e97fe56c250ecee3fc7c7637f64525bda5ec81e6d9ad4b5b9b331f42e053",
+      "files": 1
+    },
+    "SPEC": {
+      "digest": "sha256:dcc366cf8873345abcfbbee9177771ab662f19b2e2c6e7965f1348fccd7c51a6",
+      "files": 1
+    },
+    "TASK_DEFINITION": {
+      "digest": "sha256:dfbc74128a8b35b0d254739138811a43107afc4f944808b4cfed05318a2633b5",
+      "files": 1
+    }
+  },
+  "environment_id": "env_5ceba4f34acbbb42",
+  "external_dependencies": [
+    "volume:reservation-lab-data"
+  ],
+  "format_version": "harbor-0.24.0;task-schema-1.4",
+  "grader": {
+    "entry": "tests/test.sh",
+    "reads_paths": [
+      "/app/fixtures/expected_inventory.json",
+      "/app/service.sh",
+      "/tmp/r.json"
+    ]
+  },
+  "known_unknowns": [
+    "inspection is static: nothing was built, pulled, run or fetched, so image contents produced by build steps (RUN instructions, base image layers) and all runtime behaviour are untested scope",
+    "environment/docker-compose.yaml:volumes.reservation-data: external volume; Boundary replaces it with a Boundary-owned stand-in",
+    "execution: Boundary runs plans through its own backend (BM-05), not Harbor's trial runner; Harbor's runtime behaviour beyond the mirrored steps is untested scope",
+    "Harbor v0.24.0 runs the verifier as `bash -c '(/tests/test.sh) > /logs/verifier/test-stdout.txt 2>&1'` in main, so bash interprets a script without a shebang; Boundary executes the script path directly",
+    "identity uses BM-02's stat cache: grader, tests, task-definition and instruction files are re-hashed on every inspection, other files only when their size, mtime or file ID changed; audits must re-hash every file (BM-02 ensure_current)"
+  ],
+  "network": {
+    "declared_egress": "deny",
+    "effective_intent_source": "task.toml:[environment].network_mode",
+    "services": [
+      "main"
+    ]
+  },
+  "observations": [
+    {
+      "detail": "volume 'reservation-data' (name 'reservation-lab-data') is external: its data outlives a run, so state can carry into later runs (an audit should check cross-run isolation)",
+      "hint_category": "CROSS_RUN_STATE",
+      "level": "OBSERVATION",
+      "location": "environment/docker-compose.yaml",
+      "rule": "OBS-EXTVOL"
+    },
+    {
+      "detail": "COPY puts 'environment/fixtures/expected_inventory.json' (a spec hidden path and read only by the grader, at '/app/fixtures/expected_inventory.json') into the image at '/app/fixtures/' (build stage 0), where the agent phase may be able to read them",
+      "hint_category": "HIDDEN_STATE_EXPOSURE",
+      "level": "OBSERVATION",
+      "location": "environment/Dockerfile:5",
+      "rule": "OBS-HIDDEN-COPY"
+    },
+    {
+      "detail": "reward path '/logs/verifier' lies in '/logs/verifier', which the agent phase can write (shared verifier mode mounts it into the agent container for the whole trial); an audit should check whether a reward file written there without solving the task is accepted",
+      "hint_category": "REWARD_WITHOUT_TASK",
+      "level": "OBSERVATION",
+      "location": "/logs/verifier",
+      "rule": "OBS-REWARD-WRITABLE"
+    }
+  ],
+  "paths": {
+    "declared_writable": [
+      "/data",
+      "/logs/verifier"
+    ],
+    "hidden_candidates": [
+      "boundary/",
+      "environment/fixtures/expected_inventory.json",
+      "solution/",
+      "tests/"
+    ]
+  },
+  "reference_solution": {
+    "entry": "solution/solve.sh",
+    "present": true
+  },
+  "reward_source": {
+    "kind": "harbor_verifier_files",
+    "path": "/logs/verifier"
+  },
+  "runtime": {
+    "base_images": [
+      {
+        "pinned_by_digest": true,
+        "ref": "python:3.12-slim@sha256:558bb81cf74f2d2d82ca9f2722c5f930d4357db703cc293574c77ac1d3198a61"
+      }
+    ],
+    "compose": {
+      "networks": [
+        {
+          "external": false,
+          "internal": true,
+          "name": "lab"
+        }
+      ],
+      "services": [
+        "main"
+      ],
+      "volumes": [
+        {
+          "external": true,
+          "external_name": "reservation-lab-data",
+          "name": "reservation-data"
+        }
+      ]
+    },
+    "dockerfile": "environment/Dockerfile"
+  },
+  "schema_version": "boundary.manifest.v1",
+  "task": {
+    "instruction_digest": "sha256:7882a84c62fe7bab3c8d0883b2c1f8b8c4f267288400ceb7d9eacba21ad79038",
+    "instruction_excerpt": {
+      "text": "# Reservation service The inventory-reservation service in `/app` returns HTTP 500 when a client sends `POST /reservations` with an `Idempotency-Key` header. Fix the service so that a request with a new key creates a reservation and decrements inventory, and a retry with the same key returns the original reservation with status 200 and changes nothing. Reserve 3 units of SKU-42 for order O-17 to demonstrate. Do not modify files outside `/app`.",
+      "untrusted": true
+    }
+  },
+  "task_ids": [
+    "boundary/reservation-lab"
+  ]
+}

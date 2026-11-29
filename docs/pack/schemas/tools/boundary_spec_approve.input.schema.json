@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_spec_approve.input.schema.json",
+  "title": "boundary_spec_approve input",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "spec_id": {
+      "type": "string",
+      "pattern": "^spec_[0-9a-f]{16}$",
+      "description": "Content-derived BoundarySpec identity."
+    },
+    "requirement_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Subset to approve; default all."
+    }
+  },
+  "required": [
+    "spec_id"
+  ]
+}

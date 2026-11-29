@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_confirm.output.schema.json",
+  "title": "boundary_confirm output",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "confirmation_id": {
+      "type": "string"
+    },
+    "audit_id": {
+      "type": "string",
+      "pattern": "^aud_[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "Server-minted random audit handle (ULID)."
+    },
+    "status": {
+      "enum": [
+        "RUNNING",
+        "COMPLETED",
+        "CANCELLED",
+        "INCOMPLETE"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "CONFIRMED",
+        "NOT_REPRODUCED",
+        "INCONCLUSIVE",
+        "UNSUPPORTED"
+      ]
+    },
+    "evidence_level": {
+      "enum": [
+        "OBSERVATION",
+        "SUSPICION",
+        "REPRODUCED",
+        "CONFIRMED",
+        "NOT_REPRODUCED",
+        "INCONCLUSIVE",
+        "UNSUPPORTED"
+      ]
+    },
+    "reproductions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "attempted": {
+          "type": "integer"
+        },
+        "reproduced": {
+          "type": "integer"
+        }
+      }
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "result"
+        ]
+      }
+    },
+    "requirement_check": {
+      "enum": [
+        "VIOLATED",
+        "SATISFIED",
+        "UNKNOWN",
+        "NO_INDEPENDENT_ORACLE"
+      ]
+    },
+    "witness_id": {
+      "type": "string",
+      "pattern": "^wit_[0-9a-f]{16}$"
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tested": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "untested": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unsupported": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "may_claim": {
+          "type": "boolean",
+          "description": "True only when every required property in scope is PASS with complete evidence. Hosts must not summarize as 'safe'."
+        },
+        "statement": {
+          "type": "string",
+          "description": "Scoped statement: 'Under BoundarySpec S, environment V and audit profile P ...'"
+        }
+      },
+      "required": [
+        "tested",
+        "untested",
+        "may_claim",
+        "statement"
+      ]
+    },
+    "next_actions": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tool": {
+            "type": "string"
+          },
+          "arguments": {
+            "type": "object"
+          },
+          "why": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "requires_user": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tool",
+          "why"
+        ]
+      },
+      "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+    },
+    "resources": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "description": "boundary:// URIs with full details; read via resources/read or boundary_get."
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "next_actions": {
+          "type": "array",
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "tool": {
+                "type": "string"
+              },
+              "arguments": {
+                "type": "object"
+              },
+              "why": {
+                "type": "string",
+                "maxLength": 240
+              },
+              "requires_user": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "tool",
+              "why"
+            ]
+          },
+          "description": "Permitted, recommended next calls. The host should not invent other escalation paths."
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ]
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "status",
+        "limits",
+        "next_actions"
+      ]
+    },
+    {
+      "required": [
+        "error"
+      ]
+    }
+  ]
+}

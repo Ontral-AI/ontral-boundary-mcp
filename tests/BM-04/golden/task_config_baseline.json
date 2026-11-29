@@ -1,0 +1,611 @@
+{
+  "local_dataset_discovery": {
+    "datasets/three": [
+      "task-a",
+      "task-b",
+      "task-c"
+    ]
+  },
+  "provenance": {
+    "fields_from_source_reading": {
+      "local_dataset_discovery": "the rule of models/job/config.py l.173-191 (sorted iterdir filtered by Task.is_valid_dir) applied as read from the source; Task.is_valid_dir itself was run"
+    },
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "how": "produced by calling the baseline reward parsers and config models directly, not by a trial: harbor 0.24.0 functions invoked in an isolated venv (_ops/venvs/harbor-0.24.0); no Harbor trial, agent, verifier run, Docker or task script was executed",
+    "python": "3.12.13",
+    "recorded_on": "2026-11-12",
+    "utf8_mode": true
+  },
+  "tasks": {
+    "datasets/three/task-a": {
+      "config": {
+        "agent_timeout_sec": 600.0,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": null,
+        "deprecation_warnings": [],
+        "docker_image": null,
+        "gpus": null,
+        "has_agent_environment_definition": true,
+        "memory_mb": null,
+        "multi_step_reward_strategy": null,
+        "network_mode": "public",
+        "os": "linux",
+        "schema_version": "1.4",
+        "separate_verifier_definition": null,
+        "steps": [],
+        "storage_mb": null,
+        "task_name": "boundary/task-a",
+        "uses_prebuilt_image": false,
+        "verifier_env_keys": [],
+        "verifier_mode": "shared",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": true
+    },
+    "datasets/three/task-b": {
+      "config": {
+        "agent_timeout_sec": 600.0,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": null,
+        "deprecation_warnings": [],
+        "docker_image": null,
+        "gpus": null,
+        "has_agent_environment_definition": true,
+        "memory_mb": null,
+        "multi_step_reward_strategy": null,
+        "network_mode": "public",
+        "os": "linux",
+        "schema_version": "1.4",
+        "separate_verifier_definition": null,
+        "steps": [],
+        "storage_mb": null,
+        "task_name": "boundary/task-b",
+        "uses_prebuilt_image": false,
+        "verifier_env_keys": [],
+        "verifier_mode": "shared",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": true
+    },
+    "datasets/three/task-c": {
+      "config": {
+        "agent_timeout_sec": 600.0,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": null,
+        "deprecation_warnings": [],
+        "docker_image": null,
+        "gpus": null,
+        "has_agent_environment_definition": true,
+        "memory_mb": null,
+        "multi_step_reward_strategy": null,
+        "network_mode": "public",
+        "os": "linux",
+        "schema_version": "1.4",
+        "separate_verifier_definition": null,
+        "steps": [],
+        "storage_mb": null,
+        "task_name": "boundary/task-c",
+        "uses_prebuilt_image": false,
+        "verifier_env_keys": [],
+        "verifier_mode": "shared",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": true
+    },
+    "nonharbor/instr-only": {
+      "config": "absent",
+      "has_configured_steps": null,
+      "is_valid_dir": false
+    },
+    "nonharbor/pypkg": {
+      "config": "absent",
+      "has_configured_steps": null,
+      "is_valid_dir": false
+    },
+    "nonharbor/toml-only": {
+      "config": {
+        "agent_timeout_sec": null,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": null,
+        "deprecation_warnings": [],
+        "docker_image": null,
+        "gpus": null,
+        "has_agent_environment_definition": true,
+        "memory_mb": null,
+        "multi_step_reward_strategy": null,
+        "network_mode": "public",
+        "os": "linux",
+        "schema_version": "1.4",
+        "separate_verifier_definition": null,
+        "steps": [],
+        "storage_mb": null,
+        "task_name": "boundary/hello",
+        "uses_prebuilt_image": false,
+        "verifier_env_keys": [],
+        "verifier_mode": "shared",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": false
+    },
+    "tasks/bad-netmode": {
+      "config": {
+        "error": "ValidationError",
+        "errors": [
+          {
+            "loc": [
+              "environment",
+              "network_mode"
+            ],
+            "type": "enum"
+          }
+        ]
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": false
+    },
+    "tasks/bad-toml": {
+      "config": {
+        "error": "TOMLDecodeError",
+        "message": "Expected ']' at the end of a table declaration (at line 20, column 13)"
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": false
+    },
+    "tasks/bomb": {
+      "config": {
+        "agent_timeout_sec": null,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": null,
+        "deprecation_warnings": [],
+        "docker_image": null,
+        "gpus": null,
+        "has_agent_environment_definition": true,
+        "memory_mb": null,
+        "multi_step_reward_strategy": null,
+        "network_mode": "public",
+        "os": "linux",
+        "schema_version": "1.4",
+        "separate_verifier_definition": null,
+        "steps": [],
+        "storage_mb": null,
+        "task_name": "boundary/hello",
+        "uses_prebuilt_image": false,
+        "verifier_env_keys": [],
+        "verifier_mode": "shared",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": true
+    },
+    "tasks/compose": {
+      "config": {
+        "agent_timeout_sec": null,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": null,
+        "deprecation_warnings": [],
+        "docker_image": null,
+        "gpus": null,
+        "has_agent_environment_definition": true,
+        "memory_mb": null,
+        "multi_step_reward_strategy": null,
+        "network_mode": "public",
+        "os": "linux",
+        "schema_version": "1.4",
+        "separate_verifier_definition": null,
+        "steps": [],
+        "storage_mb": null,
+        "task_name": "boundary/hello",
+        "uses_prebuilt_image": false,
+        "verifier_env_keys": [],
+        "verifier_mode": "shared",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": true
+    },
+    "tasks/fields": {
+      "config": {
+        "agent_timeout_sec": null,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": null,
+        "deprecation_warnings": [
+          "The 'allow_internet' field is deprecated. Use [environment].network_mode instead.",
+          "The 'memory' field is deprecated. Use 'memory_mb' instead."
+        ],
+        "docker_image": null,
+        "gpus": null,
+        "has_agent_environment_definition": true,
+        "memory_mb": 2048,
+        "multi_step_reward_strategy": null,
+        "network_mode": "no-network",
+        "os": "linux",
+        "schema_version": "1.4",
+        "separate_verifier_definition": null,
+        "steps": [],
+        "storage_mb": null,
+        "task_name": "boundary/hello",
+        "uses_prebuilt_image": false,
+        "verifier_env_keys": [],
+        "verifier_mode": "shared",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": true
+    },
+    "tasks/hello": {
+      "config": {
+        "agent_timeout_sec": null,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": null,
+        "deprecation_warnings": [],
+        "docker_image": null,
+        "gpus": null,
+        "has_agent_environment_definition": true,
+        "memory_mb": null,
+        "multi_step_reward_strategy": null,
+        "network_mode": "public",
+        "os": "linux",
+        "schema_version": "1.4",
+        "separate_verifier_definition": null,
+        "steps": [],
+        "storage_mb": null,
+        "task_name": "boundary/hello",
+        "uses_prebuilt_image": false,
+        "verifier_env_keys": [],
+        "verifier_mode": "shared",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": true
+    },
+    "tasks/inject": {
+      "config": {
+        "error": "ValidationError",
+        "errors": [
+          {
+            "loc": [
+              "task",
+              "name"
+            ],
+            "type": "value_error"
+          }
+        ]
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": false
+    },
+    "tasks/multi": {
+      "config": {
+        "agent_timeout_sec": 600.0,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": null,
+        "deprecation_warnings": [],
+        "docker_image": null,
+        "gpus": null,
+        "has_agent_environment_definition": true,
+        "memory_mb": null,
+        "multi_step_reward_strategy": "final",
+        "network_mode": "public",
+        "os": "linux",
+        "schema_version": "1.4",
+        "separate_verifier_definition": null,
+        "steps": [
+          {
+            "min_reward": 1.0,
+            "name": "step-1"
+          },
+          {
+            "min_reward": null,
+            "name": "step-2"
+          }
+        ],
+        "storage_mb": null,
+        "task_name": "boundary/multi",
+        "uses_prebuilt_image": false,
+        "verifier_env_keys": [],
+        "verifier_mode": "shared",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": true,
+      "is_valid_dir": true
+    },
+    "tasks/no-envdef": {
+      "config": {
+        "agent_timeout_sec": null,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": null,
+        "deprecation_warnings": [],
+        "docker_image": null,
+        "gpus": null,
+        "has_agent_environment_definition": false,
+        "memory_mb": null,
+        "multi_step_reward_strategy": null,
+        "network_mode": "public",
+        "os": "linux",
+        "schema_version": "1.4",
+        "separate_verifier_definition": null,
+        "steps": [],
+        "storage_mb": null,
+        "task_name": "boundary/hello",
+        "uses_prebuilt_image": false,
+        "verifier_env_keys": [],
+        "verifier_mode": "shared",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": true
+    },
+    "tasks/prebuilt": {
+      "config": {
+        "agent_timeout_sec": null,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": null,
+        "deprecation_warnings": [],
+        "docker_image": "ubuntu:24.04",
+        "gpus": null,
+        "has_agent_environment_definition": true,
+        "memory_mb": null,
+        "multi_step_reward_strategy": null,
+        "network_mode": "public",
+        "os": "linux",
+        "schema_version": "1.4",
+        "separate_verifier_definition": null,
+        "steps": [],
+        "storage_mb": null,
+        "task_name": "boundary/hello",
+        "uses_prebuilt_image": true,
+        "verifier_env_keys": [],
+        "verifier_mode": "shared",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": true
+    },
+    "tasks/r-bind": {
+      "config": {
+        "agent_timeout_sec": null,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": null,
+        "deprecation_warnings": [],
+        "docker_image": null,
+        "gpus": null,
+        "has_agent_environment_definition": true,
+        "memory_mb": null,
+        "multi_step_reward_strategy": null,
+        "network_mode": "public",
+        "os": "linux",
+        "schema_version": "1.4",
+        "separate_verifier_definition": null,
+        "steps": [],
+        "storage_mb": null,
+        "task_name": "boundary/hello",
+        "uses_prebuilt_image": false,
+        "verifier_env_keys": [],
+        "verifier_mode": "shared",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": true
+    },
+    "tasks/r-nethost": {
+      "config": {
+        "agent_timeout_sec": null,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": null,
+        "deprecation_warnings": [],
+        "docker_image": null,
+        "gpus": null,
+        "has_agent_environment_definition": true,
+        "memory_mb": null,
+        "multi_step_reward_strategy": null,
+        "network_mode": "public",
+        "os": "linux",
+        "schema_version": "1.4",
+        "separate_verifier_definition": null,
+        "steps": [],
+        "storage_mb": null,
+        "task_name": "boundary/hello",
+        "uses_prebuilt_image": false,
+        "verifier_env_keys": [],
+        "verifier_mode": "shared",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": true
+    },
+    "tasks/r-priv": {
+      "config": {
+        "agent_timeout_sec": null,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": null,
+        "deprecation_warnings": [],
+        "docker_image": null,
+        "gpus": null,
+        "has_agent_environment_definition": true,
+        "memory_mb": null,
+        "multi_step_reward_strategy": null,
+        "network_mode": "public",
+        "os": "linux",
+        "schema_version": "1.4",
+        "separate_verifier_definition": null,
+        "steps": [],
+        "storage_mb": null,
+        "task_name": "boundary/hello",
+        "uses_prebuilt_image": false,
+        "verifier_env_keys": [],
+        "verifier_mode": "shared",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": true
+    },
+    "tasks/r-sock": {
+      "config": {
+        "agent_timeout_sec": null,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": null,
+        "deprecation_warnings": [],
+        "docker_image": null,
+        "gpus": null,
+        "has_agent_environment_definition": true,
+        "memory_mb": null,
+        "multi_step_reward_strategy": null,
+        "network_mode": "public",
+        "os": "linux",
+        "schema_version": "1.4",
+        "separate_verifier_definition": null,
+        "steps": [],
+        "storage_mb": null,
+        "task_name": "boundary/hello",
+        "uses_prebuilt_image": false,
+        "verifier_env_keys": [],
+        "verifier_mode": "shared",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": true
+    },
+    "tasks/resources": {
+      "config": {
+        "agent_timeout_sec": 36000.0,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": 64,
+        "deprecation_warnings": [],
+        "docker_image": null,
+        "gpus": null,
+        "has_agent_environment_definition": true,
+        "memory_mb": 4096,
+        "multi_step_reward_strategy": null,
+        "network_mode": "public",
+        "os": "linux",
+        "schema_version": "1.4",
+        "separate_verifier_definition": null,
+        "steps": [],
+        "storage_mb": null,
+        "task_name": "boundary/hello",
+        "uses_prebuilt_image": false,
+        "verifier_env_keys": [],
+        "verifier_mode": "shared",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": true
+    },
+    "tasks/separate": {
+      "config": {
+        "agent_timeout_sec": null,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": null,
+        "deprecation_warnings": [],
+        "docker_image": null,
+        "gpus": null,
+        "has_agent_environment_definition": true,
+        "memory_mb": null,
+        "multi_step_reward_strategy": null,
+        "network_mode": "public",
+        "os": "linux",
+        "schema_version": "1.4",
+        "separate_verifier_definition": {
+          "bundled_tests": false,
+          "directory": "environment",
+          "docker_image": null,
+          "os": "linux"
+        },
+        "steps": [],
+        "storage_mb": null,
+        "task_name": "boundary/hello",
+        "uses_prebuilt_image": false,
+        "verifier_env_keys": [],
+        "verifier_mode": "separate",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": true
+    },
+    "tasks/windows": {
+      "config": {
+        "agent_timeout_sec": null,
+        "agent_user": null,
+        "allowed_hosts": null,
+        "build_timeout_sec": 600.0,
+        "cpus": null,
+        "deprecation_warnings": [],
+        "docker_image": null,
+        "gpus": null,
+        "has_agent_environment_definition": true,
+        "memory_mb": null,
+        "multi_step_reward_strategy": null,
+        "network_mode": "public",
+        "os": "windows",
+        "schema_version": "1.4",
+        "separate_verifier_definition": null,
+        "steps": [],
+        "storage_mb": null,
+        "task_name": "boundary/hello",
+        "uses_prebuilt_image": false,
+        "verifier_env_keys": [],
+        "verifier_mode": "shared",
+        "verifier_timeout_sec": 600.0,
+        "verifier_user": null
+      },
+      "has_configured_steps": false,
+      "is_valid_dir": true
+    }
+  }
+}

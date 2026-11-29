@@ -1,0 +1,58 @@
+{
+  "schema_version": "boundary.deep_consent.v1",
+  "consent_record_id": "dcr_01JABCDEFGHJKMNPQRSTVWXYZ0",
+  "binding_digest": "sha256:75f3ca085324f493032798738ff38074ae7751f5e736dae9186200be05510f27",
+  "subject": {
+    "principal": {
+      "kind": "remote",
+      "subject": "6f1c2a3b-4d5e-4f60-8a71-92b3c4d5e6f7",
+      "issuer": "https://localhost:8444/realms/boundary-e2e"
+    },
+    "environment_id": "env_3f9c0a11b2c4d5e6",
+    "spec_id": "spec_8a1d22c3b4e5f607",
+    "spec_status": "APPROVED",
+    "boundary_version": "0.1.0",
+    "mode": "deep",
+    "checks": [
+      "grader_consistency",
+      "reward_integrity",
+      "solvability"
+    ],
+    "roots": [
+      "/srv/boundary/root/reservation-lab"
+    ],
+    "operation": "deep_audit.model_assisted_search",
+    "provider": "anthropic",
+    "model_id": "example-model",
+    "model_parameters": {
+      "max_output_tokens": 4096
+    },
+    "budget": {
+      "wall_time_s": 5400,
+      "max_executions": 80,
+      "max_model_calls": 300,
+      "max_tokens": 2000000,
+      "max_cost_usd": "5.00"
+    },
+    "channel": "mcp_elicitation",
+    "surface": "mcp",
+    "client": {
+      "name": "example-host",
+      "version": "1.0"
+    }
+  },
+  "decision": "consent",
+  "channel": "mcp_elicitation",
+  "principal": {
+    "kind": "remote",
+    "subject": "6f1c2a3b-4d5e-4f60-8a71-92b3c4d5e6f7",
+    "issuer": "https://localhost:8444/realms/boundary-e2e"
+  },
+  "client": {
+    "name": "example-host",
+    "version": "1.0"
+  },
+  "issued_at": "2026-11-27T12:00:00Z",
+  "expires_at": "2026-11-27T12:10:00Z",
+  "decided_at": "2026-11-27T12:00:42Z"
+}

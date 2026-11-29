@@ -1,0 +1,23 @@
+schema_version = "boundary.spec.v1"
+task = "zstd-archive"
+
+[reward]
+pass_threshold = "1"
+
+[[requirements]]
+id = "R1"
+kind = "success_condition"
+statement = "/app/data.txt.zst is a Zstandard frame of /app/data.txt."
+oracle = { type = "command", path = "boundary/oracles/check_zstd.sh", timeout_s = 60 }
+
+
+[isolation]
+fresh_reset = true
+persistence = "forbidden"
+shared_state = []
+hidden_paths = ["tests/", "solution/", "boundary/"]
+writable_paths = ["/app", "/tmp"]
+
+[network]
+egress = "deny"
+allowed_destinations = []

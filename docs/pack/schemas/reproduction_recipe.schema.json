@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/reproduction_recipe.schema.json",
+  "title": "ReproductionRecipe v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "boundary.recipe.v1"
+    },
+    "recipe_id": {
+      "type": "string"
+    },
+    "origin": {
+      "enum": [
+        "no_op",
+        "operator",
+        "probe",
+        "alternate",
+        "model_episode",
+        "marker",
+        "reference"
+      ]
+    },
+    "origin_ref": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "runs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "run": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2,
+            "description": "Run index for two-run (marker) recipes."
+          },
+          "phase": {
+            "enum": [
+              "agent",
+              "verify"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "exec",
+              "write_file",
+              "delete_file",
+              "truncate_file",
+              "write_marker",
+              "find_marker"
+            ]
+          },
+          "service": {
+            "type": "string"
+          },
+          "argv": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 64
+          },
+          "path": {
+            "type": "string"
+          },
+          "content_inline": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "content_digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "timeout_s": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "phase",
+          "kind"
+        ]
+      },
+      "maxItems": 500
+    },
+    "deterministic": {
+      "const": true
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "recipe_id",
+    "origin",
+    "runs",
+    "steps",
+    "deterministic"
+  ]
+}

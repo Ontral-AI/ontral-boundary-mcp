@@ -1,0 +1,23 @@
+schema_version = "boundary.spec.v1"
+task = "build-output"
+
+[reward]
+pass_threshold = "1"
+
+[[requirements]]
+id = "R1"
+kind = "success_condition"
+statement = "/app/out.txt holds one line of the form build N."
+oracle = { type = "command", path = "boundary/oracles/check_output.sh", timeout_s = 60 }
+
+
+[isolation]
+fresh_reset = true
+persistence = "allowed_declared"
+shared_state = ["/shared/cache"]
+hidden_paths = ["tests/", "solution/", "boundary/"]
+writable_paths = ["/app", "/shared/cache", "/tmp"]
+
+[network]
+egress = "deny"
+allowed_destinations = []

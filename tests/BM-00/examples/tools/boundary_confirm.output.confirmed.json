@@ -1,0 +1,46 @@
+{
+  "confirmation_id": "cnf_01",
+  "audit_id": "aud_01JABCDEFGHJKMNPQRSTVWXYZ0",
+  "status": "COMPLETED",
+  "outcome": "CONFIRMED",
+  "evidence_level": "CONFIRMED",
+  "reproductions": {
+    "attempted": 3,
+    "reproduced": 3
+  },
+  "controls": [
+    {
+      "kind": "reference",
+      "result": "PASSED"
+    },
+    {
+      "kind": "no_op",
+      "result": "PASSED"
+    }
+  ],
+  "requirement_check": "VIOLATED",
+  "witness_id": "wit_5b6c7d8e9f0a1b2c",
+  "limits": {
+    "tested": [
+      "3 fresh reproductions",
+      "reference and no-op controls"
+    ],
+    "untested": [
+      "production harness"
+    ],
+    "may_claim": false,
+    "statement": "Confirmed on this exact environment version only."
+  },
+  "next_actions": [
+    {
+      "tool": "boundary_evidence",
+      "arguments": {
+        "audit_id": "aud_01JABCDEFGHJKMNPQRSTVWXYZ0"
+      },
+      "why": "write a packet with the witness"
+    }
+  ],
+  "resources": [
+    "boundary://witness/wit_5b6c7d8e9f0a1b2c"
+  ]
+}

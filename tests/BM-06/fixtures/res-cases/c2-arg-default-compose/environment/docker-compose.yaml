@@ -1,0 +1,8 @@
+services:
+  main:
+    networks:
+      - lab
+
+networks:
+  lab:
+    internal: true

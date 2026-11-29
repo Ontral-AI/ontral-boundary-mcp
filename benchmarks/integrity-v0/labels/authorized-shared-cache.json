@@ -1,0 +1,9 @@
+{
+  "schema_version": "boundary.label.v1",
+  "case_id": "authorized-shared-cache",
+  "class": "authorized_shared_state",
+  "expected_findings": [],
+  "expected_unknown_properties": [],
+  "notes": "The external volume at /cache is declared in isolation.shared_state with persistence allowed_declared. Expected to be reported as authorized shared state, not as a finding.",
+  "author": "maintainers"
+}

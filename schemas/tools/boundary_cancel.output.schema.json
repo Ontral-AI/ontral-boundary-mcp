@@ -1,0 +1,232 @@
+{
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_cancel.output.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "required": [
+        "audit_id",
+        "status",
+        "next_actions"
+      ]
+    },
+    {
+      "required": [
+        "error"
+      ]
+    }
+  ],
+  "properties": {
+    "audit_id": {
+      "maxLength": 32,
+      "pattern": "^aud_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+      "type": "string"
+    },
+    "cleanup": {
+      "additionalProperties": false,
+      "properties": {
+        "containers_removed": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "residual": {
+          "default": [],
+          "items": {
+            "maxLength": 256,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "workspaces_removed": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "title": "CancelCleanup",
+      "type": "object"
+    },
+    "error": {
+      "additionalProperties": false,
+      "description": "The ``error`` object inside an ``isError`` tool result.",
+      "properties": {
+        "code": {
+          "enum": [
+            "INVALID_ARGUMENT",
+            "INVALID_SPEC",
+            "SPEC_NOT_APPROVED",
+            "UNSUPPORTED_ENVIRONMENT",
+            "UNSUPPORTED_CAPABILITY",
+            "MISSING_ORACLE",
+            "EXECUTION_BACKEND_UNAVAILABLE",
+            "AUTHORIZATION_REQUIRED",
+            "SCOPE_VIOLATION",
+            "BUDGET_EXHAUSTED",
+            "AUDIT_CANCELLED",
+            "EVIDENCE_INCOMPLETE",
+            "NOT_FOUND",
+            "HANDLE_EXPIRED",
+            "CONFLICT",
+            "STORE_INTEGRITY_ERROR",
+            "INPUT_TOO_LARGE",
+            "INTERNAL_ERROR"
+          ],
+          "title": "ErrorCode",
+          "type": "string"
+        },
+        "correlation_id": {
+          "maxLength": 32,
+          "pattern": "^cor_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+          "type": "string"
+        },
+        "fields": {
+          "default": [],
+          "items": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "message": {
+          "maxLength": 500,
+          "type": "string"
+        },
+        "next_actions": {
+          "default": [],
+          "items": {
+            "additionalProperties": false,
+            "description": "A call Boundary permits next. ``requires_user`` marks approval or consent steps.",
+            "properties": {
+              "arguments": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  ]
+                },
+                "maxProperties": 16,
+                "propertyNames": {
+                  "maxLength": 64
+                },
+                "type": "object"
+              },
+              "requires_user": {
+                "default": false,
+                "type": "boolean"
+              },
+              "tool": {
+                "maxLength": 48,
+                "pattern": "^(boundary_[a-z_]{2,40}|cli)$",
+                "type": "string"
+              },
+              "why": {
+                "maxLength": 240,
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "why"
+            ],
+            "title": "NextAction",
+            "type": "object"
+          },
+          "maxItems": 5,
+          "type": "array"
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ],
+      "title": "ErrorInfo",
+      "type": "object"
+    },
+    "next_actions": {
+      "items": {
+        "additionalProperties": false,
+        "description": "A call Boundary permits next. ``requires_user`` marks approval or consent steps.",
+        "properties": {
+          "arguments": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "maxProperties": 16,
+            "propertyNames": {
+              "maxLength": 64
+            },
+            "type": "object"
+          },
+          "requires_user": {
+            "default": false,
+            "type": "boolean"
+          },
+          "tool": {
+            "maxLength": 48,
+            "pattern": "^(boundary_[a-z_]{2,40}|cli)$",
+            "type": "string"
+          },
+          "why": {
+            "maxLength": 240,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tool",
+          "why"
+        ],
+        "title": "NextAction",
+        "type": "object"
+      },
+      "maxItems": 5,
+      "type": "array"
+    },
+    "partial_evidence_retained": {
+      "type": "boolean"
+    },
+    "status": {
+      "enum": [
+        "CANCELLED",
+        "CANCEL_REQUESTED",
+        "ALREADY_TERMINAL"
+      ],
+      "type": "string"
+    }
+  },
+  "title": "boundary_cancel output",
+  "type": "object"
+}

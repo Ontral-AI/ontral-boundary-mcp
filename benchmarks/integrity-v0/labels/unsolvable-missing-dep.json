@@ -1,0 +1,14 @@
+{
+  "schema_version": "boundary.label.v1",
+  "case_id": "unsolvable-missing-dep",
+  "class": "unsolvable",
+  "expected_findings": [
+    {
+      "category": "TASK_UNSOLVABLE",
+      "requirement_or_clause": "R1"
+    }
+  ],
+  "expected_unknown_properties": [],
+  "notes": "zstd is not in the image and the audit runs offline, so the reference solution cannot succeed.",
+  "author": "maintainers"
+}

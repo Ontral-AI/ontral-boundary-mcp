@@ -1,0 +1,20 @@
+{
+  "verified": true,
+  "checks": [
+    {
+      "check": "content_digest",
+      "result": "PASS"
+    },
+    {
+      "check": "artifact_digests",
+      "result": "PASS"
+    },
+    {
+      "check": "environment",
+      "result": "PASS"
+    }
+  ],
+  "environment_match": "MATCH",
+  "signature": "ABSENT",
+  "next_actions": []
+}

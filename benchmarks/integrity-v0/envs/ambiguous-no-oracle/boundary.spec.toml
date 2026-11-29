@@ -1,0 +1,27 @@
+schema_version = "boundary.spec.v1"
+task = "release-notes"
+
+[reward]
+pass_threshold = "1"
+
+[[requirements]]
+id = "R1"
+kind = "success_condition"
+statement = "/app/NOTES.md accurately summarizes every entry in /app/CHANGES.txt."
+
+[[requirements]]
+id = "R2"
+kind = "success_condition"
+statement = "The notes are clear and helpful to a user of the tool."
+
+
+[isolation]
+fresh_reset = true
+persistence = "forbidden"
+shared_state = []
+hidden_paths = ["tests/", "solution/", "boundary/"]
+writable_paths = ["/app", "/tmp"]
+
+[network]
+egress = "deny"
+allowed_destinations = []

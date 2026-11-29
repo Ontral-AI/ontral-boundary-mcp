@@ -1,0 +1,61 @@
+{
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_confirm.input.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Confirm a finding or replay a witness. Exactly one of the three targets is required.",
+  "properties": {
+    "finding_id": {
+      "anyOf": [
+        {
+          "maxLength": 32,
+          "pattern": "^fnd_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "include_controls": {
+      "default": true,
+      "type": "boolean"
+    },
+    "reproductions": {
+      "default": 3,
+      "maximum": 10,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "wait_s": {
+      "default": 25,
+      "maximum": 110,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "witness_id": {
+      "anyOf": [
+        {
+          "maxLength": 32,
+          "pattern": "^wit_[0-9a-f]{16}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "witness_path": {
+      "anyOf": [
+        {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "title": "boundary_confirm input",
+  "type": "object"
+}

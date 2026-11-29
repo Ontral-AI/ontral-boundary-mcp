@@ -1,0 +1,20 @@
+{
+  "error": {
+    "code": "EXECUTION_BACKEND_UNAVAILABLE",
+    "message": "No usable execution backend: Docker daemon is not reachable.",
+    "retryable": true,
+    "next_actions": [
+      {
+        "tool": "boundary_audit",
+        "arguments": {
+          "environment_id": "env_3f9c0a11b2c4d5e6",
+          "mode": "quick",
+          "checks": [
+            "solvability"
+          ]
+        },
+        "why": "static checks still run; runtime properties will be UNSUPPORTED"
+      }
+    ]
+  }
+}

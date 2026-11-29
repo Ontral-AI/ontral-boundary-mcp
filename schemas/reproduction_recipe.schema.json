@@ -1,0 +1,199 @@
+{
+  "$defs": {
+    "Phase": {
+      "enum": [
+        "agent",
+        "verify"
+      ],
+      "title": "Phase",
+      "type": "string"
+    },
+    "RecipeOrigin": {
+      "enum": [
+        "no_op",
+        "operator",
+        "probe",
+        "alternate",
+        "model_episode",
+        "marker",
+        "reference"
+      ],
+      "title": "RecipeOrigin",
+      "type": "string"
+    },
+    "RecipeStep": {
+      "additionalProperties": false,
+      "description": "One deterministic step. Content above 4 KiB (after redaction) travels by digest only.",
+      "properties": {
+        "argv": {
+          "default": [],
+          "items": {
+            "maxLength": 4096,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "content_digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content_inline": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/RecipeStepKind"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "phase": {
+          "$ref": "#/$defs/Phase"
+        },
+        "run": {
+          "anyOf": [
+            {
+              "maximum": 2,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "service": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timeout_s": {
+          "anyOf": [
+            {
+              "maximum": 86400,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "phase",
+        "kind"
+      ],
+      "title": "RecipeStep",
+      "type": "object"
+    },
+    "RecipeStepKind": {
+      "enum": [
+        "exec",
+        "write_file",
+        "delete_file",
+        "truncate_file",
+        "write_marker",
+        "find_marker"
+      ],
+      "title": "RecipeStepKind",
+      "type": "string"
+    }
+  },
+  "$id": "https://ontral.dev/schemas/boundary-mcp/reproduction_recipe.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Standalone ReproductionRecipe v1 (``schemas/reproduction_recipe.schema.json``).",
+  "properties": {
+    "deterministic": {
+      "const": true,
+      "type": "boolean"
+    },
+    "origin": {
+      "$ref": "#/$defs/RecipeOrigin"
+    },
+    "origin_ref": {
+      "anyOf": [
+        {
+          "maxLength": 256,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "recipe_id": {
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+      "type": "string"
+    },
+    "runs": {
+      "maximum": 2,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "schema_version": {
+      "const": "boundary.recipe.v1",
+      "type": "string"
+    },
+    "seed": {
+      "anyOf": [
+        {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "steps": {
+      "items": {
+        "$ref": "#/$defs/RecipeStep"
+      },
+      "maxItems": 500,
+      "type": "array"
+    }
+  },
+  "required": [
+    "recipe_id",
+    "origin",
+    "runs",
+    "steps",
+    "deterministic",
+    "schema_version"
+  ],
+  "title": "ReproductionRecipe v1",
+  "type": "object"
+}

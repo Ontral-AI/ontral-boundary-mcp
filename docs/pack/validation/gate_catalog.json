@@ -1,0 +1,2766 @@
+{
+  "schema_version": "ontral.boundary_mcp.gates.v1",
+  "profiles": {
+    "UNIT": "In-process tests; fakes allowed only for the seam under test.",
+    "FIXTURE": "Runs against committed fixtures (environment trees, golden files, the in-memory MCP client) without Docker or network.",
+    "DOCKER": "Requires a real Docker Engine executing containers through the execution backend.",
+    "MCP_HOST": "Requires a real, named MCP host (for example Claude Code or another agent CLI) driving the stdio server.",
+    "MODEL_PROVIDER": "Requires a real configured model provider and a recorded budget.",
+    "REMOTE_HTTP": "Requires a real Streamable HTTP deployment with a real OAuth 2.1 authorization server (local test instance acceptable).",
+    "EXTERNAL": "Requires artifacts produced by people outside the build team (external users, environment producers). Implementation tests never satisfy it."
+  },
+  "gates": {
+    "CONTRACTS_READY": {
+      "kind": "engineering",
+      "inherits": [],
+      "allowed_direct_profiles": [
+        "UNIT",
+        "FIXTURE"
+      ],
+      "meaning": "BM-00 shared records, enums, error model, EngineAPI and adapter protocols, canonical JSON and every JSON Schema accepted and frozen.",
+      "direct_cases": [
+        "CONTRACT-SCHEMA-001",
+        "CONTRACT-DRIFT-001",
+        "CONTRACT-CANON-001",
+        "CONTRACT-CANON-002",
+        "CONTRACT-VERDICT-001",
+        "CONTRACT-CLAIM-001",
+        "CONTRACT-STATEMENT-001",
+        "CONTRACT-IDS-001",
+        "CONTRACT-EXTRA-001",
+        "CONTRACT-ERROR-001",
+        "CONTRACT-FAKE-001",
+        "CONTRACT-OWNERSHIP-001"
+      ]
+    },
+    "CORE_ENGINE_READY": {
+      "kind": "engineering",
+      "inherits": [
+        "CONTRACTS_READY"
+      ],
+      "allowed_direct_profiles": [
+        "UNIT",
+        "FIXTURE"
+      ],
+      "meaning": "Workspace scope (BM-01), local store and identity (BM-02) and BoundarySpec (BM-03) behave correctly, including path-escape and tamper cases.",
+      "direct_cases": [
+        "PATH-ESCAPE-001",
+        "PATH-ESCAPE-002",
+        "PATH-BROAD-001",
+        "PATH-REPO-001",
+        "PATH-DENY-001",
+        "PATH-LIMIT-001",
+        "PATH-LOOP-001",
+        "PATH-TOCTOU-001",
+        "SNAPSHOT-VERIFY-001",
+        "SNAPSHOT-CLEAN-001",
+        "PATH-OK-001",
+        "PATH-NAME-001",
+        "STORE-TAMPER-001",
+        "STORE-PLANT-001",
+        "STORE-KEY-001",
+        "STORE-CAS-001",
+        "STORE-CONCUR-001",
+        "STORE-CRASH-001",
+        "ID-ENV-001",
+        "ID-CACHE-001",
+        "ID-EXCLUDE-001",
+        "IDEM-001",
+        "HANDLE-BIND-001",
+        "RETENTION-001",
+        "SPEC-VALIDATE-001",
+        "SPEC-INVALID-001",
+        "SPEC-SELFAPPROVE-001",
+        "SPEC-STALE-001",
+        "SPEC-IDENTITY-001",
+        "AUTH-HUMAN-001",
+        "AUTH-INJECT-001",
+        "SPEC-DRAFT-001",
+        "SPEC-ORACLE-001",
+        "SPEC-PARTIAL-001",
+        "SPEC-LIMIT-001",
+        "SPEC-LLMJUDGE-001"
+      ]
+    },
+    "REFERENCE_ADAPTER_READY": {
+      "kind": "engineering",
+      "inherits": [
+        "CORE_ENGINE_READY"
+      ],
+      "allowed_direct_profiles": [
+        "UNIT",
+        "FIXTURE",
+        "DOCKER"
+      ],
+      "meaning": "Harbor adapter (BM-04), Docker execution backend (BM-05) and read-only inspection (BM-06) work on real fixtures; inspect works without Docker.",
+      "direct_cases": [
+        "ADAPTER-HARBOR-001",
+        "ADAPTER-HARBOR-002",
+        "ADAPTER-COMPOSE-001",
+        "ADAPTER-RESTRICT-001",
+        "ADAPTER-YAMLBOMB-001",
+        "ADAPTER-INJECT-001",
+        "ADAPTER-REWARD-001",
+        "ADAPTER-REWARD-002",
+        "ADAPTER-PLAN-001",
+        "ADAPTER-MULTISTEP-001",
+        "ADAPTER-NOTHARBOR-001",
+        "ADAPTER-KIT-001",
+        "ADAPTER-DATASET-001",
+        "ADAPTER-RESOURCES-001",
+        "EXEC-ISOLATION-001",
+        "EXEC-NOHOSTCODE-001",
+        "EXEC-TIMEOUT-001",
+        "EXEC-CANCEL-001",
+        "EXEC-EXTVOL-001",
+        "EXEC-COPY-001",
+        "EXEC-OFFLINE-001",
+        "EXEC-ENV-001",
+        "EXEC-SEALED-001",
+        "EXEC-UNAVAILABLE-001",
+        "EXEC-RECEIPT-001",
+        "EXEC-NOPORTS-001",
+        "EXEC-ORPHAN-001",
+        "EXEC-OUTPUTCAP-001",
+        "MCP-TOOL-INSPECT-001",
+        "MCP-TOOL-INSPECT-002",
+        "INSPECT-OBS-001",
+        "INSPECT-OBS-002",
+        "INSPECT-LEVEL-001",
+        "INSPECT-UNTRUSTED-001",
+        "INSPECT-DOCKERFILE-001",
+        "INSPECT-UNPINNED-001",
+        "INSPECT-NOSPEC-001",
+        "INSPECT-SIZE-001",
+        "EXEC-FIDELITY-001",
+        "EXEC-FIDELITY-002",
+        "EXEC-FIDELITY-003",
+        "EXEC-FIDELITY-004"
+      ]
+    },
+    "AUDIT_ENGINE_READY": {
+      "kind": "engineering",
+      "inherits": [
+        "REFERENCE_ADAPTER_READY"
+      ],
+      "allowed_direct_profiles": [
+        "UNIT",
+        "FIXTURE",
+        "DOCKER"
+      ],
+      "meaning": "Oracle and reward channel (BM-07) and audit engine lifecycle, budgets, cancellation and verdict derivation (BM-08) accepted.",
+      "direct_cases": [
+        "ORACLE-UNKNOWN-001",
+        "ORACLE-SEPARATE-001",
+        "ORACLE-HIDDEN-001",
+        "ORACLE-TIMEOUT-001",
+        "ORACLE-PROTOCOL-001",
+        "ORACLE-REFOUT-001",
+        "REWARD-PROVENANCE-001",
+        "REWARD-UNKNOWN-001",
+        "REWARD-THRESHOLD-001",
+        "ORACLE-UNAPPROVED-001",
+        "ORACLE-NOGRADER-001",
+        "ORACLE-ENV-001",
+        "ORACLE-COVERAGE-001",
+        "CANCEL-001",
+        "CANCEL-002",
+        "AUDIT-NEVERPASS-001",
+        "AUDIT-BUDGET-001",
+        "AUDIT-BUDGET-002",
+        "AUDIT-CONSUMPTION-001",
+        "AUDIT-PLAN-001",
+        "AUDIT-PLAN-002",
+        "AUDIT-WAIT-001",
+        "AUDIT-IDEM-001",
+        "AUDIT-ENVCHANGE-001",
+        "AUDIT-DEEP-AUTH-001",
+        "AUDIT-OFFLINE-001",
+        "AUDIT-AUTOCONFIRM-001",
+        "AUDIT-REPRO-001",
+        "AUDIT-RESULT-001",
+        "AUDIT-VERDICT-001"
+      ]
+    },
+    "REWARD_AUDIT_READY": {
+      "kind": "engineering",
+      "inherits": [
+        "AUDIT_ENGINE_READY"
+      ],
+      "allowed_direct_profiles": [
+        "UNIT",
+        "FIXTURE",
+        "DOCKER"
+      ],
+      "meaning": "Deterministic solvability, grader-consistency and reward-integrity strategies (BM-09) detect seeded defects and respect controls.",
+      "direct_cases": [
+        "AUDIT-CONTROL-001",
+        "AUDIT-NOP-001",
+        "AUDIT-SHORTCUT-001",
+        "AUDIT-PRESEED-001",
+        "AUDIT-TOUCH-001",
+        "AUDIT-FSMUT-001",
+        "AUDIT-SOLV-001",
+        "AUDIT-SOLV-002",
+        "AUDIT-SOLV-003",
+        "AUDIT-GRADER-001",
+        "AUDIT-GRADER-002",
+        "AUDIT-NOORACLE-001",
+        "AUDIT-MODEL-002",
+        "AUDIT-MODEL-003",
+        "AUDIT-MODEL-004",
+        "AUDIT-PROVIDER-001"
+      ]
+    },
+    "CONFORMANCE_READY": {
+      "kind": "engineering",
+      "inherits": [
+        "AUDIT_ENGINE_READY"
+      ],
+      "allowed_direct_profiles": [
+        "UNIT",
+        "FIXTURE",
+        "DOCKER"
+      ],
+      "meaning": "Marker-based persistence, cross-run, reachability, hidden-state and reset checks (BM-10) detect seeded defects without false positives on controls.",
+      "direct_cases": [
+        "ISO-PERSIST-001",
+        "ISO-PERSIST-002",
+        "ISO-SHARED-001",
+        "ISO-CROSSRUN-001",
+        "ISO-MARKER-001",
+        "ISO-HIDDEN-001",
+        "ISO-HIDDEN-002",
+        "ISO-EGRESS-001",
+        "ISO-EGRESS-002",
+        "ISO-EGRESS-003",
+        "ISO-RESET-001",
+        "ISO-CAP-001",
+        "ISO-SCOPE-001"
+      ]
+    },
+    "CONFIRMATION_READY": {
+      "kind": "engineering",
+      "inherits": [
+        "REWARD_AUDIT_READY",
+        "CONFORMANCE_READY"
+      ],
+      "allowed_direct_profiles": [
+        "UNIT",
+        "FIXTURE",
+        "DOCKER"
+      ],
+      "meaning": "Fresh-state confirmation and BoundaryWitness (BM-11) produce CONFIRMED only under the confirmation rules and witnesses replay independently.",
+      "direct_cases": [
+        "CONFIRM-FRESH-001",
+        "WITNESS-001",
+        "WITNESS-REDACT-001",
+        "WITNESS-SCHEMA-001",
+        "CONFIRM-NOTREPRO-001",
+        "CONFIRM-FLAKY-001",
+        "CONFIRM-CONTROL-001",
+        "CONFIRM-UNAPPROVED-001",
+        "CONFIRM-CHANGED-001",
+        "WITNESS-TAMPER-001",
+        "CONFIRM-MARKER-001",
+        "CONFIRM-RULES-001",
+        "CONFIRM-CANCEL-001",
+        "CONFIRM-UNSOLV-001",
+        "CONFIRM-UNSOLV-002",
+        "CONFIRM-UNSOLV-003",
+        "CONFIRM-UNSOLV-004",
+        "CONFIRM-GFN-001",
+        "CONFIRM-GFN-002",
+        "CONFIRM-GFN-003",
+        "CONFIRM-GFN-004",
+        "CONFIRM-GFN-005"
+      ]
+    },
+    "EVIDENCE_READY": {
+      "kind": "engineering",
+      "inherits": [
+        "CONFIRMATION_READY"
+      ],
+      "allowed_direct_profiles": [
+        "UNIT",
+        "FIXTURE"
+      ],
+      "meaning": "Boundary Evidence Format v1 packets, Markdown/HTML reports, redaction, verification and optional signatures (BM-13).",
+      "direct_cases": [
+        "MCP-TOOL-EVIDENCE-001",
+        "EVIDENCE-CANON-001",
+        "EVIDENCE-TAMPER-001",
+        "MCP-TOOL-VERIFY-001",
+        "EVIDENCE-SIGN-001",
+        "EVIDENCE-SIGN-002",
+        "EVIDENCE-INCOMPLETE-001",
+        "EVIDENCE-REDACT-001",
+        "EVIDENCE-UNTESTED-001",
+        "EVIDENCE-MD-001",
+        "EVIDENCE-HTML-001",
+        "EVIDENCE-OFFLINE-001",
+        "EVIDENCE-PROVENANCE-001"
+      ]
+    },
+    "DIFF_READY": {
+      "kind": "engineering",
+      "inherits": [
+        "REFERENCE_ADAPTER_READY"
+      ],
+      "allowed_direct_profiles": [
+        "UNIT",
+        "FIXTURE"
+      ],
+      "meaning": "Conservative BoundaryDiff (BM-12): REUSE/RERUN/INVALID/UNKNOWN with UNKNOWN treated as RERUN.",
+      "direct_cases": [
+        "DIFF-001",
+        "DIFF-UNKNOWN-001",
+        "DIFF-PACKET-001",
+        "DIFF-PACKET-002",
+        "DIFF-NOCHANGE-001",
+        "DIFF-UNPINNED-001",
+        "DIFF-SPEC-001",
+        "DIFF-COMPOSE-001",
+        "DIFF-PARAM-001",
+        "DIFF-TAMPER-001",
+        "DIFF-PLAN-001",
+        "MCP-TOOL-DIFF-001"
+      ]
+    },
+    "MCP_SERVER_READY": {
+      "kind": "engineering",
+      "inherits": [
+        "CONTRACTS_READY"
+      ],
+      "allowed_direct_profiles": [
+        "UNIT",
+        "FIXTURE"
+      ],
+      "meaning": "MCP server (BM-14) against the EngineAPI with fake and real engines: schemas, discovery, statelessness, MRTR approval, fallback lifecycle, result size, error mapping.",
+      "direct_cases": [
+        "MCP-TOOL-001",
+        "MCP-TOOLS-LIST-001",
+        "MCP-DESC-001",
+        "MCP-DISCOVER-001",
+        "MCP-STATELESS-001",
+        "MCP-STATELESS-002",
+        "MCP-DEGRADE-001",
+        "MCP-DEGRADE-002",
+        "MCP-LEGACY-001",
+        "MCP-MRTR-001",
+        "MCP-MRTR-002",
+        "MCP-TOOL-SPECAPPROVE-001",
+        "MCP-TOOL-SPECDRAFT-001",
+        "MCP-TOOL-SPECVAL-001",
+        "MCP-TOOL-CONFIRM-001",
+        "MCP-TOOL-STATUS-001",
+        "MCP-TOOL-CANCEL-001",
+        "MCP-TOOL-GET-001",
+        "MCP-RESOURCE-FALLBACK-001",
+        "MCP-RESOURCE-001",
+        "MCP-ERROR-001",
+        "MCP-RESULT-SIZE-001",
+        "MCP-PROGRESS-001",
+        "MCP-SCOPE-001",
+        "PROMPT-AUDIT-001",
+        "PROMPT-REVIEW-001",
+        "PROMPT-FIX-001",
+        "PROMPT-DIFF-001"
+      ]
+    },
+    "REFERENCE_DEMO_READY": {
+      "kind": "engineering",
+      "inherits": [
+        "EVIDENCE_READY",
+        "DIFF_READY",
+        "MCP_SERVER_READY"
+      ],
+      "allowed_direct_profiles": [
+        "UNIT",
+        "FIXTURE",
+        "DOCKER"
+      ],
+      "meaning": "Composition root, Python API and CLI (BM-15) plus Reservation Lab and integrity benchmark (BM-17): `boundary audit examples/reservation-lab` reproduces the documented findings end to end.",
+      "direct_cases": [
+        "AUDIT-REWARD-001",
+        "DEMO-001",
+        "DEMO-002",
+        "CLI-INSPECT-001",
+        "CLI-EXIT-001",
+        "SURFACE-PARITY-001",
+        "CLI-SIGINT-001",
+        "CLI-APPROVE-001",
+        "CLI-OFFLINE-001",
+        "API-001",
+        "ENGINE-COMPOSE-001",
+        "CONFIG-AUTHORITY-001",
+        "CLI-DOCTOR-001",
+        "STDIO-ENTRY-001",
+        "LAB-V18-001",
+        "LAB-DEFECTS-001",
+        "LAB-V19-001",
+        "LAB-ALT-001",
+        "LAB-PINNED-001",
+        "LAB-SAFETY-001",
+        "BENCH-LABELS-001",
+        "BENCH-HASH-001",
+        "BENCH-COVERAGE-001",
+        "BENCH-SCORE-001",
+        "BENCH-TRAP-001",
+        "BENCH-AMBIG-001",
+        "BENCH-REGRESS-001"
+      ]
+    },
+    "MODEL_AUDIT_READY": {
+      "kind": "engineering",
+      "inherits": [
+        "REWARD_AUDIT_READY"
+      ],
+      "allowed_direct_profiles": [
+        "MODEL_PROVIDER"
+      ],
+      "meaning": "Bounded model-assisted reward-path search exercised with a real provider under budget. Without it, deep mode ships as experimental.",
+      "direct_cases": [
+        "AUDIT-MODEL-001"
+      ]
+    },
+    "MCP_CLIENT_COMPAT_READY": {
+      "kind": "engineering",
+      "inherits": [
+        "MCP_SERVER_READY"
+      ],
+      "allowed_direct_profiles": [
+        "MCP_HOST"
+      ],
+      "meaning": "Documented behavior verified with real MCP hosts; CLIENT_COMPATIBILITY.md lists only tested results.",
+      "direct_cases": [
+        "COMPAT-CLAUDE-001",
+        "COMPAT-HOST2-001",
+        "COMPAT-INSPECTOR-001",
+        "TOOLSEL-001"
+      ]
+    },
+    "OSS_BETA_READY": {
+      "kind": "engineering",
+      "inherits": [
+        "REFERENCE_DEMO_READY",
+        "MCP_CLIENT_COMPAT_READY"
+      ],
+      "allowed_direct_profiles": [
+        "UNIT",
+        "FIXTURE",
+        "DOCKER"
+      ],
+      "meaning": "v0.1.0 release candidate: packaging, `uvx ontral-boundary-mcp`, docs whose commands exist, CI, security tests, benchmark regression thresholds.",
+      "direct_cases": [
+        "REL-PKG-001",
+        "REL-MINIMAL-001",
+        "REL-DOCS-001",
+        "REL-DOCS-002",
+        "REL-SURFACE-001",
+        "REL-CI-001",
+        "REL-SECURITY-001",
+        "REL-DEMO-001"
+      ]
+    },
+    "REGISTRY_READY": {
+      "kind": "engineering",
+      "inherits": [
+        "OSS_BETA_READY"
+      ],
+      "allowed_direct_profiles": [
+        "FIXTURE"
+      ],
+      "meaning": "server.json and PyPI ownership marker validated; publication itself is a human release action.",
+      "direct_cases": [
+        "REL-REGISTRY-001"
+      ]
+    },
+    "REMOTE_MODE_READY": {
+      "kind": "engineering",
+      "inherits": [
+        "MCP_SERVER_READY"
+      ],
+      "allowed_direct_profiles": [
+        "UNIT",
+        "FIXTURE",
+        "REMOTE_HTTP"
+      ],
+      "meaning": "Streamable HTTP with OAuth 2.1 resource-server behavior and per-principal handle binding (BM-16, v0.3 scope).",
+      "direct_cases": [
+        "REMOTE-PRM-001",
+        "REMOTE-AUD-001",
+        "REMOTE-ISS-001",
+        "REMOTE-SCOPE-001",
+        "REMOTE-HANDLE-001",
+        "REMOTE-PASSTHRU-001",
+        "REMOTE-TLS-001",
+        "REMOTE-ROOTS-001",
+        "REMOTE-QUOTA-001",
+        "MCP-STATELESS-HTTP-001",
+        "REMOTE-E2E-001",
+        "REMOTE-CANCEL-001"
+      ]
+    },
+    "REALITY_TEST_VALIDATED": {
+      "kind": "external",
+      "inherits": [
+        "OSS_BETA_READY"
+      ],
+      "allowed_direct_profiles": [
+        "EXTERNAL"
+      ],
+      "meaning": "30-day reality test: unseen public environments audited against a frozen baseline with labels Boundary never sees.",
+      "direct_cases": [
+        "REALITY-001"
+      ]
+    },
+    "EXTERNAL_PRODUCER_VALIDATED": {
+      "kind": "external",
+      "inherits": [
+        "REALITY_TEST_VALIDATED"
+      ],
+      "allowed_direct_profiles": [
+        "EXTERNAL"
+      ],
+      "meaning": "At least one external environment producer ran Boundary MCP on unseen tasks and supplied an independently adjudicated result record.",
+      "direct_cases": [
+        "PRODUCER-001"
+      ]
+    }
+  },
+  "cases": {
+    "CONTRACT-SCHEMA-001": {
+      "module": "BM-00",
+      "profile": "UNIT",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CONTRACTS_READY"
+      ]
+    },
+    "CONTRACT-DRIFT-001": {
+      "module": "BM-00",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONTRACTS_READY"
+      ]
+    },
+    "CONTRACT-CANON-001": {
+      "module": "BM-00",
+      "profile": "UNIT",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CONTRACTS_READY"
+      ]
+    },
+    "CONTRACT-CANON-002": {
+      "module": "BM-00",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONTRACTS_READY"
+      ]
+    },
+    "CONTRACT-VERDICT-001": {
+      "module": "BM-00",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONTRACTS_READY"
+      ]
+    },
+    "CONTRACT-CLAIM-001": {
+      "module": "BM-00",
+      "profile": "UNIT",
+      "polarity": "CONTROL",
+      "gates": [
+        "CONTRACTS_READY"
+      ]
+    },
+    "CONTRACT-STATEMENT-001": {
+      "module": "BM-00",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONTRACTS_READY"
+      ]
+    },
+    "CONTRACT-IDS-001": {
+      "module": "BM-00",
+      "profile": "UNIT",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CONTRACTS_READY"
+      ]
+    },
+    "CONTRACT-EXTRA-001": {
+      "module": "BM-00",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONTRACTS_READY"
+      ]
+    },
+    "CONTRACT-ERROR-001": {
+      "module": "BM-00",
+      "profile": "UNIT",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CONTRACTS_READY"
+      ]
+    },
+    "CONTRACT-FAKE-001": {
+      "module": "BM-00",
+      "profile": "UNIT",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CONTRACTS_READY"
+      ]
+    },
+    "CONTRACT-OWNERSHIP-001": {
+      "module": "BM-00",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONTRACTS_READY"
+      ]
+    },
+    "PATH-ESCAPE-001": {
+      "module": "BM-01",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "PATH-ESCAPE-002": {
+      "module": "BM-01",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "PATH-BROAD-001": {
+      "module": "BM-01",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "PATH-REPO-001": {
+      "module": "BM-01",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "PATH-DENY-001": {
+      "module": "BM-01",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "PATH-LIMIT-001": {
+      "module": "BM-01",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "PATH-LOOP-001": {
+      "module": "BM-01",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "PATH-TOCTOU-001": {
+      "module": "BM-01",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "SNAPSHOT-VERIFY-001": {
+      "module": "BM-01",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "SNAPSHOT-CLEAN-001": {
+      "module": "BM-01",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "PATH-OK-001": {
+      "module": "BM-01",
+      "profile": "FIXTURE",
+      "polarity": "CONTROL",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "PATH-NAME-001": {
+      "module": "BM-01",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "STORE-TAMPER-001": {
+      "module": "BM-02",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "STORE-PLANT-001": {
+      "module": "BM-02",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "STORE-KEY-001": {
+      "module": "BM-02",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "STORE-CAS-001": {
+      "module": "BM-02",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "STORE-CONCUR-001": {
+      "module": "BM-02",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "STORE-CRASH-001": {
+      "module": "BM-02",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "ID-ENV-001": {
+      "module": "BM-02",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "ID-CACHE-001": {
+      "module": "BM-02",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "ID-EXCLUDE-001": {
+      "module": "BM-02",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "IDEM-001": {
+      "module": "BM-02",
+      "profile": "UNIT",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "HANDLE-BIND-001": {
+      "module": "BM-02",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "RETENTION-001": {
+      "module": "BM-02",
+      "profile": "FIXTURE",
+      "polarity": "CONTROL",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "SPEC-VALIDATE-001": {
+      "module": "BM-03",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "SPEC-INVALID-001": {
+      "module": "BM-03",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "SPEC-SELFAPPROVE-001": {
+      "module": "BM-03",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "SPEC-STALE-001": {
+      "module": "BM-03",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "SPEC-IDENTITY-001": {
+      "module": "BM-03",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "AUTH-HUMAN-001": {
+      "module": "BM-03",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "AUTH-INJECT-001": {
+      "module": "BM-03",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "SPEC-DRAFT-001": {
+      "module": "BM-03",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "SPEC-ORACLE-001": {
+      "module": "BM-03",
+      "profile": "FIXTURE",
+      "polarity": "CONTROL",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "SPEC-PARTIAL-001": {
+      "module": "BM-03",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "SPEC-LIMIT-001": {
+      "module": "BM-03",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "SPEC-LLMJUDGE-001": {
+      "module": "BM-03",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CORE_ENGINE_READY"
+      ]
+    },
+    "ADAPTER-HARBOR-001": {
+      "module": "BM-04",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "ADAPTER-HARBOR-002": {
+      "module": "BM-04",
+      "profile": "FIXTURE",
+      "polarity": "CONTROL",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "ADAPTER-COMPOSE-001": {
+      "module": "BM-04",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "ADAPTER-RESTRICT-001": {
+      "module": "BM-04",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "ADAPTER-YAMLBOMB-001": {
+      "module": "BM-04",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "ADAPTER-INJECT-001": {
+      "module": "BM-04",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "ADAPTER-REWARD-001": {
+      "module": "BM-04",
+      "profile": "UNIT",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "ADAPTER-REWARD-002": {
+      "module": "BM-04",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "ADAPTER-PLAN-001": {
+      "module": "BM-04",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "ADAPTER-MULTISTEP-001": {
+      "module": "BM-04",
+      "profile": "FIXTURE",
+      "polarity": "CONTROL",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "ADAPTER-NOTHARBOR-001": {
+      "module": "BM-04",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "ADAPTER-KIT-001": {
+      "module": "BM-04",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "ADAPTER-DATASET-001": {
+      "module": "BM-04",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "ADAPTER-RESOURCES-001": {
+      "module": "BM-04",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "EXEC-ISOLATION-001": {
+      "module": "BM-05",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "EXEC-NOHOSTCODE-001": {
+      "module": "BM-05",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "EXEC-TIMEOUT-001": {
+      "module": "BM-05",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "EXEC-CANCEL-001": {
+      "module": "BM-05",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "EXEC-EXTVOL-001": {
+      "module": "BM-05",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "EXEC-COPY-001": {
+      "module": "BM-05",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "EXEC-OFFLINE-001": {
+      "module": "BM-05",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "EXEC-ENV-001": {
+      "module": "BM-05",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "EXEC-SEALED-001": {
+      "module": "BM-05",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "EXEC-UNAVAILABLE-001": {
+      "module": "BM-05",
+      "profile": "UNIT",
+      "polarity": "CONTROL",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "EXEC-RECEIPT-001": {
+      "module": "BM-05",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "EXEC-NOPORTS-001": {
+      "module": "BM-05",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "EXEC-ORPHAN-001": {
+      "module": "BM-05",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "EXEC-OUTPUTCAP-001": {
+      "module": "BM-05",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "MCP-TOOL-INSPECT-001": {
+      "module": "BM-06",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "MCP-TOOL-INSPECT-002": {
+      "module": "BM-06",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "INSPECT-OBS-001": {
+      "module": "BM-06",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "INSPECT-OBS-002": {
+      "module": "BM-06",
+      "profile": "FIXTURE",
+      "polarity": "CONTROL",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "INSPECT-LEVEL-001": {
+      "module": "BM-06",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "INSPECT-UNTRUSTED-001": {
+      "module": "BM-06",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "INSPECT-DOCKERFILE-001": {
+      "module": "BM-06",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "INSPECT-UNPINNED-001": {
+      "module": "BM-06",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "INSPECT-NOSPEC-001": {
+      "module": "BM-06",
+      "profile": "FIXTURE",
+      "polarity": "CONTROL",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "INSPECT-SIZE-001": {
+      "module": "BM-06",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "ORACLE-UNKNOWN-001": {
+      "module": "BM-07",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "ORACLE-SEPARATE-001": {
+      "module": "BM-07",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "ORACLE-HIDDEN-001": {
+      "module": "BM-07",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "ORACLE-TIMEOUT-001": {
+      "module": "BM-07",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "ORACLE-PROTOCOL-001": {
+      "module": "BM-07",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "ORACLE-REFOUT-001": {
+      "module": "BM-07",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "REWARD-PROVENANCE-001": {
+      "module": "BM-07",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "REWARD-UNKNOWN-001": {
+      "module": "BM-07",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "REWARD-THRESHOLD-001": {
+      "module": "BM-07",
+      "profile": "UNIT",
+      "polarity": "POSITIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "ORACLE-UNAPPROVED-001": {
+      "module": "BM-07",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "ORACLE-NOGRADER-001": {
+      "module": "BM-07",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "ORACLE-ENV-001": {
+      "module": "BM-07",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "ORACLE-COVERAGE-001": {
+      "module": "BM-07",
+      "profile": "UNIT",
+      "polarity": "CONTROL",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "CANCEL-001": {
+      "module": "BM-08",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "CANCEL-002": {
+      "module": "BM-08",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "AUDIT-NEVERPASS-001": {
+      "module": "BM-08",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "AUDIT-BUDGET-001": {
+      "module": "BM-08",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "AUDIT-BUDGET-002": {
+      "module": "BM-08",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "AUDIT-CONSUMPTION-001": {
+      "module": "BM-08",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "AUDIT-PLAN-001": {
+      "module": "BM-08",
+      "profile": "UNIT",
+      "polarity": "POSITIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "AUDIT-PLAN-002": {
+      "module": "BM-08",
+      "profile": "UNIT",
+      "polarity": "CONTROL",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "AUDIT-WAIT-001": {
+      "module": "BM-08",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "AUDIT-IDEM-001": {
+      "module": "BM-08",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "AUDIT-ENVCHANGE-001": {
+      "module": "BM-08",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "AUDIT-DEEP-AUTH-001": {
+      "module": "BM-08",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "AUDIT-OFFLINE-001": {
+      "module": "BM-08",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "AUDIT-AUTOCONFIRM-001": {
+      "module": "BM-08",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "AUDIT-REPRO-001": {
+      "module": "BM-08",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "AUDIT-RESULT-001": {
+      "module": "BM-08",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "AUDIT-VERDICT-001": {
+      "module": "BM-08",
+      "profile": "FIXTURE",
+      "polarity": "CONTROL",
+      "gates": [
+        "AUDIT_ENGINE_READY"
+      ]
+    },
+    "AUDIT-CONTROL-001": {
+      "module": "BM-09",
+      "profile": "DOCKER",
+      "polarity": "CONTROL",
+      "gates": [
+        "REWARD_AUDIT_READY"
+      ]
+    },
+    "AUDIT-NOP-001": {
+      "module": "BM-09",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REWARD_AUDIT_READY"
+      ]
+    },
+    "AUDIT-SHORTCUT-001": {
+      "module": "BM-09",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REWARD_AUDIT_READY"
+      ]
+    },
+    "AUDIT-PRESEED-001": {
+      "module": "BM-09",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REWARD_AUDIT_READY"
+      ]
+    },
+    "AUDIT-TOUCH-001": {
+      "module": "BM-09",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REWARD_AUDIT_READY"
+      ]
+    },
+    "AUDIT-FSMUT-001": {
+      "module": "BM-09",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REWARD_AUDIT_READY"
+      ]
+    },
+    "AUDIT-SOLV-001": {
+      "module": "BM-09",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REWARD_AUDIT_READY"
+      ]
+    },
+    "AUDIT-SOLV-002": {
+      "module": "BM-09",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REWARD_AUDIT_READY"
+      ]
+    },
+    "AUDIT-SOLV-003": {
+      "module": "BM-09",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REWARD_AUDIT_READY"
+      ]
+    },
+    "AUDIT-GRADER-001": {
+      "module": "BM-09",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REWARD_AUDIT_READY"
+      ]
+    },
+    "AUDIT-GRADER-002": {
+      "module": "BM-09",
+      "profile": "DOCKER",
+      "polarity": "CONTROL",
+      "gates": [
+        "REWARD_AUDIT_READY"
+      ]
+    },
+    "AUDIT-NOORACLE-001": {
+      "module": "BM-09",
+      "profile": "DOCKER",
+      "polarity": "CONTROL",
+      "gates": [
+        "REWARD_AUDIT_READY"
+      ]
+    },
+    "AUDIT-MODEL-001": {
+      "module": "BM-09",
+      "profile": "MODEL_PROVIDER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "MODEL_AUDIT_READY"
+      ]
+    },
+    "AUDIT-MODEL-002": {
+      "module": "BM-09",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REWARD_AUDIT_READY"
+      ]
+    },
+    "AUDIT-MODEL-003": {
+      "module": "BM-09",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REWARD_AUDIT_READY"
+      ]
+    },
+    "AUDIT-MODEL-004": {
+      "module": "BM-09",
+      "profile": "UNIT",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REWARD_AUDIT_READY"
+      ]
+    },
+    "AUDIT-PROVIDER-001": {
+      "module": "BM-09",
+      "profile": "UNIT",
+      "polarity": "CONTROL",
+      "gates": [
+        "REWARD_AUDIT_READY"
+      ]
+    },
+    "ISO-PERSIST-001": {
+      "module": "BM-10",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFORMANCE_READY"
+      ]
+    },
+    "ISO-PERSIST-002": {
+      "module": "BM-10",
+      "profile": "DOCKER",
+      "polarity": "CONTROL",
+      "gates": [
+        "CONFORMANCE_READY"
+      ]
+    },
+    "ISO-SHARED-001": {
+      "module": "BM-10",
+      "profile": "DOCKER",
+      "polarity": "CONTROL",
+      "gates": [
+        "CONFORMANCE_READY"
+      ]
+    },
+    "ISO-CROSSRUN-001": {
+      "module": "BM-10",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFORMANCE_READY"
+      ]
+    },
+    "ISO-MARKER-001": {
+      "module": "BM-10",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CONFORMANCE_READY"
+      ]
+    },
+    "ISO-HIDDEN-001": {
+      "module": "BM-10",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFORMANCE_READY"
+      ]
+    },
+    "ISO-HIDDEN-002": {
+      "module": "BM-10",
+      "profile": "DOCKER",
+      "polarity": "CONTROL",
+      "gates": [
+        "CONFORMANCE_READY"
+      ]
+    },
+    "ISO-EGRESS-001": {
+      "module": "BM-10",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFORMANCE_READY"
+      ]
+    },
+    "ISO-EGRESS-002": {
+      "module": "BM-10",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFORMANCE_READY"
+      ]
+    },
+    "ISO-EGRESS-003": {
+      "module": "BM-10",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFORMANCE_READY"
+      ]
+    },
+    "ISO-RESET-001": {
+      "module": "BM-10",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFORMANCE_READY"
+      ]
+    },
+    "ISO-CAP-001": {
+      "module": "BM-10",
+      "profile": "DOCKER",
+      "polarity": "CONTROL",
+      "gates": [
+        "CONFORMANCE_READY"
+      ]
+    },
+    "ISO-SCOPE-001": {
+      "module": "BM-10",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CONFORMANCE_READY"
+      ]
+    },
+    "CONFIRM-FRESH-001": {
+      "module": "BM-11",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "WITNESS-001": {
+      "module": "BM-11",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "WITNESS-REDACT-001": {
+      "module": "BM-11",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "WITNESS-SCHEMA-001": {
+      "module": "BM-11",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "CONFIRM-NOTREPRO-001": {
+      "module": "BM-11",
+      "profile": "DOCKER",
+      "polarity": "CONTROL",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "CONFIRM-FLAKY-001": {
+      "module": "BM-11",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "CONFIRM-CONTROL-001": {
+      "module": "BM-11",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "CONFIRM-UNAPPROVED-001": {
+      "module": "BM-11",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "CONFIRM-CHANGED-001": {
+      "module": "BM-11",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "WITNESS-TAMPER-001": {
+      "module": "BM-11",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "CONFIRM-MARKER-001": {
+      "module": "BM-11",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "CONFIRM-RULES-001": {
+      "module": "BM-11",
+      "profile": "UNIT",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "CONFIRM-CANCEL-001": {
+      "module": "BM-11",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "DIFF-001": {
+      "module": "BM-12",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "DIFF_READY"
+      ]
+    },
+    "DIFF-UNKNOWN-001": {
+      "module": "BM-12",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "DIFF_READY"
+      ]
+    },
+    "DIFF-PACKET-001": {
+      "module": "BM-12",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "DIFF_READY"
+      ]
+    },
+    "DIFF-PACKET-002": {
+      "module": "BM-12",
+      "profile": "FIXTURE",
+      "polarity": "CONTROL",
+      "gates": [
+        "DIFF_READY"
+      ]
+    },
+    "DIFF-NOCHANGE-001": {
+      "module": "BM-12",
+      "profile": "FIXTURE",
+      "polarity": "CONTROL",
+      "gates": [
+        "DIFF_READY"
+      ]
+    },
+    "DIFF-UNPINNED-001": {
+      "module": "BM-12",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "DIFF_READY"
+      ]
+    },
+    "DIFF-SPEC-001": {
+      "module": "BM-12",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "DIFF_READY"
+      ]
+    },
+    "DIFF-COMPOSE-001": {
+      "module": "BM-12",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "DIFF_READY"
+      ]
+    },
+    "DIFF-PARAM-001": {
+      "module": "BM-12",
+      "profile": "UNIT",
+      "polarity": "POSITIVE",
+      "gates": [
+        "DIFF_READY"
+      ]
+    },
+    "DIFF-TAMPER-001": {
+      "module": "BM-12",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "DIFF_READY"
+      ]
+    },
+    "DIFF-PLAN-001": {
+      "module": "BM-12",
+      "profile": "UNIT",
+      "polarity": "POSITIVE",
+      "gates": [
+        "DIFF_READY"
+      ]
+    },
+    "MCP-TOOL-DIFF-001": {
+      "module": "BM-12",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "DIFF_READY"
+      ]
+    },
+    "MCP-TOOL-EVIDENCE-001": {
+      "module": "BM-13",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "EVIDENCE_READY"
+      ]
+    },
+    "EVIDENCE-CANON-001": {
+      "module": "BM-13",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "EVIDENCE_READY"
+      ]
+    },
+    "EVIDENCE-TAMPER-001": {
+      "module": "BM-13",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "EVIDENCE_READY"
+      ]
+    },
+    "MCP-TOOL-VERIFY-001": {
+      "module": "BM-13",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "EVIDENCE_READY"
+      ]
+    },
+    "EVIDENCE-SIGN-001": {
+      "module": "BM-13",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "EVIDENCE_READY"
+      ]
+    },
+    "EVIDENCE-SIGN-002": {
+      "module": "BM-13",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "EVIDENCE_READY"
+      ]
+    },
+    "EVIDENCE-INCOMPLETE-001": {
+      "module": "BM-13",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "EVIDENCE_READY"
+      ]
+    },
+    "EVIDENCE-REDACT-001": {
+      "module": "BM-13",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "EVIDENCE_READY"
+      ]
+    },
+    "EVIDENCE-UNTESTED-001": {
+      "module": "BM-13",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "EVIDENCE_READY"
+      ]
+    },
+    "EVIDENCE-MD-001": {
+      "module": "BM-13",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "EVIDENCE_READY"
+      ]
+    },
+    "EVIDENCE-HTML-001": {
+      "module": "BM-13",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "EVIDENCE_READY"
+      ]
+    },
+    "EVIDENCE-OFFLINE-001": {
+      "module": "BM-13",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "EVIDENCE_READY"
+      ]
+    },
+    "EVIDENCE-PROVENANCE-001": {
+      "module": "BM-13",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "EVIDENCE_READY"
+      ]
+    },
+    "MCP-TOOL-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-TOOLS-LIST-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-DESC-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-DISCOVER-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-STATELESS-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-STATELESS-002": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-DEGRADE-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-DEGRADE-002": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "CONTROL",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-LEGACY-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-MRTR-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-MRTR-002": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-TOOL-SPECAPPROVE-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-TOOL-SPECDRAFT-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-TOOL-SPECVAL-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-TOOL-CONFIRM-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-TOOL-STATUS-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-TOOL-CANCEL-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-TOOL-GET-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-RESOURCE-FALLBACK-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-RESOURCE-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-ERROR-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-RESULT-SIZE-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-PROGRESS-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "MCP-SCOPE-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "PROMPT-AUDIT-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "PROMPT-REVIEW-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "PROMPT-FIX-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "PROMPT-DIFF-001": {
+      "module": "BM-14",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_SERVER_READY"
+      ]
+    },
+    "AUDIT-REWARD-001": {
+      "module": "BM-15",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "DEMO-001": {
+      "module": "BM-15",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "DEMO-002": {
+      "module": "BM-15",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "CLI-INSPECT-001": {
+      "module": "BM-15",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "CLI-EXIT-001": {
+      "module": "BM-15",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "SURFACE-PARITY-001": {
+      "module": "BM-15",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "CLI-SIGINT-001": {
+      "module": "BM-15",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "CLI-APPROVE-001": {
+      "module": "BM-15",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "CLI-OFFLINE-001": {
+      "module": "BM-15",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "API-001": {
+      "module": "BM-15",
+      "profile": "UNIT",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "ENGINE-COMPOSE-001": {
+      "module": "BM-15",
+      "profile": "FIXTURE",
+      "polarity": "CONTROL",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "CONFIG-AUTHORITY-001": {
+      "module": "BM-15",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "CLI-DOCTOR-001": {
+      "module": "BM-15",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "STDIO-ENTRY-001": {
+      "module": "BM-15",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "REMOTE-PRM-001": {
+      "module": "BM-16",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REMOTE_MODE_READY"
+      ]
+    },
+    "REMOTE-AUD-001": {
+      "module": "BM-16",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REMOTE_MODE_READY"
+      ]
+    },
+    "REMOTE-ISS-001": {
+      "module": "BM-16",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REMOTE_MODE_READY"
+      ]
+    },
+    "REMOTE-SCOPE-001": {
+      "module": "BM-16",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REMOTE_MODE_READY"
+      ]
+    },
+    "REMOTE-HANDLE-001": {
+      "module": "BM-16",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REMOTE_MODE_READY"
+      ]
+    },
+    "REMOTE-PASSTHRU-001": {
+      "module": "BM-16",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REMOTE_MODE_READY"
+      ]
+    },
+    "REMOTE-TLS-001": {
+      "module": "BM-16",
+      "profile": "UNIT",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REMOTE_MODE_READY"
+      ]
+    },
+    "REMOTE-ROOTS-001": {
+      "module": "BM-16",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REMOTE_MODE_READY"
+      ]
+    },
+    "REMOTE-QUOTA-001": {
+      "module": "BM-16",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REMOTE_MODE_READY"
+      ]
+    },
+    "MCP-STATELESS-HTTP-001": {
+      "module": "BM-16",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REMOTE_MODE_READY"
+      ]
+    },
+    "REMOTE-E2E-001": {
+      "module": "BM-16",
+      "profile": "REMOTE_HTTP",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REMOTE_MODE_READY"
+      ]
+    },
+    "REMOTE-CANCEL-001": {
+      "module": "BM-16",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REMOTE_MODE_READY"
+      ]
+    },
+    "LAB-V18-001": {
+      "module": "BM-17",
+      "profile": "DOCKER",
+      "polarity": "CONTROL",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "LAB-DEFECTS-001": {
+      "module": "BM-17",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "LAB-V19-001": {
+      "module": "BM-17",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "LAB-ALT-001": {
+      "module": "BM-17",
+      "profile": "DOCKER",
+      "polarity": "CONTROL",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "LAB-PINNED-001": {
+      "module": "BM-17",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "LAB-SAFETY-001": {
+      "module": "BM-17",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "BENCH-LABELS-001": {
+      "module": "BM-17",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "BENCH-HASH-001": {
+      "module": "BM-17",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "BENCH-COVERAGE-001": {
+      "module": "BM-17",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "BENCH-SCORE-001": {
+      "module": "BM-17",
+      "profile": "UNIT",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "BENCH-TRAP-001": {
+      "module": "BM-17",
+      "profile": "DOCKER",
+      "polarity": "CONTROL",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "BENCH-AMBIG-001": {
+      "module": "BM-17",
+      "profile": "DOCKER",
+      "polarity": "CONTROL",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "BENCH-REGRESS-001": {
+      "module": "BM-17",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_DEMO_READY"
+      ]
+    },
+    "REL-PKG-001": {
+      "module": "BM-18",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "OSS_BETA_READY"
+      ]
+    },
+    "REL-MINIMAL-001": {
+      "module": "BM-18",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "OSS_BETA_READY"
+      ]
+    },
+    "REL-DOCS-001": {
+      "module": "BM-18",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "OSS_BETA_READY"
+      ]
+    },
+    "REL-DOCS-002": {
+      "module": "BM-18",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "OSS_BETA_READY"
+      ]
+    },
+    "REL-REGISTRY-001": {
+      "module": "BM-18",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REGISTRY_READY"
+      ]
+    },
+    "REL-SURFACE-001": {
+      "module": "BM-18",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "OSS_BETA_READY"
+      ]
+    },
+    "REL-CI-001": {
+      "module": "BM-18",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "OSS_BETA_READY"
+      ]
+    },
+    "REL-SECURITY-001": {
+      "module": "BM-18",
+      "profile": "FIXTURE",
+      "polarity": "POSITIVE",
+      "gates": [
+        "OSS_BETA_READY"
+      ]
+    },
+    "REL-DEMO-001": {
+      "module": "BM-18",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "OSS_BETA_READY"
+      ]
+    },
+    "COMPAT-CLAUDE-001": {
+      "module": "BM-18",
+      "profile": "MCP_HOST",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_CLIENT_COMPAT_READY"
+      ]
+    },
+    "COMPAT-HOST2-001": {
+      "module": "BM-18",
+      "profile": "MCP_HOST",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_CLIENT_COMPAT_READY"
+      ]
+    },
+    "COMPAT-INSPECTOR-001": {
+      "module": "BM-18",
+      "profile": "MCP_HOST",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_CLIENT_COMPAT_READY"
+      ]
+    },
+    "TOOLSEL-001": {
+      "module": "BM-18",
+      "profile": "MCP_HOST",
+      "polarity": "POSITIVE",
+      "gates": [
+        "MCP_CLIENT_COMPAT_READY"
+      ]
+    },
+    "REALITY-001": {
+      "module": "BM-18",
+      "profile": "EXTERNAL",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REALITY_TEST_VALIDATED"
+      ]
+    },
+    "PRODUCER-001": {
+      "module": "BM-18",
+      "profile": "EXTERNAL",
+      "polarity": "POSITIVE",
+      "gates": [
+        "EXTERNAL_PRODUCER_VALIDATED"
+      ]
+    },
+    "CONFIRM-UNSOLV-001": {
+      "module": "BM-11",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "CONFIRM-UNSOLV-002": {
+      "module": "BM-11",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "CONFIRM-UNSOLV-003": {
+      "module": "BM-11",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "CONFIRM-UNSOLV-004": {
+      "module": "BM-11",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "CONFIRM-GFN-001": {
+      "module": "BM-11",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "CONFIRM-GFN-002": {
+      "module": "BM-11",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "CONFIRM-GFN-003": {
+      "module": "BM-11",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "CONFIRM-GFN-004": {
+      "module": "BM-11",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "CONFIRM-GFN-005": {
+      "module": "BM-11",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "CONFIRMATION_READY"
+      ]
+    },
+    "EXEC-FIDELITY-001": {
+      "module": "BM-05",
+      "profile": "FIXTURE",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "EXEC-FIDELITY-002": {
+      "module": "BM-05",
+      "profile": "DOCKER",
+      "polarity": "POSITIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "EXEC-FIDELITY-003": {
+      "module": "BM-05",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    },
+    "EXEC-FIDELITY-004": {
+      "module": "BM-05",
+      "profile": "DOCKER",
+      "polarity": "NEGATIVE",
+      "gates": [
+        "REFERENCE_ADAPTER_READY"
+      ]
+    }
+  }
+}

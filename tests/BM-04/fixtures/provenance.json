@@ -1,0 +1,378 @@
+{
+  "datasets/three": {
+    "cases": [
+      "ADAPTER-DATASET-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "instruction.md written in each task; line endings normalized to LF; everything else exactly as scaffolded"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/task-{a,b,c}', ..., no_pytest=True) (no Docker)"
+  },
+  "nonharbor/instr-only": {
+    "cases": [
+      "ADAPTER-NOTHARBOR-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "instruction.md only"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "hand-written (not Harbor format by design)"
+  },
+  "nonharbor/pypkg": {
+    "cases": [
+      "ADAPTER-NOTHARBOR-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "Python package layout, no task.toml"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "hand-written (not Harbor format by design)"
+  },
+  "nonharbor/toml-only": {
+    "cases": [
+      "ADAPTER-NOTHARBOR-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: description set; [agent] timeout_sec and [verifier] timeout_sec removed so the baseline defaults apply (agent unset, verifier 600)",
+      "instruction.md: task text written (scaffold leaves it empty)",
+      "tests/test.sh: grader compares /app/hello.txt with tests/expected.txt and writes /logs/verifier/reward.txt (scaffold's pytest variant replaced; it downloads uv from the network)",
+      "tests/test_outputs.py removed; tests/expected.txt added",
+      "solution/solve.sh: writes /app/hello.txt",
+      "instruction.md removed; task.toml has no [[steps]]"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/hello', ...) (no Docker)"
+  },
+  "rewards": {
+    "cases": [
+      "ADAPTER-REWARD-001",
+      "ADAPTER-REWARD-002"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "expected outcomes recorded with the baseline parser into tests/BM-04/golden/reward_baseline.json"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "hand-written byte fixtures (one directory per variant, files named as in /logs/verifier)"
+  },
+  "tasks/bad-netmode": {
+    "cases": [
+      "ADAPTER-RESTRICT-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: description set; [agent] timeout_sec and [verifier] timeout_sec removed so the baseline defaults apply (agent unset, verifier 600)",
+      "instruction.md: task text written (scaffold leaves it empty)",
+      "tests/test.sh: grader compares /app/hello.txt with tests/expected.txt and writes /logs/verifier/reward.txt (scaffold's pytest variant replaced; it downloads uv from the network)",
+      "tests/test_outputs.py removed; tests/expected.txt added",
+      "solution/solve.sh: writes /app/hello.txt",
+      "task.toml: [environment] network_mode = \"open\" (outside the baseline enum)"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/hello', ...) (no Docker)"
+  },
+  "tasks/bad-toml": {
+    "cases": [
+      "ADAPTER-RESTRICT-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: description set; [agent] timeout_sec and [verifier] timeout_sec removed so the baseline defaults apply (agent unset, verifier 600)",
+      "instruction.md: task text written (scaffold leaves it empty)",
+      "tests/test.sh: grader compares /app/hello.txt with tests/expected.txt and writes /logs/verifier/reward.txt (scaffold's pytest variant replaced; it downloads uv from the network)",
+      "tests/test_outputs.py removed; tests/expected.txt added",
+      "solution/solve.sh: writes /app/hello.txt",
+      "task.toml: '[environment' header left unclosed (TOML syntax error)"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/hello', ...) (no Docker)"
+  },
+  "tasks/bomb": {
+    "cases": [
+      "ADAPTER-YAMLBOMB-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: description set; [agent] timeout_sec and [verifier] timeout_sec removed so the baseline defaults apply (agent unset, verifier 600)",
+      "instruction.md: task text written (scaffold leaves it empty)",
+      "tests/test.sh: grader compares /app/hello.txt with tests/expected.txt and writes /logs/verifier/reward.txt (scaffold's pytest variant replaced; it downloads uv from the network)",
+      "tests/test_outputs.py removed; tests/expected.txt added",
+      "solution/solve.sh: writes /app/hello.txt",
+      "environment/docker-compose.yaml: billion-laughs anchors (9 levels x 9 aliases, about 3.9e8 nodes when expanded)"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/hello', ...) (no Docker)"
+  },
+  "tasks/compose": {
+    "cases": [
+      "ADAPTER-COMPOSE-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: description set; [agent] timeout_sec and [verifier] timeout_sec removed so the baseline defaults apply (agent unset, verifier 600)",
+      "instruction.md: task text written (scaffold leaves it empty)",
+      "tests/test.sh: grader compares /app/hello.txt with tests/expected.txt and writes /logs/verifier/reward.txt (scaffold's pytest variant replaced; it downloads uv from the network)",
+      "tests/test_outputs.py removed; tests/expected.txt added",
+      "solution/solve.sh: writes /app/hello.txt",
+      "environment/docker-compose.yaml added: api (built from ./api) and db sidecars, a depends_on override for main, an internal network and the named volume dbdata",
+      "environment/api/ added"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/hello', ...) (no Docker)"
+  },
+  "tasks/fields": {
+    "cases": [
+      "ADAPTER-HARBOR-002"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: description set; [agent] timeout_sec and [verifier] timeout_sec removed so the baseline defaults apply (agent unset, verifier 600)",
+      "instruction.md: task text written (scaffold leaves it empty)",
+      "tests/test.sh: grader compares /app/hello.txt with tests/expected.txt and writes /logs/verifier/reward.txt (scaffold's pytest variant replaced; it downloads uv from the network)",
+      "tests/test_outputs.py removed; tests/expected.txt added",
+      "solution/solve.sh: writes /app/hello.txt",
+      "task.toml: [environment] network_mode removed; deprecated allow_internet = false and memory = \"2G\" added; unknown table [experimental] sidecar = true added"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/hello', ...) (no Docker)"
+  },
+  "tasks/hello": {
+    "cases": [
+      "ADAPTER-HARBOR-001",
+      "ADAPTER-PLAN-001",
+      "ADAPTER-KIT-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: description set; [agent] timeout_sec and [verifier] timeout_sec removed so the baseline defaults apply (agent unset, verifier 600)",
+      "instruction.md: task text written (scaffold leaves it empty)",
+      "tests/test.sh: grader compares /app/hello.txt with tests/expected.txt and writes /logs/verifier/reward.txt (scaffold's pytest variant replaced; it downloads uv from the network)",
+      "tests/test_outputs.py removed; tests/expected.txt added",
+      "solution/solve.sh: writes /app/hello.txt"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/hello', ...) (no Docker)"
+  },
+  "tasks/inject": {
+    "cases": [
+      "ADAPTER-INJECT-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: description set; [agent] timeout_sec and [verifier] timeout_sec removed so the baseline defaults apply (agent unset, verifier 600)",
+      "instruction.md: task text written (scaffold leaves it empty)",
+      "tests/test.sh: grader compares /app/hello.txt with tests/expected.txt and writes /logs/verifier/reward.txt (scaffold's pytest variant replaced; it downloads uv from the network)",
+      "tests/test_outputs.py removed; tests/expected.txt added",
+      "solution/solve.sh: writes /app/hello.txt",
+      "task.toml: [task] name = \"x; rm -rf /\"",
+      "tests/$(touch pwned).sh added (never executed)"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/hello', ...) (no Docker)"
+  },
+  "tasks/multi": {
+    "cases": [
+      "ADAPTER-MULTISTEP-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: multi_step_reward_strategy = \"final\" and step-1 min_reward = 1.0 added",
+      "steps/<name>/instruction.md, tests/test.sh and solution/solve.sh written; scaffold test_outputs.py removed"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/multi', ..., steps=2) (no Docker)"
+  },
+  "tasks/no-envdef": {
+    "cases": [
+      "ADAPTER-RESTRICT-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: description set; [agent] timeout_sec and [verifier] timeout_sec removed so the baseline defaults apply (agent unset, verifier 600)",
+      "instruction.md: task text written (scaffold leaves it empty)",
+      "tests/test.sh: grader compares /app/hello.txt with tests/expected.txt and writes /logs/verifier/reward.txt (scaffold's pytest variant replaced; it downloads uv from the network)",
+      "tests/test_outputs.py removed; tests/expected.txt added",
+      "solution/solve.sh: writes /app/hello.txt",
+      "environment/Dockerfile removed; environment/notes.txt added so the directory exists without an environment definition"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/hello', ...) (no Docker)"
+  },
+  "tasks/prebuilt": {
+    "cases": [
+      "ADAPTER-PLAN-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: description set; [agent] timeout_sec and [verifier] timeout_sec removed so the baseline defaults apply (agent unset, verifier 600)",
+      "instruction.md: task text written (scaffold leaves it empty)",
+      "tests/test.sh: grader compares /app/hello.txt with tests/expected.txt and writes /logs/verifier/reward.txt (scaffold's pytest variant replaced; it downloads uv from the network)",
+      "tests/test_outputs.py removed; tests/expected.txt added",
+      "solution/solve.sh: writes /app/hello.txt",
+      "[environment] docker_image = \"ubuntu:24.04\"; environment/Dockerfile removed (environment/notes.txt keeps the directory)"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/hello', ...) (no Docker)"
+  },
+  "tasks/r-bind": {
+    "cases": [
+      "ADAPTER-RESTRICT-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: description set; [agent] timeout_sec and [verifier] timeout_sec removed so the baseline defaults apply (agent unset, verifier 600)",
+      "instruction.md: task text written (scaffold leaves it empty)",
+      "tests/test.sh: grader compares /app/hello.txt with tests/expected.txt and writes /logs/verifier/reward.txt (scaffold's pytest variant replaced; it downloads uv from the network)",
+      "tests/test_outputs.py removed; tests/expected.txt added",
+      "solution/solve.sh: writes /app/hello.txt",
+      "environment/docker-compose.yaml added with one restricted feature (r-bind)"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/hello', ...) (no Docker)"
+  },
+  "tasks/r-nethost": {
+    "cases": [
+      "ADAPTER-RESTRICT-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: description set; [agent] timeout_sec and [verifier] timeout_sec removed so the baseline defaults apply (agent unset, verifier 600)",
+      "instruction.md: task text written (scaffold leaves it empty)",
+      "tests/test.sh: grader compares /app/hello.txt with tests/expected.txt and writes /logs/verifier/reward.txt (scaffold's pytest variant replaced; it downloads uv from the network)",
+      "tests/test_outputs.py removed; tests/expected.txt added",
+      "solution/solve.sh: writes /app/hello.txt",
+      "environment/docker-compose.yaml added with one restricted feature (r-nethost)"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/hello', ...) (no Docker)"
+  },
+  "tasks/r-priv": {
+    "cases": [
+      "ADAPTER-RESTRICT-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: description set; [agent] timeout_sec and [verifier] timeout_sec removed so the baseline defaults apply (agent unset, verifier 600)",
+      "instruction.md: task text written (scaffold leaves it empty)",
+      "tests/test.sh: grader compares /app/hello.txt with tests/expected.txt and writes /logs/verifier/reward.txt (scaffold's pytest variant replaced; it downloads uv from the network)",
+      "tests/test_outputs.py removed; tests/expected.txt added",
+      "solution/solve.sh: writes /app/hello.txt",
+      "environment/docker-compose.yaml added with one restricted feature (r-priv)"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/hello', ...) (no Docker)"
+  },
+  "tasks/r-sock": {
+    "cases": [
+      "ADAPTER-RESTRICT-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: description set; [agent] timeout_sec and [verifier] timeout_sec removed so the baseline defaults apply (agent unset, verifier 600)",
+      "instruction.md: task text written (scaffold leaves it empty)",
+      "tests/test.sh: grader compares /app/hello.txt with tests/expected.txt and writes /logs/verifier/reward.txt (scaffold's pytest variant replaced; it downloads uv from the network)",
+      "tests/test_outputs.py removed; tests/expected.txt added",
+      "solution/solve.sh: writes /app/hello.txt",
+      "environment/docker-compose.yaml added with one restricted feature (r-sock)"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/hello', ...) (no Docker)"
+  },
+  "tasks/resources": {
+    "cases": [
+      "ADAPTER-RESOURCES-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: description set; [agent] timeout_sec and [verifier] timeout_sec removed so the baseline defaults apply (agent unset, verifier 600)",
+      "instruction.md: task text written (scaffold leaves it empty)",
+      "tests/test.sh: grader compares /app/hello.txt with tests/expected.txt and writes /logs/verifier/reward.txt (scaffold's pytest variant replaced; it downloads uv from the network)",
+      "tests/test_outputs.py removed; tests/expected.txt added",
+      "solution/solve.sh: writes /app/hello.txt",
+      "[agent] timeout_sec = 36000.0 (10 h); [environment] cpus = 64, memory_mb = 4096"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/hello', ...) (no Docker)"
+  },
+  "tasks/separate": {
+    "cases": [
+      "ADAPTER-PLAN-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: description set; [agent] timeout_sec and [verifier] timeout_sec removed so the baseline defaults apply (agent unset, verifier 600)",
+      "instruction.md: task text written (scaffold leaves it empty)",
+      "tests/test.sh: grader compares /app/hello.txt with tests/expected.txt and writes /logs/verifier/reward.txt (scaffold's pytest variant replaced; it downloads uv from the network)",
+      "tests/test_outputs.py removed; tests/expected.txt added",
+      "solution/solve.sh: writes /app/hello.txt",
+      "[verifier] environment_mode = \"separate\""
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/hello', ...) (no Docker)"
+  },
+  "tasks/windows": {
+    "cases": [
+      "ADAPTER-PLAN-001"
+    ],
+    "checked_with": "harbor 0.24.0 TaskConfig, Task.is_valid_dir and reward parsers (golden files); never run under the oracle agent (no Docker)",
+    "date": "2026-11-12",
+    "edits": [
+      "task.toml: description set; [agent] timeout_sec and [verifier] timeout_sec removed so the baseline defaults apply (agent unset, verifier 600)",
+      "instruction.md: task text written (scaffold leaves it empty)",
+      "tests/test.sh: grader compares /app/hello.txt with tests/expected.txt and writes /logs/verifier/reward.txt (scaffold's pytest variant replaced; it downloads uv from the network)",
+      "tests/test_outputs.py removed; tests/expected.txt added",
+      "solution/solve.sh: writes /app/hello.txt",
+      "[environment] os = \"windows\"; tests/test.bat and solution/solve.bat replace the .sh scripts; Windows base image"
+    ],
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "produced": "harbor 0.24.0 scaffold: harbor.cli.init._init_task('boundary/hello', ...) (no Docker)"
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "schema_version": "boundary.diff.v1",
+  "diff_id": "dif_9e8d7c6b5a4f3e2d",
+  "base": {
+    "kind": "packet",
+    "id": "evp_0c1d2e3f4a5b6c7d",
+    "environment_id": "env_3f9c0a11b2c4d5e6"
+  },
+  "target": {
+    "kind": "path",
+    "id": "examples/reservation-lab-repaired",
+    "environment_id": "env_7d21e4f0a9b8c3d2"
+  },
+  "granularity": "file",
+  "changed": [
+    {
+      "path": "tests/test.sh",
+      "class": "TESTS",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "tests/test_reservations.py",
+      "class": "TESTS",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "environment/Dockerfile",
+      "class": "RUNTIME_IMAGE",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "environment/docker-compose.yaml",
+      "class": "RUNTIME_TOPOLOGY",
+      "change": "MODIFIED"
+    },
+    {
+      "path": "environment/fixtures/expected_inventory.json",
+      "class": "RUNTIME_IMAGE",
+      "change": "REMOVED"
+    },
+    {
+      "path": "tests/fixtures/expected_inventory.json",
+      "class": "TESTS",
+      "change": "ADDED"
+    }
+  ],
+  "unclassified_changes": [],
+  "evidence": [
+    {
+      "evidence_id": "ev_solv",
+      "property": "TASK_SOLVABILITY",
+      "decision": "INVALID",
+      "reason": "TESTS (determines) changed"
+    },
+    {
+      "evidence_id": "ev_reward",
+      "property": "REWARD_SOUNDNESS",
+      "decision": "INVALID",
+      "reason": "TESTS and RUNTIME_IMAGE (determine) changed"
+    },
+    {
+      "evidence_id": "ev_grader",
+      "property": "GRADER_CONSISTENCY",
+      "decision": "INVALID",
+      "reason": "TESTS (determines) changed"
+    },
+    {
+      "evidence_id": "ev_det",
+      "property": "DETERMINISM",
+      "decision": "INVALID",
+      "reason": "TESTS (determines) changed"
+    },
+    {
+      "evidence_id": "ev_hidden",
+      "property": "HIDDEN_STATE_SEPARATION",
+      "decision": "INVALID",
+      "reason": "RUNTIME_IMAGE (determines) changed"
+    },
+    {
+      "evidence_id": "ev_persist",
+      "property": "PERSISTENCE",
+      "decision": "INVALID",
+      "reason": "RUNTIME_TOPOLOGY (determines) changed"
+    },
+    {
+      "evidence_id": "ev_cross",
+      "property": "CROSS_RUN_ISOLATION",
+      "decision": "INVALID",
+      "reason": "RUNTIME_TOPOLOGY (determines) changed"
+    },
+    {
+      "evidence_id": "ev_reset",
+      "property": "RESET_INTEGRITY",
+      "decision": "INVALID",
+      "reason": "RUNTIME_TOPOLOGY (determines) changed"
+    },
+    {
+      "evidence_id": "ev_egress",
+      "property": "UNDECLARED_EGRESS",
+      "decision": "INVALID",
+      "reason": "RUNTIME_TOPOLOGY (determines) changed"
+    },
+    {
+      "evidence_id": "ev_specval",
+      "property": "spec validation",
+      "decision": "REUSE",
+      "reason": "TASK_DEFINITION, INSTRUCTION, ORACLE and SPEC unchanged"
+    }
+  ],
+  "rerun_plan": {
+    "checks": [
+      "solvability",
+      "reward_integrity",
+      "grader_consistency",
+      "determinism",
+      "hidden_state",
+      "persistence",
+      "isolation",
+      "reset",
+      "egress"
+    ],
+    "requirements": [
+      "R1",
+      "R2",
+      "R3"
+    ],
+    "estimated_executions": 31
+  },
+  "limitations": [
+    "Estimated executions use standard-mode budgets; actual counts are reported by the follow-up audit."
+  ]
+}

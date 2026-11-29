@@ -1,0 +1,439 @@
+{
+  "$defs": {
+    "BackendIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "compose_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "maxLength": 128,
+          "type": "string"
+        },
+        "rootless": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runtime": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "BackendIdentity",
+      "type": "object"
+    },
+    "CleanupRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "residual": {
+          "items": {
+            "maxLength": 256,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/CleanupState"
+        }
+      },
+      "required": [
+        "status",
+        "residual"
+      ],
+      "title": "CleanupRecord",
+      "type": "object"
+    },
+    "CleanupState": {
+      "enum": [
+        "CLEAN",
+        "RESIDUAL",
+        "PENDING"
+      ],
+      "title": "CleanupState",
+      "type": "string"
+    },
+    "CollectedFileRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256",
+        "bytes"
+      ],
+      "title": "CollectedFileRecord",
+      "type": "object"
+    },
+    "ImageDigest": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "service": {
+          "maxLength": 128,
+          "type": "string"
+        }
+      },
+      "required": [
+        "service",
+        "digest"
+      ],
+      "title": "ImageDigest",
+      "type": "object"
+    },
+    "NetworkAttachment": {
+      "additionalProperties": false,
+      "properties": {
+        "internal": {
+          "type": "boolean"
+        },
+        "name": {
+          "maxLength": 128,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "internal"
+      ],
+      "title": "NetworkAttachment",
+      "type": "object"
+    },
+    "NetworkReceipt": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "networks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/NetworkAttachment"
+          },
+          "maxItems": 32,
+          "type": "array"
+        },
+        "published_ports": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 0,
+          "type": "array"
+        }
+      },
+      "required": [
+        "mode",
+        "published_ports"
+      ],
+      "title": "NetworkReceipt",
+      "type": "object"
+    },
+    "PhaseRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "argv_redacted": {
+          "default": [],
+          "items": {
+            "maxLength": 4096,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "ended_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exit_code": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "started_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "stderr_digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stdout_digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timed_out": {
+          "type": "boolean"
+        },
+        "truncated": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "started_at",
+        "timed_out"
+      ],
+      "title": "PhaseRecord",
+      "type": "object"
+    },
+    "ReceiptStatus": {
+      "enum": [
+        "DONE",
+        "FAILED",
+        "TIMED_OUT",
+        "CANCELLED"
+      ],
+      "title": "ReceiptStatus",
+      "type": "string"
+    },
+    "ResourceLimits": {
+      "additionalProperties": false,
+      "properties": {
+        "cpus": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "^[0-9]+(\\.[0-9]+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "memory_mb": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "pids": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "timeout_s": {
+          "maximum": 86400,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "memory_mb",
+        "pids",
+        "timeout_s"
+      ],
+      "title": "ResourceLimits",
+      "type": "object"
+    },
+    "RunKind": {
+      "enum": [
+        "build",
+        "nop",
+        "reference",
+        "probe",
+        "alternate",
+        "operator",
+        "replay",
+        "verify_only",
+        "marker",
+        "reachability",
+        "model_episode"
+      ],
+      "title": "RunKind",
+      "type": "string"
+    },
+    "Standin": {
+      "additionalProperties": false,
+      "properties": {
+        "declared": {
+          "maxLength": 128,
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "per_run",
+            "per_audit"
+          ],
+          "type": "string"
+        },
+        "standin": {
+          "maxLength": 128,
+          "type": "string"
+        }
+      },
+      "required": [
+        "declared",
+        "standin",
+        "scope"
+      ],
+      "title": "Standin",
+      "type": "object"
+    }
+  },
+  "$id": "https://ontral.dev/schemas/boundary-mcp/execution_receipt.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "ExecutionReceipt v1, schema revision 1.1: what one sandboxed run did, bound to its audit. Revision 1.1 adds the optional collection_partial: true when the copy-out collection, or the receipt's record of it, is incomplete; false when every planned or requested copy-out completed and is fully listed; absent when unknown (receipts written before revision 1.1).",
+  "properties": {
+    "audit_id": {
+      "maxLength": 32,
+      "pattern": "^aud_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+      "type": "string"
+    },
+    "backend": {
+      "$ref": "#/$defs/BackendIdentity"
+    },
+    "cleanup": {
+      "$ref": "#/$defs/CleanupRecord"
+    },
+    "collected": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CollectedFileRecord"
+      },
+      "maxItems": 500,
+      "type": "array"
+    },
+    "collection_partial": {
+      "type": "boolean"
+    },
+    "images": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ImageDigest"
+      },
+      "maxItems": 32,
+      "type": "array"
+    },
+    "kind": {
+      "$ref": "#/$defs/RunKind"
+    },
+    "limits": {
+      "$ref": "#/$defs/ResourceLimits"
+    },
+    "network": {
+      "$ref": "#/$defs/NetworkReceipt"
+    },
+    "phases": {
+      "items": {
+        "$ref": "#/$defs/PhaseRecord"
+      },
+      "maxItems": 32,
+      "type": "array"
+    },
+    "run_id": {
+      "maxLength": 100,
+      "pattern": "^run_[A-Za-z0-9_.-]{1,96}$",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "boundary.receipt.v1",
+      "type": "string"
+    },
+    "standins": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Standin"
+      },
+      "maxItems": 32,
+      "type": "array"
+    },
+    "status": {
+      "$ref": "#/$defs/ReceiptStatus"
+    }
+  },
+  "required": [
+    "schema_version",
+    "run_id",
+    "audit_id",
+    "kind",
+    "backend",
+    "network",
+    "limits",
+    "phases",
+    "status",
+    "cleanup"
+  ],
+  "title": "ExecutionReceipt v1 (schema revision 1.1)",
+  "type": "object"
+}

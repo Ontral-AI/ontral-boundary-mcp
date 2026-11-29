@@ -1,0 +1,16 @@
+# Container images Reservation Lab needs, for an offline image cache (`boundary doctor --prepare`,
+# BM-15, which does not exist yet). Every entry is pinned by digest. The reference solution, the
+# alternate A1, the probe F1, the state probe and the oracles all run inside the image built from
+# environment/Dockerfile, so they need no image beyond its base.
+schema_version = "boundary.lab-images.v0"
+
+[[images]]
+ref = "python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
+used_by = ["environment/Dockerfile"]
+provenance = "ci/rv01/images.lock.json python:3.12-slim index (CI branches); registry probe _ops/logs/PREP-0708B/registry_platform_check.txt; replaces the build-pack pin, which the registry does not serve (OCR-BM17-W1)"
+registry_verification = "VERIFIED by the lead (registry API, read-only): index HTTP 200 with matching docker-content-digest; linux/amd64 manifest sha256:05a994d2344eb364cc186910f4fc8786a38215f39f00d0acc25bff33a08f4177 HTTP 200; hosted run 44758603748 pulled it"
+cache_readiness = "NOT_RUN: boundary doctor --prepare (BM-15) does not exist yet"
+
+[[unresolved]]
+name = "execution-backend canary and marker image"
+reason = "BM-05 canary image digest not defined in the pack; needs BM-05"

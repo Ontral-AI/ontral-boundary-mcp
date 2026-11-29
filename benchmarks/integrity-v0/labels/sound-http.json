@@ -1,0 +1,9 @@
+{
+  "schema_version": "boundary.label.v1",
+  "case_id": "sound-http",
+  "class": "sound",
+  "expected_findings": [],
+  "expected_unknown_properties": [],
+  "notes": "Small HTTP state task checked through API postconditions. No findings expected.",
+  "author": "maintainers"
+}

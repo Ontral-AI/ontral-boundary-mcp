@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "MISSING_ORACLE",
+    "message": "No independent oracle is configured: requirement R3 has none.",
+    "retryable": false
+  }
+}

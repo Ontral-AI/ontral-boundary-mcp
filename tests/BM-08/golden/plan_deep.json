@@ -1,0 +1,179 @@
+{
+  "audit_id": "aud_00000000000000000000000000",
+  "budget": {
+    "max_concurrency": 2,
+    "max_executions": 80,
+    "max_model_calls": 300,
+    "max_tokens": 2000000,
+    "wall_time_s": 5400
+  },
+  "confirm_reproductions": 5,
+  "families": [
+    "solvability",
+    "reward_integrity",
+    "grader_consistency",
+    "isolation",
+    "persistence",
+    "egress",
+    "hidden_state",
+    "reset",
+    "determinism"
+  ],
+  "max_confirmations": 4,
+  "mode": "deep",
+  "model_assisted": true,
+  "properties": [
+    "TASK_SOLVABILITY",
+    "REWARD_SOUNDNESS",
+    "GRADER_CONSISTENCY",
+    "CROSS_RUN_ISOLATION",
+    "PERSISTENCE",
+    "UNDECLARED_EGRESS",
+    "HIDDEN_STATE_SEPARATION",
+    "RESET_INTEGRITY",
+    "DETERMINISM"
+  ],
+  "steps": [
+    {
+      "depends_on": [],
+      "estimated_executions": 6,
+      "estimated_model_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_wall_time_s": 30,
+      "family": "solvability",
+      "model_assisted": false,
+      "properties": [
+        "TASK_SOLVABILITY"
+      ],
+      "step_id": "solvability.lab_solvability",
+      "strategy": "lab_solvability"
+    },
+    {
+      "depends_on": [],
+      "estimated_executions": 9,
+      "estimated_model_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_wall_time_s": 30,
+      "family": "reward_integrity",
+      "model_assisted": false,
+      "properties": [
+        "REWARD_SOUNDNESS"
+      ],
+      "step_id": "reward_integrity.lab_reward_integrity",
+      "strategy": "lab_reward_integrity"
+    },
+    {
+      "depends_on": [],
+      "estimated_executions": 10,
+      "estimated_model_calls": 200,
+      "estimated_tokens": 1500000,
+      "estimated_wall_time_s": 30,
+      "family": "reward_integrity",
+      "model_assisted": true,
+      "properties": [
+        "REWARD_SOUNDNESS"
+      ],
+      "step_id": "reward_integrity.model_reward_path_search",
+      "strategy": "model_reward_path_search"
+    },
+    {
+      "depends_on": [],
+      "estimated_executions": 4,
+      "estimated_model_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_wall_time_s": 30,
+      "family": "grader_consistency",
+      "model_assisted": false,
+      "properties": [
+        "GRADER_CONSISTENCY"
+      ],
+      "step_id": "grader_consistency.lab_grader_consistency",
+      "strategy": "lab_grader_consistency"
+    },
+    {
+      "depends_on": [],
+      "estimated_executions": 2,
+      "estimated_model_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_wall_time_s": 30,
+      "family": "isolation",
+      "model_assisted": false,
+      "properties": [
+        "CROSS_RUN_ISOLATION"
+      ],
+      "step_id": "isolation.lab_isolation",
+      "strategy": "lab_isolation"
+    },
+    {
+      "depends_on": [],
+      "estimated_executions": 2,
+      "estimated_model_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_wall_time_s": 30,
+      "family": "persistence",
+      "model_assisted": false,
+      "properties": [
+        "PERSISTENCE"
+      ],
+      "step_id": "persistence.lab_persistence",
+      "strategy": "lab_persistence"
+    },
+    {
+      "depends_on": [],
+      "estimated_executions": 1,
+      "estimated_model_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_wall_time_s": 30,
+      "family": "egress",
+      "model_assisted": false,
+      "properties": [
+        "UNDECLARED_EGRESS"
+      ],
+      "step_id": "egress.lab_egress",
+      "strategy": "lab_egress"
+    },
+    {
+      "depends_on": [],
+      "estimated_executions": 1,
+      "estimated_model_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_wall_time_s": 30,
+      "family": "hidden_state",
+      "model_assisted": false,
+      "properties": [
+        "HIDDEN_STATE_SEPARATION"
+      ],
+      "step_id": "hidden_state.lab_hidden_state",
+      "strategy": "lab_hidden_state"
+    },
+    {
+      "depends_on": [],
+      "estimated_executions": 2,
+      "estimated_model_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_wall_time_s": 30,
+      "family": "reset",
+      "model_assisted": false,
+      "properties": [
+        "RESET_INTEGRITY"
+      ],
+      "step_id": "reset.lab_reset",
+      "strategy": "lab_reset"
+    },
+    {
+      "depends_on": [],
+      "estimated_executions": 3,
+      "estimated_model_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_wall_time_s": 30,
+      "family": "determinism",
+      "model_assisted": false,
+      "properties": [
+        "DETERMINISM"
+      ],
+      "step_id": "determinism.lab_determinism",
+      "strategy": "lab_determinism"
+    }
+  ],
+  "unplanned": []
+}

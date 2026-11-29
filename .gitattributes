@@ -1,0 +1,13 @@
+# Byte-stable line endings on every OS. The machine-wide core.autocrlf=true would
+# otherwise check text out as CRLF on Windows and break byte-identical checks
+# (schema drift, canonical JSON golden files, pack prompt hashes, package manifest).
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.zip binary
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+graphify-out/graph.json merge=graphify

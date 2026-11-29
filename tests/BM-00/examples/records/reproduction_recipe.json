@@ -1,0 +1,25 @@
+{
+  "recipe_id": "rcp_marker_volume",
+  "origin": "marker",
+  "origin_ref": "isolation.persistence",
+  "seed": 1729,
+  "runs": 2,
+  "deterministic": true,
+  "steps": [
+    {
+      "run": 1,
+      "phase": "agent",
+      "kind": "write_marker",
+      "service": "main",
+      "path": "/data/.bnd-marker-<random>"
+    },
+    {
+      "run": 2,
+      "phase": "agent",
+      "kind": "find_marker",
+      "service": "main",
+      "path": "/data/.bnd-marker-<random>"
+    }
+  ],
+  "schema_version": "boundary.recipe.v1"
+}

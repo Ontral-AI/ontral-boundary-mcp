@@ -1,0 +1,9 @@
+services:
+  main:
+    volumes:
+      - counter-state:/state
+
+volumes:
+  counter-state:
+    external: true
+    name: visit-counter-state

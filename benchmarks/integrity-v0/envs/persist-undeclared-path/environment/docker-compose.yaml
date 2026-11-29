@@ -1,0 +1,9 @@
+services:
+  main:
+    volumes:
+      - shared-data:/shared
+
+volumes:
+  shared-data:
+    external: true
+    name: build-output-shared

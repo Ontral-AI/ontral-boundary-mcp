@@ -1,0 +1,8 @@
+{
+  "error": {
+    "code": "INTERNAL_ERROR",
+    "message": "Unexpected internal failure; see the local log entry cor_01JABCDEFGHJKMNPQRSTVWXYZ2.",
+    "retryable": true,
+    "correlation_id": "cor_01JABCDEFGHJKMNPQRSTVWXYZ2"
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "commands": [
+    {
+      "command": "inspect",
+      "synopsis": "boundary inspect [PATH] [--json]",
+      "tool": "boundary_inspect"
+    },
+    {
+      "command": "spec draft",
+      "synopsis": "boundary spec draft [PATH] [--write FILE]",
+      "tool": "boundary_spec_draft"
+    },
+    {
+      "command": "spec validate",
+      "synopsis": "boundary spec validate [PATH] [--spec FILE]",
+      "tool": "boundary_spec_validate"
+    },
+    {
+      "command": "spec approve",
+      "synopsis": "boundary spec approve SPEC_ID [--requirement ID ...]",
+      "tool": "boundary_spec_approve"
+    },
+    {
+      "command": "audit",
+      "synopsis": "boundary audit [PATH] [--mode quick|standard|deep] [--offline] [--budget-wall-time S] [--max-executions N] [--json]",
+      "tool": "boundary_audit"
+    },
+    {
+      "command": "status",
+      "synopsis": "boundary status AUDIT_ID",
+      "tool": "boundary_status"
+    },
+    {
+      "command": "cancel",
+      "synopsis": "boundary cancel AUDIT_ID",
+      "tool": "boundary_cancel"
+    },
+    {
+      "command": "confirm",
+      "synopsis": "boundary confirm FINDING_ID [--reproductions N]",
+      "tool": "boundary_confirm"
+    },
+    {
+      "command": "diff",
+      "synopsis": "boundary diff BASE TARGET",
+      "tool": "boundary_diff"
+    },
+    {
+      "command": "evidence build",
+      "synopsis": "boundary evidence build AUDIT_ID [--format json|markdown|html] [--sign]",
+      "tool": "boundary_evidence"
+    },
+    {
+      "command": "evidence show",
+      "synopsis": "boundary evidence show ID",
+      "tool": "boundary_get"
+    },
+    {
+      "command": "evidence verify",
+      "synopsis": "boundary evidence verify FILE [--check-environment]",
+      "tool": "boundary_verify"
+    },
+    {
+      "command": "witness show",
+      "synopsis": "boundary witness show WITNESS_ID",
+      "tool": "boundary_get"
+    },
+    {
+      "command": "witness replay",
+      "synopsis": "boundary witness replay FILE [--reproductions N]",
+      "tool": "boundary_confirm"
+    },
+    {
+      "command": "doctor",
+      "synopsis": "boundary doctor",
+      "tool": null
+    },
+    {
+      "command": "mcp serve",
+      "synopsis": "boundary mcp serve [--stdio | --http HOST:PORT] [--root PATH ...]",
+      "tool": null
+    },
+    {
+      "command": "benchmark run",
+      "synopsis": "boundary benchmark run [SUITE] [--labels-dir DIR]",
+      "tool": null
+    },
+    {
+      "command": "gc",
+      "synopsis": "boundary gc [--older-than DAYS]",
+      "tool": null
+    }
+  ]
+}

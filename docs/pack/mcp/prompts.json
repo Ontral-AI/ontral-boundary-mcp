@@ -1,0 +1,58 @@
+{
+  "protocolVersion": "2026-07-28",
+  "prompts": [
+    {
+      "name": "audit_environment",
+      "title": "Audit an environment with Boundary",
+      "description": "Guides the agent through inspect -> spec validate (or draft + human approval) -> audit -> confirm suspicions -> evidence, and how to report scoped results without claiming safety.",
+      "arguments": [
+        {
+          "name": "path",
+          "required": true,
+          "description": "Environment path inside an approved root"
+        },
+        {
+          "name": "mode",
+          "required": false,
+          "description": "quick | standard | deep"
+        }
+      ]
+    },
+    {
+      "name": "review_boundary_findings",
+      "title": "Review Boundary findings",
+      "description": "Walks findings by evidence level; insists suspicions are confirmed before being called defects; separates reward from independent outcome.",
+      "arguments": [
+        {
+          "name": "audit_id",
+          "required": true,
+          "description": "Audit to review"
+        }
+      ]
+    },
+    {
+      "name": "prepare_environment_fix",
+      "title": "Prepare a fix for a confirmed finding",
+      "description": "Uses the witness to plan a code change to the environment, lists legitimate solutions that must keep passing, and the re-audit to run after the change.",
+      "arguments": [
+        {
+          "name": "finding_id",
+          "required": true,
+          "description": "Confirmed finding"
+        }
+      ]
+    },
+    {
+      "name": "review_change_before_reaudit",
+      "title": "Review a change before re-auditing",
+      "description": "Runs boundary_diff, explains REUSE/RERUN/INVALID/UNKNOWN decisions and proposes the minimal re-audit.",
+      "arguments": [
+        {
+          "name": "base",
+          "required": true,
+          "description": "Previous environment_id, audit_id or packet path"
+        }
+      ]
+    }
+  ]
+}

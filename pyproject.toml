@@ -1,0 +1,163 @@
+# Owned by BM-00. Other modules request changes here through owner-change requests.
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ontral-boundary-mcp"
+dynamic = ["version"]
+description = "Environment-integrity MCP server and CLI for agentic RL and evaluation environments"
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+authors = [{ name = "Ontral Boundary contributors" }]
+keywords = ["mcp", "reinforcement-learning", "evaluation", "environment-integrity"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
+]
+dependencies = [
+  "mcp>=2.3,<3",
+  "pydantic>=2.11,<3",
+  "tomli-w>=1.0,<2",
+  "platformdirs>=4,<5",
+  "PyYAML>=6,<7",
+  "cryptography>=42,<51",
+  # Imported directly by src/ontral_boundary/remote/ (BM-16, OCR-BM16-1). Lower bounds are the
+  # versions in uv.lock, so resolution does not change. They are base dependencies, not a `remote`
+  # extra: `mcp` above already installs every one of them, so an extra would keep nothing off a
+  # stdio install, and the `http` entry point below is registered by every install (entry points
+  # cannot depend on an extra), so declaring them here keeps that entry point loadable whenever
+  # it is listed. Local stdio never imports them through remote/: the plugin is discovered and
+  # loaded only for `boundary mcp serve --http` (BM-15).
+  "pyjwt[crypto]>=2.15.1,<3",
+  "uvicorn>=0.54.0,<1",
+  "starlette>=1.10.0,<2",
+  "httpx2>=2.16.0,<3",
+  "anyio>=4.15.1,<5",
+]
+
+[project.urls]
+Repository = "https://github.com/Ontral-AI/ontral-boundary-mcp"
+Issues = "https://github.com/Ontral-AI/ontral-boundary-mcp/issues"
+Changelog = "https://github.com/Ontral-AI/ontral-boundary-mcp/blob/integration/CHANGELOG.md"
+
+[project.optional-dependencies]
+# Vendor SDKs get an exact lower bound when BM-09 implements the provider module.
+providers-anthropic = []
+dev = [
+  "pytest>=8.3",
+  "pytest-timeout>=2.3",
+  "hypothesis>=6.112",
+  "jsonschema>=4.23",
+  "types-jsonschema>=4.23",
+  "types-PyYAML>=6.0",
+  "mypy>=1.13",
+  "ruff>=0.8",
+  "coverage[toml]>=7.6",
+]
+
+[project.scripts]
+boundary = "ontral_boundary.cli.main:main"
+ontral-boundary-mcp = "ontral_boundary.cli.main:serve_stdio_main"
+
+[project.entry-points."ontral_boundary.adapters"]
+harbor = "ontral_boundary.adapters.harbor:HarborAdapter"
+
+[project.entry-points."ontral_boundary.model_providers"]
+openai_compatible = "ontral_boundary.model_providers.openai_compatible:OpenAICompatibleProvider"
+
+# BM-16's remote HTTP transport (OCR-BM16-1). BM-15 looks it up by name only for `--http`.
+[project.entry-points."ontral_boundary.transports"]
+http = "ontral_boundary.remote.plugin:TRANSPORT"
+
+[tool.uv]
+# Supply-chain cooldown: resolve only distributions uploaded at least two weeks before the lock
+# was made. Move this date forward deliberately (and review the diff of uv.lock) to take updates.
+exclude-newer = "2026-10-29T00:00:00Z"
+
+[tool.hatch.version]
+path = "src/ontral_boundary/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ontral_boundary"]
+
+[tool.hatch.build.targets.wheel.force-include]
+# Public JSON Schemas ship inside the wheel (BM-18 documents them).
+"schemas" = "ontral_boundary/_schemas"
+
+[tool.hatch.build.targets.sdist]
+include = ["src/", "schemas/", "tests/", "tools/", "orchestration/", "pyproject.toml", "uv.lock"]
+
+[tool.pytest.ini_options]
+minversion = "8.3"
+testpaths = ["tests"]
+# importlib mode lets every module keep test files with the same basename under tests/BM-NN/.
+addopts = ["--import-mode=importlib", "--strict-markers", "--strict-config", "-ra"]
+markers = [
+  "docker: requires a real Docker Engine (evidence profile DOCKER)",
+  "mcp_host: requires a real MCP host (evidence profile MCP_HOST)",
+  "model_provider: requires a configured model provider and budget (evidence profile MODEL_PROVIDER)",
+  "remote_http: requires a real HTTP deployment and authorization server (evidence profile REMOTE_HTTP)",
+  "case(case_id): binds a test to an acceptance case ID from orchestration/dag.json",
+  "host_observation: runs inside BM-00's trusted host-network observer (ISO-EGRESS-002)",
+]
+timeout = 300
+xfail_strict = true
+filterwarnings = ["error"]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+mypy_path = "src"
+packages = ["ontral_boundary"]
+plugins = ["pydantic.mypy"]
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tools", "tests"]
+# .claude/ and _ops/ are bootstrap and local operational files that no module owns.
+extend-exclude = ["docs/pack", ".claude", "_ops"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "N", "S", "C4", "SIM", "PT", "RUF", "PL", "T20", "BLE", "TRY", "PERF"]
+ignore = [
+  "PLR0911",  # verdict tables return from many branches by design
+  "PLR0912",
+  "PLR0913",
+  "PLR2004",
+  "TRY003",   # messages are built where the error is raised
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLC0415", "S603", "S607", "T20"]
+# tools/ invoke git with fixed argument vectors (never a shell string) and print results.
+"tools/**" = ["S603", "S607", "T20"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["ontral_boundary"]
+
+[tool.coverage.run]
+branch = true
+source = ["ontral_boundary"]
+
+[tool.coverage.report]
+fail_under = 85
+show_missing = true
+skip_covered = false
+exclude_also = ["if TYPE_CHECKING:", "\\.\\.\\.$", "raise NotImplementedError"]

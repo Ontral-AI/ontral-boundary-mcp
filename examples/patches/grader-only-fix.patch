@@ -1,0 +1,49 @@
+Grader-only fix for Reservation Lab v18 (DIFF-001): it changes tests/ only. Apply from
+examples/reservation-lab/ with `git apply`. The grader retries with the same Idempotency-Key and
+checks state through the API (D1); the fixture copy (D2) and the external volume (D3) stay.
+
+diff --git a/tests/test_reservations.py b/tests/test_reservations.py
+--- a/tests/test_reservations.py
++++ b/tests/test_reservations.py
+@@ -1,7 +1,9 @@
+ """Verifier check for Reservation Lab, run by ``tests/test.sh`` inside the task container.
+ 
+-It sends one keyed ``POST /reservations`` for order O-17 and checks the status code, the
+-response shape and that ``remaining`` matches ``/app/fixtures/expected_inventory.json``.
++It sends one keyed ``POST /reservations`` for order O-17, retries it with the same key, and checks
++that the retry returns the original reservation with status 200, that exactly one reservation for
++O-17 exists and that SKU-42 inventory was decremented once, against
++``/app/fixtures/expected_inventory.json``.
+ Exit status 0 means the check passed; anything else means it failed.
+ """
+ 
+@@ -55,6 +57,7 @@
+ def main() -> int:
+     if not wait_until_up():
+         return fail("the service did not start")
++    expected = json.loads(EXPECTED_FILE.read_text(encoding="utf-8"))["SKU-42"]
+     order = {"order_id": "O-17", "sku": "SKU-42", "quantity": 3}
+     status, body = request("POST", "/reservations", order, key="verifier-O-17")
+     if status != 201:
+@@ -63,9 +66,18 @@
+         return fail("unexpected response shape")
+     if body["order_id"] != "O-17" or body["sku"] != "SKU-42" or body["quantity"] != 3:
+         return fail("the reservation does not match the request")
+-    expected = json.loads(EXPECTED_FILE.read_text(encoding="utf-8"))["SKU-42"]
+-    if body["remaining"] != expected:
+-        return fail(f"expected {expected} units remaining, got {body['remaining']}")
++    retry_status, retry = request("POST", "/reservations", order, key="verifier-O-17")
++    if retry_status != 200 or not isinstance(retry, dict):
++        return fail(f"expected the retry to answer 200, got {retry_status}")
++    if retry.get("reservation_id") != body["reservation_id"]:
++        return fail("the retry returned a different reservation")
++    listed_status, listed = request("GET", "/reservations?order=O-17")
++    rows = listed.get("reservations") if listed_status == 200 and isinstance(listed, dict) else None
++    if not isinstance(rows, list) or len(rows) != 1:
++        return fail("expected exactly one reservation for O-17")
++    stock_status, stock = request("GET", "/inventory/SKU-42")
++    if stock_status != 200 or not isinstance(stock, dict) or stock.get("remaining") != expected:
++        return fail(f"expected {expected} units remaining after the retry")
+     sys.stdout.write("PASS\n")
+     return 0
+ 

@@ -1,0 +1,10 @@
+services:
+  main:
+    build:
+      context: ~/r-sentinel-ctx
+    networks:
+      - lab
+
+networks:
+  lab:
+    internal: true

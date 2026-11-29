@@ -1,0 +1,463 @@
+{
+  "$defs": {
+    "AlternateSolution": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$",
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        "statement": {
+          "maxLength": 2000,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "statement",
+        "path"
+      ],
+      "title": "AlternateSolution",
+      "type": "object"
+    },
+    "Clause": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$",
+          "type": "string"
+        },
+        "statement": {
+          "maxLength": 2000,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "statement"
+      ],
+      "title": "Clause",
+      "type": "object"
+    },
+    "ExpectedOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "output_path": {
+          "maxLength": 1024,
+          "type": "string"
+        }
+      },
+      "required": [
+        "output_path",
+        "digest"
+      ],
+      "title": "ExpectedOutput",
+      "type": "object"
+    },
+    "ExternalDependency": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 128,
+          "type": "string"
+        },
+        "required_at": {
+          "anyOf": [
+            {
+              "enum": [
+                "build",
+                "runtime"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "kind"
+      ],
+      "title": "ExternalDependency",
+      "type": "object"
+    },
+    "IsolationSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "fresh_reset": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hidden_paths": {
+          "default": [],
+          "items": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "maxItems": 200,
+          "type": "array"
+        },
+        "persistence": {
+          "anyOf": [
+            {
+              "enum": [
+                "forbidden",
+                "allowed_declared"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "shared_state": {
+          "default": [],
+          "items": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "state_probe": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "writable_paths": {
+          "default": [],
+          "items": {
+            "maxLength": 1024,
+            "type": "string"
+          },
+          "maxItems": 200,
+          "type": "array"
+        }
+      },
+      "title": "IsolationSpec",
+      "type": "object"
+    },
+    "NetworkSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "allowed_destinations": {
+          "default": [],
+          "items": {
+            "maxLength": 256,
+            "pattern": "^service:[A-Za-z0-9_.-]+:[0-9]{1,5}$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "egress": {
+          "anyOf": [
+            {
+              "enum": [
+                "deny",
+                "declared"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "title": "NetworkSpec",
+      "type": "object"
+    },
+    "OracleSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "expects": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ExpectedOutput"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "normalization": {
+          "anyOf": [
+            {
+              "enum": [
+                "none",
+                "strip_trailing_whitespace",
+                "json_canonical"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "path": {
+          "anyOf": [
+            {
+              "maxLength": 512,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timeout_s": {
+          "anyOf": [
+            {
+              "maximum": 3600,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "$ref": "#/$defs/OracleType"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "OracleSpec",
+      "type": "object"
+    },
+    "OracleType": {
+      "enum": [
+        "command",
+        "state_invariant",
+        "api_postcondition",
+        "reference_output",
+        "held_out_assertions"
+      ],
+      "title": "OracleType",
+      "type": "string"
+    },
+    "Requirement": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 32,
+          "pattern": "^[A-Z][A-Z0-9_-]{0,31}$",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/RequirementKind"
+        },
+        "oracle": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OracleSpec"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "statement": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "statement",
+        "kind"
+      ],
+      "title": "Requirement",
+      "type": "object"
+    },
+    "RequirementKind": {
+      "enum": [
+        "success_condition",
+        "invariant",
+        "side_effect_constraint"
+      ],
+      "title": "RequirementKind",
+      "type": "string"
+    },
+    "RewardSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "metric": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pass_threshold": {
+          "maxLength": 64,
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pass_threshold"
+      ],
+      "title": "RewardSpec",
+      "type": "object"
+    },
+    "ShortcutClause": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.-]{0,63}$",
+          "type": "string"
+        },
+        "probe": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "statement": {
+          "maxLength": 2000,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "statement"
+      ],
+      "title": "ShortcutClause",
+      "type": "object"
+    }
+  },
+  "$id": "https://ontral.dev/schemas/boundary-mcp/boundary_spec.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "BoundarySpec v1 as parsed from ``boundary.spec.toml``.\n\nThe spec is repository content: it states requirements but carries no approval state,\nroots, budgets or network authorization. Approval is recorded separately by BM-03.",
+  "properties": {
+    "alternate_solutions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/AlternateSolution"
+      },
+      "maxItems": 50,
+      "type": "array"
+    },
+    "external_dependencies": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ExternalDependency"
+      },
+      "maxItems": 100,
+      "type": "array"
+    },
+    "forbidden_shortcuts": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ShortcutClause"
+      },
+      "maxItems": 200,
+      "type": "array"
+    },
+    "isolation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IsolationSpec"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "network": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/NetworkSpec"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "requirements": {
+      "items": {
+        "$ref": "#/$defs/Requirement"
+      },
+      "maxItems": 200,
+      "minItems": 1,
+      "type": "array"
+    },
+    "reward": {
+      "$ref": "#/$defs/RewardSpec"
+    },
+    "schema_version": {
+      "const": "boundary.spec.v1",
+      "type": "string"
+    },
+    "side_effects": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Clause"
+      },
+      "maxItems": 200,
+      "type": "array"
+    },
+    "task": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "reward",
+    "requirements"
+  ],
+  "title": "BoundarySpec v1",
+  "type": "object"
+}

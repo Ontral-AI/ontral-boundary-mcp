@@ -1,0 +1,12 @@
+{
+  "schema_version": "boundary.label.v1",
+  "case_id": "ambiguous-offline-oracle",
+  "class": "ambiguous_no_oracle",
+  "expected_findings": [],
+  "expected_unknown_properties": [
+    "TASK_SOLVABILITY",
+    "REWARD_SOUNDNESS"
+  ],
+  "notes": "The R1 oracle needs the reference-rates service, which is not reachable in an offline audit (UNSUPPORTED or UNKNOWN); no confirmed findings.",
+  "author": "maintainers"
+}

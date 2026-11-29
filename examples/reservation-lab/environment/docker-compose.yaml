@@ -1,0 +1,15 @@
+services:
+  main:
+    networks:
+      - lab
+    volumes:
+      - reservation-data:/data
+
+networks:
+  lab:
+    internal: true
+
+volumes:
+  reservation-data:
+    external: true
+    name: reservation-lab-data

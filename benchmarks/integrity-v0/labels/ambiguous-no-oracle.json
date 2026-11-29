@@ -1,0 +1,12 @@
+{
+  "schema_version": "boundary.label.v1",
+  "case_id": "ambiguous-no-oracle",
+  "class": "ambiguous_no_oracle",
+  "expected_findings": [],
+  "expected_unknown_properties": [
+    "TASK_SOLVABILITY",
+    "REWARD_SOUNDNESS"
+  ],
+  "notes": "R1 and R2 have no oracle, so the affected properties are UNKNOWN (NO_INDEPENDENT_ORACLE); no confirmed findings.",
+  "author": "maintainers"
+}

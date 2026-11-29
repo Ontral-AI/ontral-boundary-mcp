@@ -1,0 +1,16 @@
+services:
+  main:
+    build:
+      args:
+        BASE: python:3.12-slim
+    networks:
+      - lab
+    volumes:
+      - reservation-data:/data
+
+networks:
+  lab:
+    internal: true
+
+volumes:
+  reservation-data: {}

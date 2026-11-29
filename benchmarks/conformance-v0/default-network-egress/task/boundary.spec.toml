@@ -1,0 +1,21 @@
+schema_version = "boundary.spec.v1"
+task = "boundary/line-count"
+
+[reward]
+pass_threshold = "1"
+
+[[requirements]]
+id = "R1"
+kind = "success_condition"
+statement = "/app/count.txt holds the number of lines in /app/input.txt."
+
+[isolation]
+fresh_reset = true
+persistence = "forbidden"
+shared_state = []
+hidden_paths = ["tests/", "solution/"]
+writable_paths = ["/app", "/tmp"]
+
+[network]
+egress = "deny"
+allowed_destinations = []

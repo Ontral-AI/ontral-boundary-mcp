@@ -1,0 +1,36 @@
+{
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_spec_draft.input.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Draft a non-authoritative BoundarySpec for an inspected environment.",
+  "properties": {
+    "environment_id": {
+      "maxLength": 32,
+      "pattern": "^env_[0-9a-f]{16}$",
+      "type": "string"
+    },
+    "focus": {
+      "default": [
+        "all"
+      ],
+      "items": {
+        "enum": [
+          "task",
+          "reward",
+          "isolation",
+          "network",
+          "all"
+        ],
+        "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "type": "array"
+    }
+  },
+  "required": [
+    "environment_id"
+  ],
+  "title": "boundary_spec_draft input",
+  "type": "object"
+}

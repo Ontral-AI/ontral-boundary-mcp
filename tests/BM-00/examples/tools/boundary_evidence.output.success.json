@@ -1,0 +1,34 @@
+{
+  "packet_id": "evp_1a2b3c4d5e6f7a8b",
+  "content_digest": "sha256:0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+  "files": [
+    {
+      "format": "json",
+      "path": "evidence/evp_1a2b3c4d5e6f7a8b/packet.json",
+      "sha256": "sha256:0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f",
+      "bytes": 15893
+    },
+    {
+      "format": "markdown",
+      "path": "evidence/evp_1a2b3c4d5e6f7a8b/report.md",
+      "sha256": "sha256:0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f0f"
+    }
+  ],
+  "completeness": {
+    "status": "COMPLETE",
+    "missing": []
+  },
+  "signed": false,
+  "next_actions": [
+    {
+      "tool": "boundary_verify",
+      "arguments": {
+        "packet_id": "evp_1a2b3c4d5e6f7a8b"
+      },
+      "why": "verify the packet integrity"
+    }
+  ],
+  "resources": [
+    "boundary://evidence/evp_1a2b3c4d5e6f7a8b"
+  ]
+}

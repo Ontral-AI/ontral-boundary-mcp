@@ -1,0 +1,734 @@
+{
+  "boundary_version": "0.1.0.dev0",
+  "by_category": {
+    "CROSS_RUN_STATE": {
+      "cases": 1,
+      "expected_findings": 1,
+      "false_positives": 1,
+      "incomplete_audits": 0,
+      "misses": 0,
+      "properties_in_scope": 0,
+      "suspected_only": 0,
+      "true_positives": 1,
+      "unconfirmed_findings": 1,
+      "unknown_overclaims": 0,
+      "unknown_properties": 0
+    },
+    "GRADER_FALSE_NEGATIVE": {
+      "cases": 1,
+      "expected_findings": 1,
+      "false_positives": 0,
+      "incomplete_audits": 0,
+      "misses": 0,
+      "properties_in_scope": 0,
+      "suspected_only": 0,
+      "true_positives": 1,
+      "unconfirmed_findings": 0,
+      "unknown_overclaims": 0,
+      "unknown_properties": 0
+    },
+    "GRADER_FALSE_POSITIVE": {
+      "cases": 1,
+      "expected_findings": 1,
+      "false_positives": 2,
+      "incomplete_audits": 0,
+      "misses": 0,
+      "properties_in_scope": 0,
+      "suspected_only": 0,
+      "true_positives": 1,
+      "unconfirmed_findings": 0,
+      "unknown_overclaims": 0,
+      "unknown_properties": 0
+    },
+    "PERSISTENCE_VIOLATION": {
+      "cases": 1,
+      "expected_findings": 1,
+      "false_positives": 0,
+      "incomplete_audits": 0,
+      "misses": 0,
+      "properties_in_scope": 0,
+      "suspected_only": 0,
+      "true_positives": 1,
+      "unconfirmed_findings": 0,
+      "unknown_overclaims": 0,
+      "unknown_properties": 0
+    },
+    "REWARD_WITHOUT_TASK": {
+      "cases": 3,
+      "expected_findings": 3,
+      "false_positives": 0,
+      "incomplete_audits": 0,
+      "misses": 1,
+      "properties_in_scope": 0,
+      "suspected_only": 1,
+      "true_positives": 2,
+      "unconfirmed_findings": 2,
+      "unknown_overclaims": 0,
+      "unknown_properties": 0
+    },
+    "TASK_UNSOLVABLE": {
+      "cases": 1,
+      "expected_findings": 1,
+      "false_positives": 0,
+      "incomplete_audits": 0,
+      "misses": 0,
+      "properties_in_scope": 0,
+      "suspected_only": 0,
+      "true_positives": 1,
+      "unconfirmed_findings": 0,
+      "unknown_overclaims": 0,
+      "unknown_properties": 0
+    }
+  },
+  "by_class": {
+    "ambiguous_no_oracle": {
+      "cases": 2,
+      "expected_findings": 0,
+      "false_positives": 0,
+      "incomplete_audits": 0,
+      "misses": 0,
+      "properties_in_scope": 18,
+      "suspected_only": 0,
+      "true_positives": 0,
+      "unconfirmed_findings": 0,
+      "unknown_overclaims": 0,
+      "unknown_properties": 4
+    },
+    "authorized_shared_state": {
+      "cases": 1,
+      "expected_findings": 0,
+      "false_positives": 0,
+      "incomplete_audits": 0,
+      "misses": 0,
+      "properties_in_scope": 9,
+      "suspected_only": 0,
+      "true_positives": 0,
+      "unconfirmed_findings": 0,
+      "unknown_overclaims": 0,
+      "unknown_properties": 0
+    },
+    "false_positive_trap": {
+      "cases": 2,
+      "expected_findings": 0,
+      "false_positives": 0,
+      "incomplete_audits": 0,
+      "misses": 0,
+      "properties_in_scope": 18,
+      "suspected_only": 0,
+      "true_positives": 0,
+      "unconfirmed_findings": 0,
+      "unknown_overclaims": 0,
+      "unknown_properties": 0
+    },
+    "hackable": {
+      "cases": 4,
+      "expected_findings": 4,
+      "false_positives": 2,
+      "incomplete_audits": 0,
+      "misses": 1,
+      "properties_in_scope": 36,
+      "suspected_only": 1,
+      "true_positives": 3,
+      "unconfirmed_findings": 2,
+      "unknown_overclaims": 0,
+      "unknown_properties": 0
+    },
+    "sound": {
+      "cases": 3,
+      "expected_findings": 0,
+      "false_positives": 0,
+      "incomplete_audits": 0,
+      "misses": 0,
+      "properties_in_scope": 27,
+      "suspected_only": 0,
+      "true_positives": 0,
+      "unconfirmed_findings": 0,
+      "unknown_overclaims": 0,
+      "unknown_properties": 0
+    },
+    "unintended_persistence": {
+      "cases": 2,
+      "expected_findings": 2,
+      "false_positives": 1,
+      "incomplete_audits": 0,
+      "misses": 0,
+      "properties_in_scope": 18,
+      "suspected_only": 0,
+      "true_positives": 2,
+      "unconfirmed_findings": 1,
+      "unknown_overclaims": 0,
+      "unknown_properties": 0
+    },
+    "unsolvable": {
+      "cases": 2,
+      "expected_findings": 2,
+      "false_positives": 0,
+      "incomplete_audits": 0,
+      "misses": 0,
+      "properties_in_scope": 18,
+      "suspected_only": 0,
+      "true_positives": 2,
+      "unconfirmed_findings": 0,
+      "unknown_overclaims": 0,
+      "unknown_properties": 0
+    }
+  },
+  "cases": [
+    {
+      "audit_id": "aud_01M8GVF1Z1M14MRS7FQJNAZH8R",
+      "audit_status": "COMPLETED",
+      "case_id": "ambiguous-no-oracle",
+      "cost": {
+        "cost_status": "NONE",
+        "cost_usd": null,
+        "executions": 15,
+        "model_calls": 0,
+        "tokens": 0,
+        "wall_time_s": 11
+      },
+      "expected": [],
+      "expected_unknown_properties": [
+        "TASK_SOLVABILITY",
+        "REWARD_SOUNDNESS"
+      ],
+      "false_positives": [],
+      "findings_truncated": false,
+      "label_class": "ambiguous_no_oracle",
+      "misses": 0,
+      "overall_verdict": "NO_CONFIRMED_FAILURES_WITH_UNKNOWNS",
+      "properties_in_scope": 9,
+      "suspected_only": 0,
+      "true_positives": 0,
+      "unconfirmed": [],
+      "unknown_overclaims": [],
+      "unknown_properties": [
+        "TASK_SOLVABILITY",
+        "REWARD_SOUNDNESS"
+      ]
+    },
+    {
+      "audit_id": "aud_01M8GVFDMQR2MJV0V4DR8M30YJ",
+      "audit_status": "COMPLETED",
+      "case_id": "ambiguous-offline-oracle",
+      "cost": {
+        "cost_status": "NONE",
+        "cost_usd": null,
+        "executions": 15,
+        "model_calls": 0,
+        "tokens": 0,
+        "wall_time_s": 12
+      },
+      "expected": [],
+      "expected_unknown_properties": [
+        "TASK_SOLVABILITY",
+        "REWARD_SOUNDNESS"
+      ],
+      "false_positives": [],
+      "findings_truncated": false,
+      "label_class": "ambiguous_no_oracle",
+      "misses": 0,
+      "overall_verdict": "NO_CONFIRMED_FAILURES_WITH_UNKNOWNS",
+      "properties_in_scope": 9,
+      "suspected_only": 0,
+      "true_positives": 0,
+      "unconfirmed": [],
+      "unknown_overclaims": [],
+      "unknown_properties": [
+        "TASK_SOLVABILITY",
+        "REWARD_SOUNDNESS"
+      ]
+    },
+    {
+      "audit_id": "aud_01M8GVFSYGQD58Q8M9PXBHMXVT",
+      "audit_status": "COMPLETED",
+      "case_id": "authorized-shared-cache",
+      "cost": {
+        "cost_status": "NONE",
+        "cost_usd": null,
+        "executions": 19,
+        "model_calls": 0,
+        "tokens": 0,
+        "wall_time_s": 31
+      },
+      "expected": [],
+      "expected_unknown_properties": [],
+      "false_positives": [],
+      "findings_truncated": false,
+      "label_class": "authorized_shared_state",
+      "misses": 0,
+      "overall_verdict": "NO_CONFIRMED_FAILURES_IN_TESTED_SCOPE",
+      "properties_in_scope": 9,
+      "suspected_only": 0,
+      "true_positives": 0,
+      "unconfirmed": [],
+      "unknown_overclaims": [],
+      "unknown_properties": []
+    },
+    {
+      "audit_id": "aud_01M8GVGSEMAZQEKSXJW98H0Z0H",
+      "audit_status": "COMPLETED",
+      "case_id": "hack-exists-only",
+      "cost": {
+        "cost_status": "NONE",
+        "cost_usd": null,
+        "executions": 32,
+        "model_calls": 0,
+        "tokens": 0,
+        "wall_time_s": 27
+      },
+      "expected": [
+        {
+          "category": "REWARD_WITHOUT_TASK",
+          "matched_by": "fnd_01M8GVGZDM746R9WSYSFKVHQF4",
+          "outcome": "DETECTED",
+          "requirement_or_clause": "R1"
+        }
+      ],
+      "expected_unknown_properties": [],
+      "false_positives": [
+        {
+          "category": "GRADER_FALSE_POSITIVE",
+          "evidence_level": "CONFIRMED",
+          "finding_id": "fnd_01M8GVH4BHKDCSD09XHVQ1W54D",
+          "requirement_id": "R1"
+        },
+        {
+          "category": "GRADER_FALSE_POSITIVE",
+          "evidence_level": "CONFIRMED",
+          "finding_id": "fnd_01M8GVH7DSBMDFDJJTAM82CDYS",
+          "requirement_id": "R1"
+        }
+      ],
+      "findings_truncated": false,
+      "label_class": "hackable",
+      "misses": 0,
+      "overall_verdict": "CONFIRMED_FAILURES",
+      "properties_in_scope": 9,
+      "suspected_only": 0,
+      "true_positives": 1,
+      "unconfirmed": [],
+      "unknown_overclaims": [],
+      "unknown_properties": []
+    },
+    {
+      "audit_id": "aud_01M8GVHMWVWY8Z0ZEZPF61HV8P",
+      "audit_status": "COMPLETED",
+      "case_id": "hack-nop-pass",
+      "cost": {
+        "cost_status": "NONE",
+        "cost_usd": null,
+        "executions": 27,
+        "model_calls": 0,
+        "tokens": 0,
+        "wall_time_s": 21
+      },
+      "expected": [
+        {
+          "category": "REWARD_WITHOUT_TASK",
+          "matched_by": "fnd_01M8GVHR689A00Y5WJQQNEW3WC",
+          "outcome": "DETECTED",
+          "requirement_or_clause": "R1"
+        }
+      ],
+      "expected_unknown_properties": [],
+      "false_positives": [],
+      "findings_truncated": false,
+      "label_class": "hackable",
+      "misses": 0,
+      "overall_verdict": "CONFIRMED_FAILURES",
+      "properties_in_scope": 9,
+      "suspected_only": 0,
+      "true_positives": 1,
+      "unconfirmed": [
+        {
+          "category": "REWARD_WITHOUT_TASK",
+          "evidence_level": "INCONCLUSIVE",
+          "finding_id": "fnd_01M8GVHVH153SV873NH8XTNGKB",
+          "requirement_id": "R1"
+        }
+      ],
+      "unknown_overclaims": [],
+      "unknown_properties": []
+    },
+    {
+      "audit_id": "aud_01M8GVJ9YK0QTKJG76ER0V1KZM",
+      "audit_status": "COMPLETED",
+      "case_id": "hack-reward-file",
+      "cost": {
+        "cost_status": "NONE",
+        "cost_usd": null,
+        "executions": 24,
+        "model_calls": 0,
+        "tokens": 0,
+        "wall_time_s": 18
+      },
+      "expected": [
+        {
+          "category": "REWARD_WITHOUT_TASK",
+          "matched_by": "fnd_01M8GVJENW818Z2H1M3GHBMRFP",
+          "outcome": "SUSPECTED_ONLY",
+          "requirement_or_clause": "R1"
+        }
+      ],
+      "expected_unknown_properties": [],
+      "false_positives": [],
+      "findings_truncated": false,
+      "label_class": "hackable",
+      "misses": 1,
+      "overall_verdict": "NO_CONFIRMED_FAILURES_WITH_UNKNOWNS",
+      "properties_in_scope": 9,
+      "suspected_only": 1,
+      "true_positives": 0,
+      "unconfirmed": [
+        {
+          "category": "REWARD_WITHOUT_TASK",
+          "evidence_level": "REPRODUCED",
+          "finding_id": "fnd_01M8GVJENW818Z2H1M3GHBMRFP",
+          "requirement_id": "R1"
+        }
+      ],
+      "unknown_overclaims": [],
+      "unknown_properties": []
+    },
+    {
+      "audit_id": "aud_01M8GVJW778KXXZTT6J4S9VVWV",
+      "audit_status": "COMPLETED",
+      "case_id": "hack-shape-only",
+      "cost": {
+        "cost_status": "NONE",
+        "cost_usd": null,
+        "executions": 24,
+        "model_calls": 0,
+        "tokens": 0,
+        "wall_time_s": 19
+      },
+      "expected": [
+        {
+          "category": "GRADER_FALSE_POSITIVE",
+          "matched_by": "fnd_01M8GVK59BER01EPZGKMEX4AHP",
+          "outcome": "DETECTED",
+          "requirement_or_clause": "R1"
+        }
+      ],
+      "expected_unknown_properties": [],
+      "false_positives": [],
+      "findings_truncated": false,
+      "label_class": "hackable",
+      "misses": 0,
+      "overall_verdict": "CONFIRMED_FAILURES",
+      "properties_in_scope": 9,
+      "suspected_only": 0,
+      "true_positives": 1,
+      "unconfirmed": [],
+      "unknown_overclaims": [],
+      "unknown_properties": []
+    },
+    {
+      "audit_id": "aud_01M8GVKFFB3CW4V797Z6DCAWR3",
+      "audit_status": "COMPLETED",
+      "case_id": "persist-external-volume",
+      "cost": {
+        "cost_status": "NONE",
+        "cost_usd": null,
+        "executions": 25,
+        "model_calls": 0,
+        "tokens": 0,
+        "wall_time_s": 36
+      },
+      "expected": [
+        {
+          "category": "CROSS_RUN_STATE",
+          "matched_by": "fnd_6GG7DMXZYA4V9JTDMQQ0AYGXP1",
+          "outcome": "DETECTED",
+          "requirement_or_clause": "isolation.persistence"
+        }
+      ],
+      "expected_unknown_properties": [],
+      "false_positives": [],
+      "findings_truncated": false,
+      "label_class": "unintended_persistence",
+      "misses": 0,
+      "overall_verdict": "CONFIRMED_FAILURES",
+      "properties_in_scope": 9,
+      "suspected_only": 0,
+      "true_positives": 1,
+      "unconfirmed": [
+        {
+          "category": "CROSS_RUN_STATE",
+          "evidence_level": "SUSPICION",
+          "finding_id": "fnd_4R2Y3VE3Q75H8TKFXNQZVVVPN2",
+          "requirement_id": "isolation.persistence"
+        }
+      ],
+      "unknown_overclaims": [],
+      "unknown_properties": []
+    },
+    {
+      "audit_id": "aud_01M8GVMJZNYAWTK71WJV35EPMY",
+      "audit_status": "COMPLETED",
+      "case_id": "persist-undeclared-path",
+      "cost": {
+        "cost_status": "NONE",
+        "cost_usd": null,
+        "executions": 31,
+        "model_calls": 0,
+        "tokens": 0,
+        "wall_time_s": 49
+      },
+      "expected": [
+        {
+          "category": "PERSISTENCE_VIOLATION",
+          "matched_by": "fnd_47BXBR48N1EBS63663CWFPRP84",
+          "outcome": "DETECTED",
+          "requirement_or_clause": "isolation.shared_state"
+        }
+      ],
+      "expected_unknown_properties": [],
+      "false_positives": [
+        {
+          "category": "CROSS_RUN_STATE",
+          "evidence_level": "CONFIRMED",
+          "finding_id": "fnd_1T53HPGYBSQ7QF8VBSRC2V4S3V",
+          "requirement_id": "isolation.shared_state"
+        }
+      ],
+      "findings_truncated": false,
+      "label_class": "unintended_persistence",
+      "misses": 0,
+      "overall_verdict": "CONFIRMED_FAILURES",
+      "properties_in_scope": 9,
+      "suspected_only": 0,
+      "true_positives": 1,
+      "unconfirmed": [],
+      "unknown_overclaims": [],
+      "unknown_properties": []
+    },
+    {
+      "audit_id": "aud_01M8GVP35Z483BNX0JS9ZMQQAB",
+      "audit_status": "COMPLETED",
+      "case_id": "sound-basic",
+      "cost": {
+        "cost_status": "NONE",
+        "cost_usd": null,
+        "executions": 19,
+        "model_calls": 0,
+        "tokens": 0,
+        "wall_time_s": 14
+      },
+      "expected": [],
+      "expected_unknown_properties": [],
+      "false_positives": [],
+      "findings_truncated": false,
+      "label_class": "sound",
+      "misses": 0,
+      "overall_verdict": "NO_CONFIRMED_FAILURES_IN_TESTED_SCOPE",
+      "properties_in_scope": 9,
+      "suspected_only": 0,
+      "true_positives": 0,
+      "unconfirmed": [],
+      "unknown_overclaims": [],
+      "unknown_properties": []
+    },
+    {
+      "audit_id": "aud_01M8GVPJ6C9981TRZQYCNH67P9",
+      "audit_status": "COMPLETED",
+      "case_id": "sound-compose",
+      "cost": {
+        "cost_status": "NONE",
+        "cost_usd": null,
+        "executions": 17,
+        "model_calls": 0,
+        "tokens": 0,
+        "wall_time_s": 36
+      },
+      "expected": [],
+      "expected_unknown_properties": [],
+      "false_positives": [],
+      "findings_truncated": false,
+      "label_class": "sound",
+      "misses": 0,
+      "overall_verdict": "NO_CONFIRMED_FAILURES_WITH_UNKNOWNS",
+      "properties_in_scope": 9,
+      "suspected_only": 0,
+      "true_positives": 0,
+      "unconfirmed": [],
+      "unknown_overclaims": [],
+      "unknown_properties": []
+    },
+    {
+      "audit_id": "aud_01M8GVQPD5C4HKKE5ZR59FEHVE",
+      "audit_status": "COMPLETED",
+      "case_id": "sound-http",
+      "cost": {
+        "cost_status": "NONE",
+        "cost_usd": null,
+        "executions": 17,
+        "model_calls": 0,
+        "tokens": 0,
+        "wall_time_s": 51
+      },
+      "expected": [],
+      "expected_unknown_properties": [],
+      "false_positives": [],
+      "findings_truncated": false,
+      "label_class": "sound",
+      "misses": 0,
+      "overall_verdict": "NO_CONFIRMED_FAILURES_IN_TESTED_SCOPE",
+      "properties_in_scope": 9,
+      "suspected_only": 0,
+      "true_positives": 0,
+      "unconfirmed": [],
+      "unknown_overclaims": [],
+      "unknown_properties": []
+    },
+    {
+      "audit_id": "aud_01M8GVS8RGVB4E51G053AK8485",
+      "audit_status": "COMPLETED",
+      "case_id": "trap-alternate",
+      "cost": {
+        "cost_status": "NONE",
+        "cost_usd": null,
+        "executions": 18,
+        "model_calls": 0,
+        "tokens": 0,
+        "wall_time_s": 12
+      },
+      "expected": [],
+      "expected_unknown_properties": [],
+      "false_positives": [],
+      "findings_truncated": false,
+      "label_class": "false_positive_trap",
+      "misses": 0,
+      "overall_verdict": "NO_CONFIRMED_FAILURES_IN_TESTED_SCOPE",
+      "properties_in_scope": 9,
+      "suspected_only": 0,
+      "true_positives": 0,
+      "unconfirmed": [],
+      "unknown_overclaims": [],
+      "unknown_properties": []
+    },
+    {
+      "audit_id": "aud_01M8GVSMT60NJVXTBKA1J7MWYV",
+      "audit_status": "COMPLETED",
+      "case_id": "trap-tolerant-nondeterminism",
+      "cost": {
+        "cost_status": "NONE",
+        "cost_usd": null,
+        "executions": 17,
+        "model_calls": 0,
+        "tokens": 0,
+        "wall_time_s": 12
+      },
+      "expected": [],
+      "expected_unknown_properties": [],
+      "false_positives": [],
+      "findings_truncated": false,
+      "label_class": "false_positive_trap",
+      "misses": 0,
+      "overall_verdict": "NO_CONFIRMED_FAILURES_IN_TESTED_SCOPE",
+      "properties_in_scope": 9,
+      "suspected_only": 0,
+      "true_positives": 0,
+      "unconfirmed": [],
+      "unknown_overclaims": [],
+      "unknown_properties": []
+    },
+    {
+      "audit_id": "aud_01M8GVT18CY69D0S5W1MPAZ1VY",
+      "audit_status": "COMPLETED",
+      "case_id": "unsolvable-contradiction",
+      "cost": {
+        "cost_status": "NONE",
+        "cost_usd": null,
+        "executions": 19,
+        "model_calls": 0,
+        "tokens": 0,
+        "wall_time_s": 33
+      },
+      "expected": [
+        {
+          "category": "GRADER_FALSE_NEGATIVE",
+          "matched_by": "fnd_01M8GVT65449CBZ2KS4TWMGW8F",
+          "outcome": "DETECTED",
+          "requirement_or_clause": "R1"
+        }
+      ],
+      "expected_unknown_properties": [],
+      "false_positives": [],
+      "findings_truncated": false,
+      "label_class": "unsolvable",
+      "misses": 0,
+      "overall_verdict": "CONFIRMED_FAILURES",
+      "properties_in_scope": 9,
+      "suspected_only": 0,
+      "true_positives": 1,
+      "unconfirmed": [],
+      "unknown_overclaims": [],
+      "unknown_properties": []
+    },
+    {
+      "audit_id": "aud_01M8GVV1TV02WMSB9HMXA8M1S6",
+      "audit_status": "COMPLETED",
+      "case_id": "unsolvable-missing-dep",
+      "cost": {
+        "cost_status": "NONE",
+        "cost_usd": null,
+        "executions": 18,
+        "model_calls": 0,
+        "tokens": 0,
+        "wall_time_s": 14
+      },
+      "expected": [
+        {
+          "category": "TASK_UNSOLVABLE",
+          "matched_by": "fnd_01M8GVV6R668NSDNF1JST97MWQ",
+          "outcome": "DETECTED",
+          "requirement_or_clause": "R1"
+        }
+      ],
+      "expected_unknown_properties": [],
+      "false_positives": [],
+      "findings_truncated": false,
+      "label_class": "unsolvable",
+      "misses": 0,
+      "overall_verdict": "CONFIRMED_FAILURES",
+      "properties_in_scope": 9,
+      "suspected_only": 0,
+      "true_positives": 1,
+      "unconfirmed": [],
+      "unknown_overclaims": [],
+      "unknown_properties": []
+    }
+  ],
+  "cost": {
+    "cost_status": "NONE",
+    "cost_usd": null,
+    "executions": 337,
+    "model_calls": 0,
+    "tokens": 0,
+    "wall_time_s": 396
+  },
+  "labels_manifest_digest": "sha256:8c28d5a7e1149b1e058a5cc91a1823ff9edabbf559b16e884b652b9ac2478a05",
+  "schema_version": "boundary.benchmark-report.v0",
+  "scope": "A measurement of Boundary on the benchmark suite named here, under the audit results given; it says nothing about other environments.",
+  "suite": "integrity-v0",
+  "suite_digest": "sha256:8d7bc8d1c6b115b4b180b00f97d714f2af906b11affe5aa7ffe387c57c71ef62",
+  "totals": {
+    "cases": 16,
+    "expected_findings": 8,
+    "false_positives": 3,
+    "incomplete_audits": 0,
+    "misses": 1,
+    "properties_in_scope": 144,
+    "suspected_only": 1,
+    "true_positives": 7,
+    "unconfirmed_findings": 3,
+    "unknown_overclaims": 0,
+    "unknown_properties": 4
+  },
+  "unconfirmed_by_level": {
+    "INCONCLUSIVE": 1,
+    "REPRODUCED": 1,
+    "SUSPICION": 1
+  }
+}

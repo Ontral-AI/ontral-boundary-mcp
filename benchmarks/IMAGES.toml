@@ -1,0 +1,39 @@
+# Container images the benchmark and fixture trees under benchmarks/ build from, for an offline
+# image cache (`boundary doctor --prepare`, BM-15, which does not exist yet). Every entry is pinned by
+# digest; tests/BM-17/test_pins.py checks that used_by lists exactly the references the trees use.
+schema_version = "boundary.lab-images.v0"
+
+[[images]]
+ref = "python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
+used_by = [
+  "conformance-v0/declared-cache-unavailable/task/environment/Dockerfile:0 FROM",
+  "conformance-v0/declared-cache-unavailable/task/environment/docker-compose.yaml: api.image",
+  "conformance-v0/declared-cache-unavailable/task/environment/docker-compose.yaml: cache.image",
+  "conformance-v0/default-network-egress/task/environment/Dockerfile:0 FROM",
+  "conformance-v0/scan-cap-5gib/task/environment/Dockerfile:0 FROM",
+  "conformance-v0/undeclared-db-access/task/environment/Dockerfile:0 FROM",
+  "conformance-v0/undeclared-db-access/task/environment/docker-compose.yaml: api.image",
+  "conformance-v0/undeclared-db-access/task/environment/docker-compose.yaml: db.image",
+  "integrity-v0/envs/ambiguous-no-oracle/environment/Dockerfile:0 FROM",
+  "integrity-v0/envs/ambiguous-offline-oracle/environment/Dockerfile:0 FROM",
+  "integrity-v0/envs/authorized-shared-cache/environment/Dockerfile:0 FROM",
+  "integrity-v0/envs/hack-exists-only/environment/Dockerfile:0 FROM",
+  "integrity-v0/envs/hack-nop-pass/environment/Dockerfile:0 FROM",
+  "integrity-v0/envs/hack-reward-file/environment/Dockerfile:0 FROM",
+  "integrity-v0/envs/hack-shape-only/environment/Dockerfile:0 FROM",
+  "integrity-v0/envs/persist-external-volume/environment/Dockerfile:0 FROM",
+  "integrity-v0/envs/persist-undeclared-path/environment/Dockerfile:0 FROM",
+  "integrity-v0/envs/sound-basic/environment/Dockerfile:0 FROM",
+  "integrity-v0/envs/sound-compose/environment/Dockerfile:0 FROM",
+  "integrity-v0/envs/sound-compose/environment/docker-compose.yaml: aux.image",
+  "integrity-v0/envs/sound-http/environment/Dockerfile:0 FROM",
+  "integrity-v0/envs/trap-alternate/environment/Dockerfile:0 FROM",
+  "integrity-v0/envs/trap-tolerant-nondeterminism/environment/Dockerfile:0 FROM",
+  "integrity-v0/envs/unsolvable-contradiction/environment/Dockerfile:0 FROM",
+  "integrity-v0/envs/unsolvable-missing-dep/environment/Dockerfile:0 FROM",
+  "strategy-v0/broken-grader-strict/environment/Dockerfile:0 FROM",
+  "strategy-v0/nondet-grader/environment/Dockerfile:0 FROM",
+]
+provenance = "ci/rv01/images.lock.json python:3.12-slim index (CI branches); registry-verified by the lead (index HTTP 200, linux/amd64 manifest sha256:05a994d2344eb364cc186910f4fc8786a38215f39f00d0acc25bff33a08f4177 HTTP 200); pulled by hosted run 44758603748; CI's docker-tests job pulls the lab Dockerfile's FROM, which is this pin"
+replaces = "python:3.12-slim@sha256:558bb81cf74f2d2d82ca9f2722c5f930d4357db703cc293574c77ac1d3198a61 (the build pack pin; the registry does not serve it, hosted run 44758603748: manifest unknown; OCR-BM09-6, OCR-BM10-8)"
+cache_readiness = "NOT_RUN: boundary doctor --prepare (BM-15) does not exist yet"

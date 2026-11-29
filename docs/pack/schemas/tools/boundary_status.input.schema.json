@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_status.input.schema.json",
+  "title": "boundary_status input",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "audit_id": {
+      "type": "string",
+      "pattern": "^aud_[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "Server-minted random audit handle (ULID)."
+    },
+    "wait_s": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 110,
+      "default": 0
+    }
+  },
+  "required": [
+    "audit_id"
+  ]
+}

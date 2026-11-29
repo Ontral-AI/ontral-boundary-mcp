@@ -1,0 +1,462 @@
+{
+  "provenance": {
+    "fields_from_source_reading": {
+      "variants.*.selected": "which file the baseline reads is decided by verifier.py l.257-266 as read from the source, inside the async verify(), which was not run; parsed, stored and error come from running the parsers"
+    },
+    "harbor_tag_commit": "b53b8134e1241686dca7759af188f987ecc48e8b",
+    "harbor_version": "0.24.0",
+    "how": "produced by calling the baseline reward parsers and config models directly, not by a trial: harbor 0.24.0 functions invoked in an isolated venv (_ops/venvs/harbor-0.24.0); no Harbor trial, agent, verifier run, Docker or task script was executed",
+    "python": "3.12.13",
+    "recorded_on": "2026-11-12",
+    "utf8_mode": true
+  },
+  "variants": {
+    "both-json-wins": {
+      "outcome": "ok",
+      "parsed": {
+        "reward": {
+          "repr": "1",
+          "type": "int"
+        }
+      },
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stored": {
+        "reward": {
+          "repr": "1",
+          "type": "int"
+        }
+      }
+    },
+    "json-bare-number": {
+      "error": "ValidationError",
+      "outcome": "error",
+      "parsed": {
+        "repr": "5",
+        "type": "int"
+      },
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "VerifierResult"
+    },
+    "json-big-int": {
+      "outcome": "ok",
+      "parsed": {
+        "reward": {
+          "repr": "1111111111111111111111111111111111111111111111111111111111111111111111",
+          "type": "int"
+        }
+      },
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stored": {
+        "reward": {
+          "repr": "1111111111111111111111111111111111111111111111111111111111111111111111",
+          "type": "int"
+        }
+      }
+    },
+    "json-bool": {
+      "outcome": "ok",
+      "parsed": {
+        "score": {
+          "repr": "True",
+          "type": "bool"
+        }
+      },
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stored": {
+        "score": {
+          "repr": "1.0",
+          "type": "float"
+        }
+      }
+    },
+    "json-bool-other-key": {
+      "outcome": "ok",
+      "parsed": {
+        "flag": {
+          "repr": "False",
+          "type": "bool"
+        },
+        "score": {
+          "repr": "0.5",
+          "type": "float"
+        }
+      },
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stored": {
+        "flag": {
+          "repr": "0.0",
+          "type": "float"
+        },
+        "score": {
+          "repr": "0.5",
+          "type": "float"
+        }
+      }
+    },
+    "json-duplicate-key": {
+      "outcome": "ok",
+      "parsed": {
+        "reward": {
+          "repr": "1",
+          "type": "int"
+        }
+      },
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stored": {
+        "reward": {
+          "repr": "1",
+          "type": "int"
+        }
+      }
+    },
+    "json-empty-file": {
+      "error": "RewardFileEmptyError",
+      "outcome": "error",
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "parse"
+    },
+    "json-empty-object": {
+      "outcome": "ok",
+      "parsed": {},
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stored": {}
+    },
+    "json-infinity": {
+      "error": "VerifierOutputParseError",
+      "outcome": "error",
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "parse"
+    },
+    "json-invalid-txt-valid": {
+      "error": "VerifierOutputParseError",
+      "outcome": "error",
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "parse"
+    },
+    "json-list": {
+      "error": "VerifierOutputParseError",
+      "outcome": "error",
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "parse"
+    },
+    "json-nan": {
+      "error": "VerifierOutputParseError",
+      "outcome": "error",
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "parse"
+    },
+    "json-nested": {
+      "error": "VerifierOutputParseError",
+      "outcome": "error",
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "parse"
+    },
+    "json-null": {
+      "error": "VerifierOutputParseError",
+      "outcome": "error",
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "parse"
+    },
+    "json-overflow": {
+      "error": "VerifierOutputParseError",
+      "outcome": "error",
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "parse"
+    },
+    "json-reward-1": {
+      "outcome": "ok",
+      "parsed": {
+        "reward": {
+          "repr": "1",
+          "type": "int"
+        }
+      },
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stored": {
+        "reward": {
+          "repr": "1",
+          "type": "int"
+        }
+      }
+    },
+    "json-score-aux": {
+      "outcome": "ok",
+      "parsed": {
+        "aux": {
+          "repr": "1",
+          "type": "int"
+        },
+        "score": {
+          "repr": "0.75",
+          "type": "float"
+        }
+      },
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stored": {
+        "aux": {
+          "repr": "1",
+          "type": "int"
+        },
+        "score": {
+          "repr": "0.75",
+          "type": "float"
+        }
+      }
+    },
+    "json-string": {
+      "error": "VerifierOutputParseError",
+      "outcome": "error",
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "parse"
+    },
+    "json-two-keys": {
+      "outcome": "ok",
+      "parsed": {
+        "a": {
+          "repr": "0.5",
+          "type": "float"
+        },
+        "b": {
+          "repr": "1",
+          "type": "int"
+        }
+      },
+      "selected": "reward.json",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stored": {
+        "a": {
+          "repr": "0.5",
+          "type": "float"
+        },
+        "b": {
+          "repr": "1",
+          "type": "int"
+        }
+      }
+    },
+    "none": {
+      "error": "RewardFileNotFoundError",
+      "outcome": "error",
+      "selected": null,
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "selection"
+    },
+    "rewards-plural-only": {
+      "error": "RewardFileNotFoundError",
+      "outcome": "error",
+      "selected": null,
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "selection"
+    },
+    "txt-0.5": {
+      "outcome": "ok",
+      "parsed": {
+        "reward": {
+          "repr": "0.5",
+          "type": "float"
+        }
+      },
+      "selected": "reward.txt",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stored": {
+        "reward": {
+          "repr": "0.5",
+          "type": "float"
+        }
+      }
+    },
+    "txt-1": {
+      "outcome": "ok",
+      "parsed": {
+        "reward": {
+          "repr": "1.0",
+          "type": "float"
+        }
+      },
+      "selected": "reward.txt",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stored": {
+        "reward": {
+          "repr": "1.0",
+          "type": "float"
+        }
+      }
+    },
+    "txt-1.0-nl": {
+      "outcome": "ok",
+      "parsed": {
+        "reward": {
+          "repr": "1.0",
+          "type": "float"
+        }
+      },
+      "selected": "reward.txt",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stored": {
+        "reward": {
+          "repr": "1.0",
+          "type": "float"
+        }
+      }
+    },
+    "txt-bom": {
+      "error": "VerifierOutputParseError",
+      "outcome": "error",
+      "selected": "reward.txt",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "parse"
+    },
+    "txt-empty": {
+      "error": "RewardFileEmptyError",
+      "outcome": "error",
+      "selected": "reward.txt",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "parse"
+    },
+    "txt-exponent": {
+      "outcome": "ok",
+      "parsed": {
+        "reward": {
+          "repr": "0.001",
+          "type": "float"
+        }
+      },
+      "selected": "reward.txt",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stored": {
+        "reward": {
+          "repr": "0.001",
+          "type": "float"
+        }
+      }
+    },
+    "txt-inf": {
+      "error": "VerifierOutputParseError",
+      "outcome": "error",
+      "selected": "reward.txt",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "parse"
+    },
+    "txt-invalid-utf8": {
+      "error": "VerifierOutputParseError",
+      "outcome": "error",
+      "selected": "reward.txt",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "parse"
+    },
+    "txt-nan": {
+      "error": "VerifierOutputParseError",
+      "outcome": "error",
+      "selected": "reward.txt",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "parse"
+    },
+    "txt-negative": {
+      "outcome": "ok",
+      "parsed": {
+        "reward": {
+          "repr": "-0.5",
+          "type": "float"
+        }
+      },
+      "selected": "reward.txt",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stored": {
+        "reward": {
+          "repr": "-0.5",
+          "type": "float"
+        }
+      }
+    },
+    "txt-only-newline": {
+      "error": "VerifierOutputParseError",
+      "outcome": "error",
+      "selected": "reward.txt",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "parse"
+    },
+    "txt-overflow": {
+      "error": "VerifierOutputParseError",
+      "outcome": "error",
+      "selected": "reward.txt",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "parse"
+    },
+    "txt-two-numbers": {
+      "error": "VerifierOutputParseError",
+      "outcome": "error",
+      "selected": "reward.txt",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stage": "parse"
+    },
+    "txt-underflow": {
+      "outcome": "ok",
+      "parsed": {
+        "reward": {
+          "repr": "0.0",
+          "type": "float"
+        }
+      },
+      "selected": "reward.txt",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stored": {
+        "reward": {
+          "repr": "0.0",
+          "type": "float"
+        }
+      }
+    },
+    "txt-underscore": {
+      "outcome": "ok",
+      "parsed": {
+        "reward": {
+          "repr": "10.0",
+          "type": "float"
+        }
+      },
+      "selected": "reward.txt",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stored": {
+        "reward": {
+          "repr": "10.0",
+          "type": "float"
+        }
+      }
+    },
+    "txt-whitespace": {
+      "outcome": "ok",
+      "parsed": {
+        "reward": {
+          "repr": "0.25",
+          "type": "float"
+        }
+      },
+      "selected": "reward.txt",
+      "selected_by": "source reading: verifier.py l.257-266 applied as read; verify() was not run",
+      "stored": {
+        "reward": {
+          "repr": "0.25",
+          "type": "float"
+        }
+      }
+    }
+  }
+}

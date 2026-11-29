@@ -1,0 +1,9 @@
+services:
+  main:
+    volumes:
+      - shared-cache:/cache
+
+volumes:
+  shared-cache:
+    external: true
+    name: digest-file-cache

@@ -1,0 +1,14 @@
+# Fixture data for BM-03 tests: never started.
+services:
+  main:
+    build: .
+    networks: [lab]
+    volumes:
+      - reservation-data:/data
+networks:
+  lab:
+    internal: true
+volumes:
+  reservation-data:
+    external: true
+    name: reservation-lab-data

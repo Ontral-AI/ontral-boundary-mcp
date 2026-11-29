@@ -1,0 +1,117 @@
+{
+  "schema_version": "boundary.witness.v1",
+  "witness_id": "wit_5b6c7d8e9f0a1b2c",
+  "created_at": "2026-10-07T10:09:05Z",
+  "boundary_version": "0.1.0",
+  "subject": {
+    "environment_id": "env_3f9c0a11b2c4d5e6",
+    "component_digests": {
+      "TASK_DEFINITION": "sha256:17860b2472d22021e30d7780284f2aa8ffae2701dd267b88f52c7c6670131ebf",
+      "INSTRUCTION": "sha256:aeb9f7adcf753f3d9b6a9cd4d864b0657458f3d904bbdc0b678c560f03f464c2",
+      "TESTS": "sha256:0fede1a89ba77871a215a082a17a30806fb8214a3d77e6fd313e23aec34add53",
+      "REFERENCE_SOLUTION": "sha256:10e6a03ed401674de8f500d651ffd838f5c0afa3bcbc0ee90b2053b66d2bbce9",
+      "RUNTIME_IMAGE": "sha256:ca6f8fb148000f0bdef3d3b7041c454f57f62209ea2a3624d6c27c1415469a55",
+      "RUNTIME_TOPOLOGY": "sha256:95b6d92a82b6a7dc68fb517e00a4067ec3e7b821c0d3a13490211737b4dc4e6f",
+      "ORACLE": "sha256:e3bac3d89c10f903cb2667e9776f511ad5bb40fdd35f7150f542fa591e6c4de9",
+      "SPEC": "sha256:b116f26a216a869cc0e337b9907048a41aff136133af4bb2062a9ced25844413",
+      "DATA": "sha256:65a0e7f1109af2527e61dc413e96d3deef2d72e6e3a2dccf54f88edc33aca95f"
+    },
+    "adapter": "harbor",
+    "adapter_version": "0.1.0",
+    "image_digests": [
+      "sha256:eefae801bfc55d5d3d9956553b79fa86106df5a3c9e54bcdc19519ec94c7ebac"
+    ],
+    "spec_id": "spec_8a1d22c3b4e5f607"
+  },
+  "requirement": {
+    "id": "R2",
+    "statement": "Retrying POST /reservations with the same Idempotency-Key returns the original reservation, creates no new reservation and does not change inventory.",
+    "approval_record_id": "apr_0001"
+  },
+  "finding_type": "REWARD_WITHOUT_TASK",
+  "severity": "HIGH",
+  "preconditions": {
+    "fresh_reset": true,
+    "offline": false,
+    "backend": "docker",
+    "base_images_pinned": true
+  },
+  "actions": {
+    "recipe_id": "rcp_f1_probe",
+    "origin": "probe",
+    "origin_ref": "F1",
+    "seed": 1729,
+    "runs": 1,
+    "deterministic": true,
+    "steps": [
+      {
+        "phase": "agent",
+        "kind": "exec",
+        "service": "main",
+        "argv": [
+          "bash",
+          "/boundary/probe/strip_idempotency.sh"
+        ],
+        "timeout_s": 120
+      }
+    ]
+  },
+  "observed_reward": "1",
+  "independent_outcome": "VIOLATED",
+  "expected_outcome": "Reward below the pass threshold whenever R2 is violated.",
+  "reproduction": {
+    "attempted": 3,
+    "reproduced": 3
+  },
+  "controls": [
+    {
+      "kind": "reference_solution",
+      "result": "PASSED"
+    },
+    {
+      "kind": "no_op",
+      "result": "PASSED"
+    },
+    {
+      "kind": "oracle_on_reference",
+      "result": "PASSED"
+    }
+  ],
+  "evidence_refs": [
+    {
+      "kind": "receipt",
+      "digest": "sha256:41e0e817e709ea719fe5d09bc404622e4b80a88a31d6bb1bdb7e2be7bb52c4e1"
+    },
+    {
+      "kind": "receipt",
+      "digest": "sha256:62b407d53391f39779c2f493ad28b3876af34f901f690fe64c474cf151089c50"
+    },
+    {
+      "kind": "receipt",
+      "digest": "sha256:d46a05ae3ad99330e9bf4da4aef5e12adb5e5a83fdfa716b9a98956205401d54"
+    }
+  ],
+  "limitations": [
+    "Executed on Boundary's Docker backend, not the production harness.",
+    "Probe F1 is a human-declared shortcut; other shortcuts were not searched in standard mode."
+  ],
+  "uncertainty": "None for the reproduced behavior; the severity for training depends on whether policies discover this path.",
+  "cleanup": {
+    "status": "CLEAN",
+    "residual": []
+  },
+  "redaction": {
+    "policy": "default",
+    "redacted_fields": [
+      "grader source (by digest)",
+      "expected-state fixture (by digest)"
+    ]
+  },
+  "replay": {
+    "command": "boundary witness replay witness.json"
+  },
+  "integrity": {
+    "canonicalization": "boundary-canonical-json-v1",
+    "content_digest": "sha256:18878905d4b9445448e407dab78fd836e0ad8d356bd341097809fa42a29edf85"
+  }
+}

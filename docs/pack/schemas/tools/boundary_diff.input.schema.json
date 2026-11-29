@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_diff.input.schema.json",
+  "title": "boundary_diff input",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "base": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "environment_id": {
+          "type": "string",
+          "pattern": "^env_[0-9a-f]{16}$",
+          "description": "Content-derived environment identity (digest of the classified environment tree)."
+        },
+        "audit_id": {
+          "type": "string",
+          "pattern": "^aud_[0-9A-HJKMNP-TV-Z]{26}$",
+          "description": "Server-minted random audit handle (ULID)."
+        },
+        "packet_path": {
+          "type": "string"
+        }
+      }
+    },
+    "target_path": {
+      "type": "string",
+      "maxLength": 1024,
+      "description": "Path relative to an approved root (or absolute inside one). Paths outside approved roots return SCOPE_VIOLATION."
+    },
+    "target_environment_id": {
+      "type": "string",
+      "pattern": "^env_[0-9a-f]{16}$",
+      "description": "Content-derived environment identity (digest of the classified environment tree)."
+    }
+  },
+  "required": [
+    "base"
+  ]
+}

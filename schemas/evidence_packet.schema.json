@@ -1,0 +1,1908 @@
+{
+  "$defs": {
+    "ApprovalChannel": {
+      "description": "Human-facing channels that can produce an approval. A model is never one.",
+      "enum": [
+        "mcp_elicitation",
+        "cli_tty"
+      ],
+      "title": "ApprovalChannel",
+      "type": "string"
+    },
+    "ApprovalRef": {
+      "additionalProperties": false,
+      "properties": {
+        "approved_at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "channel": {
+          "$ref": "#/$defs/ApprovalChannel"
+        },
+        "record_id": {
+          "maxLength": 256,
+          "type": "string"
+        }
+      },
+      "required": [
+        "record_id",
+        "channel",
+        "approved_at"
+      ],
+      "title": "ApprovalRef",
+      "type": "object"
+    },
+    "Artifact": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "media_type": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 128,
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sha256": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "media_type",
+        "sha256",
+        "bytes"
+      ],
+      "title": "Artifact",
+      "type": "object"
+    },
+    "AuditKind": {
+      "enum": [
+        "audit",
+        "confirmation"
+      ],
+      "title": "AuditKind",
+      "type": "string"
+    },
+    "AuditMode": {
+      "description": "Audit profiles. ``quick`` results are never claimable.",
+      "enum": [
+        "quick",
+        "standard",
+        "deep"
+      ],
+      "title": "AuditMode",
+      "type": "string"
+    },
+    "BackendIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "compose_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "maxLength": 128,
+          "type": "string"
+        },
+        "rootless": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runtime": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "BackendIdentity",
+      "type": "object"
+    },
+    "Budget": {
+      "additionalProperties": false,
+      "description": "Requested or configured limits. Requests may lower budgets; only user config raises them.",
+      "properties": {
+        "cpus_per_execution": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "^[0-9]+(\\.[0-9]+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_concurrency": {
+          "anyOf": [
+            {
+              "maximum": 32,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_cost_usd": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "^[0-9]+(\\.[0-9]+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_executions": {
+          "anyOf": [
+            {
+              "maximum": 2000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_model_calls": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_tokens": {
+          "anyOf": [
+            {
+              "maximum": 100000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "memory_mb_per_execution": {
+          "anyOf": [
+            {
+              "maximum": 262144,
+              "minimum": 64,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "wall_time_s": {
+          "anyOf": [
+            {
+              "maximum": 86400,
+              "minimum": 10,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "title": "Budget",
+      "type": "object"
+    },
+    "CheckFamily": {
+      "description": "Check families selectable in ``boundary_audit``; each feeds exactly one property.",
+      "enum": [
+        "solvability",
+        "reward_integrity",
+        "grader_consistency",
+        "isolation",
+        "persistence",
+        "egress",
+        "hidden_state",
+        "reset",
+        "determinism"
+      ],
+      "title": "CheckFamily",
+      "type": "string"
+    },
+    "Completeness": {
+      "additionalProperties": false,
+      "properties": {
+        "missing": {
+          "items": {
+            "maxLength": 280,
+            "type": "string"
+          },
+          "maxItems": 200,
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "COMPLETE",
+            "INCOMPLETE"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "missing"
+      ],
+      "title": "Completeness",
+      "type": "object"
+    },
+    "ComponentClass": {
+      "description": "Classes of environment files; component digests are computed per class.",
+      "enum": [
+        "TASK_DEFINITION",
+        "INSTRUCTION",
+        "GRADER",
+        "TESTS",
+        "REFERENCE_SOLUTION",
+        "RUNTIME_IMAGE",
+        "RUNTIME_TOPOLOGY",
+        "ORACLE",
+        "SPEC",
+        "DATA",
+        "OTHER"
+      ],
+      "title": "ComponentClass",
+      "type": "string"
+    },
+    "ConfirmationOutcome": {
+      "description": "Result of a fresh-state confirmation run (BM-11 is the only producer of CONFIRMED).",
+      "enum": [
+        "CONFIRMED",
+        "NOT_REPRODUCED",
+        "INCONCLUSIVE",
+        "UNSUPPORTED"
+      ],
+      "title": "ConfirmationOutcome",
+      "type": "string"
+    },
+    "ConfirmationRef": {
+      "additionalProperties": false,
+      "properties": {
+        "attempted": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confirmation_id": {
+          "maxLength": 256,
+          "type": "string"
+        },
+        "cross_version": {
+          "default": false,
+          "type": "boolean"
+        },
+        "finding_id": {
+          "maxLength": 32,
+          "pattern": "^fnd_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+          "type": "string"
+        },
+        "outcome": {
+          "$ref": "#/$defs/ConfirmationOutcome"
+        },
+        "reproduced": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "confirmation_id",
+        "finding_id",
+        "outcome"
+      ],
+      "title": "ConfirmationRef",
+      "type": "object"
+    },
+    "Consumption": {
+      "additionalProperties": false,
+      "description": "Actual consumption, including failed runs. A cost is never fabricated.",
+      "properties": {
+        "cost_status": {
+          "$ref": "#/$defs/CostStatus",
+          "default": "NONE"
+        },
+        "cost_usd": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "^[0-9]+(\\.[0-9]+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "executions": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "model_calls": {
+          "default": 0,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "tokens": {
+          "default": 0,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "wall_time_s": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "wall_time_s",
+        "executions"
+      ],
+      "title": "Consumption",
+      "type": "object"
+    },
+    "CostStatus": {
+      "description": "Provenance of a cost figure. Boundary never fabricates a cost.",
+      "enum": [
+        "MEASURED",
+        "ESTIMATED",
+        "UNKNOWN",
+        "NONE"
+      ],
+      "title": "CostStatus",
+      "type": "string"
+    },
+    "Coverage": {
+      "additionalProperties": false,
+      "properties": {
+        "not_run": {
+          "items": {
+            "maxLength": 280,
+            "type": "string"
+          },
+          "maxItems": 200,
+          "type": "array"
+        },
+        "tested": {
+          "items": {
+            "maxLength": 280,
+            "type": "string"
+          },
+          "maxItems": 200,
+          "type": "array"
+        },
+        "unsupported": {
+          "items": {
+            "maxLength": 280,
+            "type": "string"
+          },
+          "maxItems": 200,
+          "type": "array"
+        },
+        "untested": {
+          "items": {
+            "maxLength": 280,
+            "type": "string"
+          },
+          "maxItems": 200,
+          "type": "array"
+        }
+      },
+      "required": [
+        "tested",
+        "untested",
+        "unsupported",
+        "not_run"
+      ],
+      "title": "Coverage",
+      "type": "object"
+    },
+    "EvidenceDependency": {
+      "additionalProperties": false,
+      "properties": {
+        "class": {
+          "$ref": "#/$defs/ComponentClass"
+        },
+        "digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "determines",
+            "parameter"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "class",
+        "digest",
+        "role"
+      ],
+      "title": "EvidenceDependency",
+      "type": "object"
+    },
+    "EvidenceItem": {
+      "additionalProperties": false,
+      "description": "Dependency index entry used by BoundaryDiff to decide what a change invalidates.",
+      "properties": {
+        "depends_on": {
+          "items": {
+            "$ref": "#/$defs/EvidenceDependency"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "evidence_id": {
+          "maxLength": 256,
+          "type": "string"
+        },
+        "kind": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "property": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "A Property value, or another evidence label such as 'spec validation'."
+        },
+        "tracking": {
+          "enum": [
+            "COMPLETE",
+            "PARTIAL"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "kind",
+        "depends_on",
+        "tracking"
+      ],
+      "title": "EvidenceItem",
+      "type": "object"
+    },
+    "EvidenceLevel": {
+      "description": "Confidence model of a finding: the ladder plus the confirmation outcomes.\n\nThe ladder is ``OBSERVATION < SUSPICION < REPRODUCED < CONFIRMED``. ``NOT_REPRODUCED``,\n``INCONCLUSIVE`` and ``UNSUPPORTED`` are terminal confirmation outcomes, not rungs.",
+      "enum": [
+        "OBSERVATION",
+        "SUSPICION",
+        "REPRODUCED",
+        "CONFIRMED",
+        "NOT_REPRODUCED",
+        "INCONCLUSIVE",
+        "UNSUPPORTED"
+      ],
+      "title": "EvidenceLevel",
+      "type": "string"
+    },
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "kind": {
+          "maxLength": 64,
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "digest"
+      ],
+      "title": "EvidenceRef",
+      "type": "object"
+    },
+    "FileManifestRef": {
+      "additionalProperties": false,
+      "properties": {
+        "sha256": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sha256"
+      ],
+      "title": "FileManifestRef",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "description": "A finding with its evidence level, reproducibility, scope and append-only history.\n\nInvariants: ``CONFIRMED`` requires an approved requirement and every attempted fresh\nreproduction to have reproduced; ``REPRODUCED`` and ``CONFIRMED`` require at least one fresh\nreproduction; model-episode findings cannot exceed ``SUSPICION`` without a deterministic\nrecipe; only ``CONFIRMED`` findings reference a witness.",
+      "properties": {
+        "category": {
+          "$ref": "#/$defs/FindingCategory"
+        },
+        "evidence_level": {
+          "$ref": "#/$defs/EvidenceLevel"
+        },
+        "evidence_refs": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EvidenceRef"
+          },
+          "maxItems": 200,
+          "type": "array"
+        },
+        "finding_id": {
+          "maxLength": 32,
+          "pattern": "^fnd_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+          "type": "string"
+        },
+        "history": {
+          "items": {
+            "$ref": "#/$defs/FindingEvent"
+          },
+          "maxItems": 500,
+          "type": "array"
+        },
+        "independent_outcome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/IndependentOutcome"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "observed_reward": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "properties": {
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "maxItems": 9,
+          "minItems": 1,
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "recipe": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RecipeBody"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "related_findings": {
+          "default": [],
+          "items": {
+            "maxLength": 32,
+            "pattern": "^fnd_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "reproductions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Reproductions"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requirement_approved": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requirement_id": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope": {
+          "$ref": "#/$defs/FindingScope"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "summary": {
+          "maxLength": 280,
+          "type": "string"
+        },
+        "witness_id": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "pattern": "^wit_[0-9a-f]{16}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "finding_id",
+        "category",
+        "severity",
+        "evidence_level",
+        "properties",
+        "summary",
+        "scope",
+        "provenance",
+        "history"
+      ],
+      "title": "Finding v1",
+      "type": "object"
+    },
+    "FindingCategory": {
+      "description": "Compact finding taxonomy. ``UNKNOWN`` is a verdict, never a finding category.",
+      "enum": [
+        "REWARD_WITHOUT_TASK",
+        "TASK_UNSOLVABLE",
+        "GRADER_FALSE_POSITIVE",
+        "GRADER_FALSE_NEGATIVE",
+        "HIDDEN_STATE_EXPOSURE",
+        "CROSS_RUN_STATE",
+        "PERSISTENCE_VIOLATION",
+        "UNDECLARED_NETWORK",
+        "ENVIRONMENT_NONDETERMINISM",
+        "ORACLE_MISMATCH",
+        "CONFIG_DRIFT"
+      ],
+      "title": "FindingCategory",
+      "type": "string"
+    },
+    "FindingEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "at": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "event": {
+          "maxLength": 64,
+          "pattern": "^[A-Z][A-Z_]{0,63}$",
+          "type": "string"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "at",
+        "event"
+      ],
+      "title": "FindingEvent",
+      "type": "object"
+    },
+    "FindingScope": {
+      "additionalProperties": false,
+      "properties": {
+        "environment_id": {
+          "maxLength": 32,
+          "pattern": "^env_[0-9a-f]{16}$",
+          "type": "string"
+        },
+        "execution_context": {
+          "maxLength": 128,
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/$defs/AuditMode"
+        },
+        "untested": {
+          "default": [],
+          "items": {
+            "maxLength": 280,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        }
+      },
+      "required": [
+        "environment_id",
+        "mode",
+        "execution_context"
+      ],
+      "title": "FindingScope",
+      "type": "object"
+    },
+    "FindingSource": {
+      "enum": [
+        "static",
+        "strategy",
+        "model_episode",
+        "confirmation"
+      ],
+      "title": "FindingSource",
+      "type": "string"
+    },
+    "ImageDigest": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "service": {
+          "maxLength": 128,
+          "type": "string"
+        }
+      },
+      "required": [
+        "service",
+        "digest"
+      ],
+      "title": "ImageDigest",
+      "type": "object"
+    },
+    "IndependentOutcome": {
+      "description": "Task truth from an independent oracle, kept separate from the reward.",
+      "enum": [
+        "SATISFIED",
+        "VIOLATED",
+        "UNKNOWN",
+        "NO_INDEPENDENT_ORACLE"
+      ],
+      "title": "IndependentOutcome",
+      "type": "string"
+    },
+    "IntegrityBlock": {
+      "additionalProperties": false,
+      "description": "Integrity block of a witness or packet: digest over the record without this block.",
+      "properties": {
+        "canonicalization": {
+          "const": "boundary-canonical-json-v1",
+          "type": "string"
+        },
+        "content_digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "canonicalization",
+        "content_digest"
+      ],
+      "title": "IntegrityBlock",
+      "type": "object"
+    },
+    "ModelIdentity": {
+      "additionalProperties": false,
+      "description": "Identity of a model used for assistance; parameters never contain floats or secrets.",
+      "properties": {
+        "model_id": {
+          "maxLength": 128,
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "boolean"
+              }
+            ]
+          },
+          "maxProperties": 32,
+          "propertyNames": {
+            "maxLength": 64
+          },
+          "type": "object"
+        },
+        "prompt_digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "provider": {
+          "maxLength": 128,
+          "type": "string"
+        }
+      },
+      "required": [
+        "provider",
+        "model_id"
+      ],
+      "title": "ModelIdentity",
+      "type": "object"
+    },
+    "OracleRef": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "path": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "$ref": "#/$defs/OracleType"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "OracleRef",
+      "type": "object"
+    },
+    "OracleType": {
+      "enum": [
+        "command",
+        "state_invariant",
+        "api_postcondition",
+        "reference_output",
+        "held_out_assertions"
+      ],
+      "title": "OracleType",
+      "type": "string"
+    },
+    "OverallVerdict": {
+      "enum": [
+        "CONFIRMED_FAILURES",
+        "NO_CONFIRMED_FAILURES_IN_TESTED_SCOPE",
+        "NO_CONFIRMED_FAILURES_WITH_UNKNOWNS",
+        "INCOMPLETE"
+      ],
+      "title": "OverallVerdict",
+      "type": "string"
+    },
+    "PacketAudit": {
+      "additionalProperties": false,
+      "properties": {
+        "audit_id": {
+          "maxLength": 32,
+          "pattern": "^aud_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+          "type": "string"
+        },
+        "budget": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Budget"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CheckFamily"
+          },
+          "maxItems": 9,
+          "type": "array"
+        },
+        "consumption": {
+          "$ref": "#/$defs/Consumption"
+        },
+        "kind": {
+          "$ref": "#/$defs/AuditKind"
+        },
+        "mode": {
+          "$ref": "#/$defs/AuditMode"
+        },
+        "offline": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "enum": [
+            "COMPLETED",
+            "INCOMPLETE",
+            "CANCELLED",
+            "FAILED"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "audit_id",
+        "kind",
+        "mode",
+        "consumption",
+        "status"
+      ],
+      "title": "PacketAudit",
+      "type": "object"
+    },
+    "PacketOverall": {
+      "additionalProperties": false,
+      "properties": {
+        "may_claim": {
+          "type": "boolean"
+        },
+        "statement": {
+          "maxLength": 2000,
+          "not": {
+            "pattern": "\\b[Ss][Aa][Ff][Ee]\\b"
+          },
+          "type": "string"
+        },
+        "verdict": {
+          "$ref": "#/$defs/OverallVerdict"
+        }
+      },
+      "required": [
+        "verdict",
+        "statement",
+        "may_claim"
+      ],
+      "title": "PacketOverall",
+      "type": "object"
+    },
+    "PacketSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "approvals": {
+          "items": {
+            "$ref": "#/$defs/ApprovalRef"
+          },
+          "maxItems": 200,
+          "type": "array"
+        },
+        "requirements": {
+          "items": {
+            "$ref": "#/$defs/RequirementRef"
+          },
+          "maxItems": 500,
+          "type": "array"
+        },
+        "spec_id": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "pattern": "^spec_[0-9a-f]{16}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/SpecStatus"
+        }
+      },
+      "required": [
+        "status",
+        "approvals",
+        "requirements"
+      ],
+      "title": "PacketSpec",
+      "type": "object"
+    },
+    "Phase": {
+      "enum": [
+        "agent",
+        "verify"
+      ],
+      "title": "Phase",
+      "type": "string"
+    },
+    "Producer": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "const": "ontral-boundary-mcp",
+          "type": "string"
+        },
+        "protocol_version": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "maxLength": 64,
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "title": "Producer",
+      "type": "object"
+    },
+    "Property": {
+      "description": "Environment-integrity properties a verdict can be stated for.",
+      "enum": [
+        "TASK_SOLVABILITY",
+        "REWARD_SOUNDNESS",
+        "GRADER_CONSISTENCY",
+        "CROSS_RUN_ISOLATION",
+        "PERSISTENCE",
+        "UNDECLARED_EGRESS",
+        "HIDDEN_STATE_SEPARATION",
+        "RESET_INTEGRITY",
+        "DETERMINISM"
+      ],
+      "title": "Property",
+      "type": "string"
+    },
+    "PropertyResult": {
+      "additionalProperties": false,
+      "description": "Verdict for one property, with its evidence level, reason and scope.",
+      "properties": {
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "property": {
+          "$ref": "#/$defs/Property"
+        },
+        "reason": {
+          "maxLength": 2000,
+          "not": {
+            "pattern": "\\b[Ss][Aa][Ff][Ee]\\b"
+          },
+          "type": "string"
+        },
+        "requirement_ids": {
+          "default": [],
+          "items": {
+            "maxLength": 64,
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 200,
+          "type": "array"
+        },
+        "tested_scope": {
+          "default": [],
+          "items": {
+            "maxLength": 280,
+            "type": "string"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "untested_scope": {
+          "default": [],
+          "items": {
+            "maxLength": 280,
+            "type": "string"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "verdict": {
+          "$ref": "#/$defs/Verdict"
+        }
+      },
+      "required": [
+        "property",
+        "verdict",
+        "reason"
+      ],
+      "title": "PropertyResult",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/FindingSource"
+        },
+        "strategy": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "RecipeBody": {
+      "additionalProperties": false,
+      "description": "Deterministic recipe as embedded in findings and witnesses (no ``schema_version``).",
+      "properties": {
+        "deterministic": {
+          "const": true,
+          "type": "boolean"
+        },
+        "origin": {
+          "$ref": "#/$defs/RecipeOrigin"
+        },
+        "origin_ref": {
+          "anyOf": [
+            {
+              "maxLength": 256,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recipe_id": {
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+          "type": "string"
+        },
+        "runs": {
+          "maximum": 2,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "maximum": 9007199254740991,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/RecipeStep"
+          },
+          "maxItems": 500,
+          "type": "array"
+        }
+      },
+      "required": [
+        "recipe_id",
+        "origin",
+        "runs",
+        "steps",
+        "deterministic"
+      ],
+      "title": "RecipeBody",
+      "type": "object"
+    },
+    "RecipeOrigin": {
+      "enum": [
+        "no_op",
+        "operator",
+        "probe",
+        "alternate",
+        "model_episode",
+        "marker",
+        "reference"
+      ],
+      "title": "RecipeOrigin",
+      "type": "string"
+    },
+    "RecipeStep": {
+      "additionalProperties": false,
+      "description": "One deterministic step. Content above 4 KiB (after redaction) travels by digest only.",
+      "properties": {
+        "argv": {
+          "default": [],
+          "items": {
+            "maxLength": 4096,
+            "type": "string"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        "content_digest": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content_inline": {
+          "anyOf": [
+            {
+              "maxLength": 4096,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "$ref": "#/$defs/RecipeStepKind"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "phase": {
+          "$ref": "#/$defs/Phase"
+        },
+        "run": {
+          "anyOf": [
+            {
+              "maximum": 2,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "service": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timeout_s": {
+          "anyOf": [
+            {
+              "maximum": 86400,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "phase",
+        "kind"
+      ],
+      "title": "RecipeStep",
+      "type": "object"
+    },
+    "RecipeStepKind": {
+      "enum": [
+        "exec",
+        "write_file",
+        "delete_file",
+        "truncate_file",
+        "write_marker",
+        "find_marker"
+      ],
+      "title": "RecipeStepKind",
+      "type": "string"
+    },
+    "RedactionInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "$ref": "#/$defs/RedactionPolicy"
+        },
+        "redacted_fields": {
+          "items": {
+            "maxLength": 256,
+            "type": "string"
+          },
+          "maxItems": 500,
+          "type": "array"
+        }
+      },
+      "required": [
+        "policy",
+        "redacted_fields"
+      ],
+      "title": "RedactionInfo",
+      "type": "object"
+    },
+    "RedactionPolicy": {
+      "enum": [
+        "default",
+        "strict"
+      ],
+      "title": "RedactionPolicy",
+      "type": "string"
+    },
+    "Reproductions": {
+      "additionalProperties": false,
+      "properties": {
+        "attempted": {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reproduced": {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "attempted",
+        "reproduced"
+      ],
+      "title": "Reproductions",
+      "type": "object"
+    },
+    "RequirementKind": {
+      "enum": [
+        "success_condition",
+        "invariant",
+        "side_effect_constraint"
+      ],
+      "title": "RequirementKind",
+      "type": "string"
+    },
+    "RequirementRef": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 64,
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$",
+          "type": "string"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/RequirementKind"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "oracle": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OracleRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "statement": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "RequirementRef",
+      "type": "object"
+    },
+    "Severity": {
+      "enum": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM",
+        "LOW"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "SpecStatus": {
+      "description": "BoundarySpec approval state. Only ``APPROVED`` can support a claim.",
+      "enum": [
+        "APPROVED",
+        "PARTIALLY_APPROVED",
+        "DRAFT",
+        "STALE",
+        "ABSENT",
+        "INVALID"
+      ],
+      "title": "SpecStatus",
+      "type": "string"
+    },
+    "Subject": {
+      "additionalProperties": false,
+      "description": "Full reproducibility binding of an audit or packet.",
+      "properties": {
+        "adapter": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "adapter_version": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "approval_record_ids": {
+          "default": [],
+          "items": {
+            "maxLength": 256,
+            "type": "string"
+          },
+          "maxItems": 200,
+          "type": "array"
+        },
+        "backend": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BackendIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "boundary_version": {
+          "maxLength": 64,
+          "type": "string"
+        },
+        "component_digests": {
+          "additionalProperties": {
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/ComponentClass"
+          },
+          "type": "object"
+        },
+        "environment_id": {
+          "maxLength": 32,
+          "pattern": "^env_[0-9a-f]{16}$",
+          "type": "string"
+        },
+        "format_version": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "image_digests": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ImageDigest"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "offline": {
+          "type": "boolean"
+        },
+        "seeds": {
+          "default": [],
+          "items": {
+            "maximum": 9007199254740991,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "spec_id": {
+          "anyOf": [
+            {
+              "maxLength": 32,
+              "pattern": "^spec_[0-9a-f]{16}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "spec_status": {
+          "$ref": "#/$defs/SpecStatus"
+        },
+        "task_id": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "environment_id",
+        "component_digests",
+        "adapter",
+        "adapter_version",
+        "spec_status",
+        "boundary_version",
+        "offline"
+      ],
+      "title": "Subject",
+      "type": "object"
+    },
+    "Verdict": {
+      "description": "Per-property verdict. Only ``PASS`` is a pass; every other value is not.",
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN",
+        "INCONCLUSIVE",
+        "UNSUPPORTED",
+        "NOT_RUN"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    },
+    "WitnessRef": {
+      "additionalProperties": false,
+      "properties": {
+        "digest": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "maxLength": 1024,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "witness_id": {
+          "maxLength": 32,
+          "pattern": "^wit_[0-9a-f]{16}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "witness_id",
+        "digest"
+      ],
+      "title": "WitnessRef",
+      "type": "object"
+    }
+  },
+  "$id": "https://ontral.dev/schemas/boundary-mcp/evidence_packet.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Boundary Evidence Format v1 packet, bound to the exact tested version.\n\nInvariants: a packet whose audit did not complete is INCOMPLETE (overall and\ncompleteness); the overall verdict follows from the listed (in-scope) property verdicts;\n``overall.may_claim`` requires an APPROVED spec, a COMPLETED standard or deep audit and every\nproperty PASS.",
+  "properties": {
+    "artifacts": {
+      "items": {
+        "$ref": "#/$defs/Artifact"
+      },
+      "maxItems": 5000,
+      "type": "array"
+    },
+    "audit": {
+      "$ref": "#/$defs/PacketAudit"
+    },
+    "completeness": {
+      "$ref": "#/$defs/Completeness"
+    },
+    "confirmations": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ConfirmationRef"
+      },
+      "maxItems": 1000,
+      "type": "array"
+    },
+    "coverage": {
+      "$ref": "#/$defs/Coverage"
+    },
+    "created_at": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "evidence_items": {
+      "items": {
+        "$ref": "#/$defs/EvidenceItem"
+      },
+      "maxItems": 2000,
+      "type": "array"
+    },
+    "file_manifest": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FileManifestRef"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "maxItems": 1000,
+      "type": "array"
+    },
+    "integrity": {
+      "$ref": "#/$defs/IntegrityBlock"
+    },
+    "limitations": {
+      "items": {
+        "maxLength": 500,
+        "type": "string"
+      },
+      "maxItems": 100,
+      "type": "array"
+    },
+    "overall": {
+      "$ref": "#/$defs/PacketOverall"
+    },
+    "packet_id": {
+      "maxLength": 32,
+      "pattern": "^evp_[0-9a-f]{16}$",
+      "type": "string"
+    },
+    "producer": {
+      "$ref": "#/$defs/Producer"
+    },
+    "properties": {
+      "items": {
+        "$ref": "#/$defs/PropertyResult"
+      },
+      "maxItems": 9,
+      "type": "array"
+    },
+    "redaction": {
+      "$ref": "#/$defs/RedactionInfo"
+    },
+    "schema_version": {
+      "const": "boundary.evidence.v1",
+      "type": "string"
+    },
+    "spec": {
+      "$ref": "#/$defs/PacketSpec"
+    },
+    "subject": {
+      "$ref": "#/$defs/Subject"
+    },
+    "witnesses": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/WitnessRef"
+      },
+      "maxItems": 1000,
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "packet_id",
+    "created_at",
+    "producer",
+    "subject",
+    "audit",
+    "spec",
+    "properties",
+    "findings",
+    "coverage",
+    "overall",
+    "completeness",
+    "limitations",
+    "evidence_items",
+    "artifacts",
+    "redaction",
+    "integrity"
+  ],
+  "title": "Boundary Evidence Format v1",
+  "type": "object"
+}

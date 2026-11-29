@@ -1,0 +1,149 @@
+{
+  "protocolVersion": "2026-07-28",
+  "resourceTemplates": [
+    {
+      "uriTemplate": "boundary://environment/{environment_id}",
+      "name": "environment",
+      "mimeType": "application/json",
+      "description": "Normalized environment manifest from boundary_inspect.",
+      "x-boundary": {
+        "mutability": "immutable (content-addressed)",
+        "ttlMs": 86400000,
+        "cacheScope": "private",
+        "pagination": "none"
+      }
+    },
+    {
+      "uriTemplate": "boundary://spec/{spec_id}",
+      "name": "spec",
+      "mimeType": "application/json",
+      "description": "Parsed BoundarySpec with requirement IDs, validation issues and approval records.",
+      "x-boundary": {
+        "mutability": "immutable (content-addressed); approval state is a separate field",
+        "ttlMs": 600000,
+        "cacheScope": "private",
+        "pagination": "none"
+      }
+    },
+    {
+      "uriTemplate": "boundary://audit/{audit_id}",
+      "name": "audit",
+      "mimeType": "application/json",
+      "description": "Full audit result (same schema as boundary_audit output, without size truncation).",
+      "x-boundary": {
+        "mutability": "mutable while RUNNING; immutable once terminal",
+        "ttlMs": 2000,
+        "cacheScope": "private",
+        "pagination": "none"
+      }
+    },
+    {
+      "uriTemplate": "boundary://audit/{audit_id}/findings{?cursor}",
+      "name": "audit-findings",
+      "mimeType": "application/json",
+      "description": "Paged finding list for an audit.",
+      "x-boundary": {
+        "mutability": "mutable while RUNNING",
+        "ttlMs": 2000,
+        "cacheScope": "private",
+        "pagination": "cursor query parameter, 25 findings per page"
+      }
+    },
+    {
+      "uriTemplate": "boundary://audit/{audit_id}/timeline{?cursor}",
+      "name": "audit-timeline",
+      "mimeType": "application/json",
+      "description": "Execution receipts and phase timeline.",
+      "x-boundary": {
+        "mutability": "append-only while RUNNING",
+        "ttlMs": 2000,
+        "cacheScope": "private",
+        "pagination": "cursor query parameter, 100 events per page"
+      }
+    },
+    {
+      "uriTemplate": "boundary://finding/{finding_id}",
+      "name": "finding",
+      "mimeType": "application/json",
+      "description": "Finding with category, requirement, evidence, reproducibility and scope.",
+      "x-boundary": {
+        "mutability": "evidence level advances only through confirmation; history retained",
+        "ttlMs": 5000,
+        "cacheScope": "private",
+        "pagination": "none"
+      }
+    },
+    {
+      "uriTemplate": "boundary://witness/{witness_id}",
+      "name": "witness",
+      "mimeType": "application/json",
+      "description": "BoundaryWitness (machine-readable).",
+      "x-boundary": {
+        "mutability": "immutable",
+        "ttlMs": 86400000,
+        "cacheScope": "private",
+        "pagination": "none"
+      }
+    },
+    {
+      "uriTemplate": "boundary://witness/{witness_id}/markdown",
+      "name": "witness-markdown",
+      "mimeType": "text/markdown",
+      "description": "Human-readable witness.",
+      "x-boundary": {
+        "mutability": "immutable",
+        "ttlMs": 86400000,
+        "cacheScope": "private",
+        "pagination": "none"
+      }
+    },
+    {
+      "uriTemplate": "boundary://evidence/{packet_id}",
+      "name": "evidence",
+      "mimeType": "application/json",
+      "description": "Boundary Evidence Format v1 packet.",
+      "x-boundary": {
+        "mutability": "immutable",
+        "ttlMs": 86400000,
+        "cacheScope": "private",
+        "pagination": "none"
+      }
+    },
+    {
+      "uriTemplate": "boundary://evidence/{packet_id}/report",
+      "name": "evidence-report",
+      "mimeType": "text/markdown",
+      "description": "Markdown report rendered from the packet.",
+      "x-boundary": {
+        "mutability": "immutable",
+        "ttlMs": 86400000,
+        "cacheScope": "private",
+        "pagination": "none"
+      }
+    },
+    {
+      "uriTemplate": "boundary://diff/{diff_id}",
+      "name": "diff",
+      "mimeType": "application/json",
+      "description": "BoundaryDiff result with per-evidence decisions.",
+      "x-boundary": {
+        "mutability": "immutable",
+        "ttlMs": 86400000,
+        "cacheScope": "private",
+        "pagination": "none"
+      }
+    },
+    {
+      "uriTemplate": "boundary://guide/{topic}",
+      "name": "guide",
+      "mimeType": "text/markdown",
+      "description": "Static guides: spec-format, finding-taxonomy, evidence-levels, audit-modes, safe-claims. Listed in resources/list.",
+      "x-boundary": {
+        "mutability": "immutable per server version",
+        "ttlMs": 86400000,
+        "cacheScope": "public",
+        "pagination": "none"
+      }
+    }
+  ]
+}

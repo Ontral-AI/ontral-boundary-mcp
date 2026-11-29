@@ -1,0 +1,376 @@
+{
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_confirm.output.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "anyOf": [
+    {
+      "required": [
+        "status",
+        "limits",
+        "next_actions"
+      ]
+    },
+    {
+      "required": [
+        "error"
+      ]
+    }
+  ],
+  "description": "Result of ``boundary_confirm`` (derived from a confirmation ``AuditResult``).\n\n``predicate`` is the confirmation summary's (absent means ``REQUIREMENT_VIOLATED``, rules 3-5). The\nsame tie as ``ConfirmationSummary`` holds: a CONFIRMED result whose requirement check is SATISFIED\nnames ``GRADER_FALSE_NEGATIVE``, and a CONFIRMED ``GRADER_FALSE_NEGATIVE`` result has requirement\ncheck SATISFIED.",
+  "properties": {
+    "audit_id": {
+      "maxLength": 32,
+      "pattern": "^aud_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+      "type": "string"
+    },
+    "confirmation_id": {
+      "maxLength": 256,
+      "type": "string"
+    },
+    "controls": {
+      "default": [],
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "result": {
+            "enum": [
+              "PASSED",
+              "FAILED",
+              "NOT_RUN"
+            ],
+            "title": "ControlResult",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "result"
+        ],
+        "title": "ControlRecord",
+        "type": "object"
+      },
+      "maxItems": 20,
+      "type": "array"
+    },
+    "error": {
+      "additionalProperties": false,
+      "description": "The ``error`` object inside an ``isError`` tool result.",
+      "properties": {
+        "code": {
+          "enum": [
+            "INVALID_ARGUMENT",
+            "INVALID_SPEC",
+            "SPEC_NOT_APPROVED",
+            "UNSUPPORTED_ENVIRONMENT",
+            "UNSUPPORTED_CAPABILITY",
+            "MISSING_ORACLE",
+            "EXECUTION_BACKEND_UNAVAILABLE",
+            "AUTHORIZATION_REQUIRED",
+            "SCOPE_VIOLATION",
+            "BUDGET_EXHAUSTED",
+            "AUDIT_CANCELLED",
+            "EVIDENCE_INCOMPLETE",
+            "NOT_FOUND",
+            "HANDLE_EXPIRED",
+            "CONFLICT",
+            "STORE_INTEGRITY_ERROR",
+            "INPUT_TOO_LARGE",
+            "INTERNAL_ERROR"
+          ],
+          "title": "ErrorCode",
+          "type": "string"
+        },
+        "correlation_id": {
+          "maxLength": 32,
+          "pattern": "^cor_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+          "type": "string"
+        },
+        "fields": {
+          "default": [],
+          "items": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "type": "array"
+        },
+        "message": {
+          "maxLength": 500,
+          "type": "string"
+        },
+        "next_actions": {
+          "default": [],
+          "items": {
+            "additionalProperties": false,
+            "description": "A call Boundary permits next. ``requires_user`` marks approval or consent steps.",
+            "properties": {
+              "arguments": {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "items": {
+                        "type": "string"
+                      },
+                      "type": "array"
+                    }
+                  ]
+                },
+                "maxProperties": 16,
+                "propertyNames": {
+                  "maxLength": 64
+                },
+                "type": "object"
+              },
+              "requires_user": {
+                "default": false,
+                "type": "boolean"
+              },
+              "tool": {
+                "maxLength": 48,
+                "pattern": "^(boundary_[a-z_]{2,40}|cli)$",
+                "type": "string"
+              },
+              "why": {
+                "maxLength": 240,
+                "type": "string"
+              }
+            },
+            "required": [
+              "tool",
+              "why"
+            ],
+            "title": "NextAction",
+            "type": "object"
+          },
+          "maxItems": 5,
+          "type": "array"
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ],
+      "title": "ErrorInfo",
+      "type": "object"
+    },
+    "evidence_level": {
+      "description": "Confidence model of a finding: the ladder plus the confirmation outcomes.\n\nThe ladder is ``OBSERVATION < SUSPICION < REPRODUCED < CONFIRMED``. ``NOT_REPRODUCED``,\n``INCONCLUSIVE`` and ``UNSUPPORTED`` are terminal confirmation outcomes, not rungs.",
+      "enum": [
+        "OBSERVATION",
+        "SUSPICION",
+        "REPRODUCED",
+        "CONFIRMED",
+        "NOT_REPRODUCED",
+        "INCONCLUSIVE",
+        "UNSUPPORTED"
+      ],
+      "title": "EvidenceLevel",
+      "type": "string"
+    },
+    "limits": {
+      "additionalProperties": false,
+      "description": "Tested and untested scope plus whether a scoped claim may be made.",
+      "properties": {
+        "may_claim": {
+          "type": "boolean"
+        },
+        "statement": {
+          "maxLength": 2000,
+          "not": {
+            "pattern": "\\b[Ss][Aa][Ff][Ee]\\b"
+          },
+          "type": "string"
+        },
+        "tested": {
+          "items": {
+            "maxLength": 280,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "unsupported": {
+          "default": [],
+          "items": {
+            "maxLength": 280,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        },
+        "untested": {
+          "items": {
+            "maxLength": 280,
+            "type": "string"
+          },
+          "maxItems": 100,
+          "type": "array"
+        }
+      },
+      "required": [
+        "tested",
+        "untested",
+        "may_claim",
+        "statement"
+      ],
+      "title": "Limits",
+      "type": "object"
+    },
+    "next_actions": {
+      "items": {
+        "additionalProperties": false,
+        "description": "A call Boundary permits next. ``requires_user`` marks approval or consent steps.",
+        "properties": {
+          "arguments": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              ]
+            },
+            "maxProperties": 16,
+            "propertyNames": {
+              "maxLength": 64
+            },
+            "type": "object"
+          },
+          "requires_user": {
+            "default": false,
+            "type": "boolean"
+          },
+          "tool": {
+            "maxLength": 48,
+            "pattern": "^(boundary_[a-z_]{2,40}|cli)$",
+            "type": "string"
+          },
+          "why": {
+            "maxLength": 240,
+            "type": "string"
+          }
+        },
+        "required": [
+          "tool",
+          "why"
+        ],
+        "title": "NextAction",
+        "type": "object"
+      },
+      "maxItems": 5,
+      "type": "array"
+    },
+    "outcome": {
+      "description": "Result of a fresh-state confirmation run (BM-11 is the only producer of CONFIRMED).",
+      "enum": [
+        "CONFIRMED",
+        "NOT_REPRODUCED",
+        "INCONCLUSIVE",
+        "UNSUPPORTED"
+      ],
+      "title": "ConfirmationOutcome",
+      "type": "string"
+    },
+    "poll_after_ms": {
+      "maximum": 60000,
+      "minimum": 500,
+      "type": "integer"
+    },
+    "predicate": {
+      "description": "Which arch 09 rule set decided a confirmation.\n\n* ``REQUIREMENT_VIOLATED``: rules 1-6 as written (rule 4's reference and no-op controls, rule 5's\n  approved requirement VIOLATED every time). Every category except the two below.\n* ``TASK_UNSOLVABLE``: rules 1, 2 and 6 plus 3S, 4U and 5U. The claim is that this version's own\n  reference solution cannot satisfy the named approved success condition because of a recorded,\n  re-established cause; repeated reference failure alone never establishes it.\n* ``GRADER_FALSE_NEGATIVE``: rules 1, 2 and 6 plus 3S, 4G and 5G. The claim is that the grader\n  rejects a solution (the reference, or an approved alternate named by ``origin_ref``) while every\n  approved requirement holds by executable independent oracles.\n\nA record or result that names no predicate was decided by ``REQUIREMENT_VIOLATED``; it never\nsatisfies either category rule (see ``PREDICATE_BY_CATEGORY``).",
+      "enum": [
+        "REQUIREMENT_VIOLATED",
+        "TASK_UNSOLVABLE",
+        "GRADER_FALSE_NEGATIVE"
+      ],
+      "title": "ConfirmationPredicate",
+      "type": "string"
+    },
+    "reproductions": {
+      "additionalProperties": false,
+      "properties": {
+        "attempted": {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reproduced": {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "attempted",
+        "reproduced"
+      ],
+      "title": "Reproductions",
+      "type": "object"
+    },
+    "requirement_check": {
+      "description": "Task truth from an independent oracle, kept separate from the reward.",
+      "enum": [
+        "SATISFIED",
+        "VIOLATED",
+        "UNKNOWN",
+        "NO_INDEPENDENT_ORACLE"
+      ],
+      "title": "IndependentOutcome",
+      "type": "string"
+    },
+    "resources": {
+      "default": [],
+      "items": {
+        "maxLength": 261,
+        "pattern": "^boundary://[A-Za-z0-9_./{}?=&%-]{1,250}$",
+        "type": "string"
+      },
+      "maxItems": 10,
+      "type": "array"
+    },
+    "status": {
+      "enum": [
+        "RUNNING",
+        "COMPLETED",
+        "CANCELLED",
+        "INCOMPLETE"
+      ],
+      "type": "string"
+    },
+    "witness_id": {
+      "maxLength": 32,
+      "pattern": "^wit_[0-9a-f]{16}$",
+      "type": "string"
+    }
+  },
+  "title": "boundary_confirm output",
+  "type": "object"
+}

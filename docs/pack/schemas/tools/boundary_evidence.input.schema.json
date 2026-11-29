@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_evidence.input.schema.json",
+  "title": "boundary_evidence input",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "audit_id": {
+      "type": "string",
+      "pattern": "^aud_[0-9A-HJKMNP-TV-Z]{26}$",
+      "description": "Server-minted random audit handle (ULID)."
+    },
+    "formats": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "json",
+          "markdown",
+          "html"
+        ]
+      },
+      "default": [
+        "json",
+        "markdown"
+      ]
+    },
+    "redaction": {
+      "enum": [
+        "default",
+        "strict"
+      ],
+      "default": "default"
+    },
+    "output_dir": {
+      "type": "string",
+      "maxLength": 1024,
+      "description": "Path relative to an approved root (or absolute inside one). Paths outside approved roots return SCOPE_VIOLATION."
+    },
+    "sign": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "audit_id"
+  ]
+}

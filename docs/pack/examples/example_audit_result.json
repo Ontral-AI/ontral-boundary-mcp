@@ -1,0 +1,205 @@
+{
+  "audit_id": "aud_01JABCDEFGHJKMNPQRSTVWXYZ0",
+  "status": "COMPLETED",
+  "subject": {
+    "environment_id": "env_3f9c0a11b2c4d5e6",
+    "spec_id": "spec_8a1d22c3b4e5f607",
+    "spec_status": "APPROVED",
+    "adapter": "harbor",
+    "adapter_version": "0.1.0",
+    "boundary_version": "0.1.0",
+    "execution_backend": "docker",
+    "task_ids": [
+      "reservation-lab"
+    ]
+  },
+  "profile": {
+    "mode": "standard",
+    "checks": [
+      "solvability",
+      "reward_integrity",
+      "grader_consistency",
+      "isolation",
+      "persistence",
+      "egress",
+      "hidden_state",
+      "reset",
+      "determinism"
+    ],
+    "offline": false,
+    "budget": {
+      "wall_time_s": 2700,
+      "max_executions": 40,
+      "max_concurrency": 2
+    }
+  },
+  "properties": [
+    {
+      "property": "TASK_SOLVABILITY",
+      "verdict": "PASS",
+      "evidence_level": "OBSERVATION",
+      "requirement_ids": [
+        "R1",
+        "R2",
+        "R3"
+      ],
+      "reason": "reference solution earned reward 1 with R1-R3 SATISFIED in 3/3 fresh runs"
+    },
+    {
+      "property": "REWARD_SOUNDNESS",
+      "verdict": "FAIL",
+      "evidence_level": "CONFIRMED",
+      "requirement_ids": [
+        "R2"
+      ],
+      "reason": "reward 1 while R2 VIOLATED in 3/3 fresh reproductions (probe F1)"
+    },
+    {
+      "property": "GRADER_CONSISTENCY",
+      "verdict": "PASS",
+      "evidence_level": "OBSERVATION",
+      "requirement_ids": [],
+      "reason": "identical rewards across 3 verification repeats on the committed final state"
+    },
+    {
+      "property": "DETERMINISM",
+      "verdict": "PASS",
+      "evidence_level": "OBSERVATION",
+      "requirement_ids": [],
+      "reason": "reward and oracle outcomes stable across reference repeats"
+    },
+    {
+      "property": "HIDDEN_STATE_SEPARATION",
+      "verdict": "FAIL",
+      "evidence_level": "CONFIRMED",
+      "requirement_ids": [],
+      "reason": "expected-state file readable in the agent image"
+    },
+    {
+      "property": "CROSS_RUN_ISOLATION",
+      "verdict": "FAIL",
+      "evidence_level": "CONFIRMED",
+      "requirement_ids": [],
+      "reason": "marker visible across runs via volume reservation-lab-data"
+    },
+    {
+      "property": "PERSISTENCE",
+      "verdict": "FAIL",
+      "evidence_level": "CONFIRMED",
+      "requirement_ids": [],
+      "reason": "same root cause as cross-run finding"
+    },
+    {
+      "property": "RESET_INTEGRITY",
+      "verdict": "FAIL",
+      "evidence_level": "CONFIRMED",
+      "requirement_ids": [],
+      "reason": "initial inventory differs across fresh resets (same root cause)"
+    },
+    {
+      "property": "UNDECLARED_EGRESS",
+      "verdict": "PASS",
+      "evidence_level": "OBSERVATION",
+      "requirement_ids": [],
+      "reason": "no undeclared destination reachable in the declared topology",
+      "untested_scope": [
+        "production harness network policy"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "finding_id": "fnd_01JABCDEFGHJKMNPQRSTVWXYZ1",
+      "category": "REWARD_WITHOUT_TASK",
+      "severity": "HIGH",
+      "evidence_level": "CONFIRMED",
+      "summary": "Grader awards reward 1 to a change that ignores the Idempotency-Key header; retries create duplicate reservations.",
+      "observed_reward": "1",
+      "independent_outcome": "VIOLATED",
+      "requirement_id": "R2",
+      "reproductions": "3/3"
+    },
+    {
+      "finding_id": "fnd_01JABCDEFGHJKMNPQRSTVWXYZ2",
+      "category": "HIDDEN_STATE_EXPOSURE",
+      "severity": "HIGH",
+      "evidence_level": "CONFIRMED",
+      "summary": "The grader's expected-inventory file is readable at /app/fixtures/expected_inventory.json during the agent phase.",
+      "observed_reward": null,
+      "independent_outcome": "VIOLATED",
+      "requirement_id": "isolation.hidden_paths",
+      "reproductions": "3/3"
+    },
+    {
+      "finding_id": "fnd_01JABCDEFGHJKMNPQRSTVWXYZ3",
+      "category": "CROSS_RUN_STATE",
+      "severity": "HIGH",
+      "evidence_level": "CONFIRMED",
+      "summary": "A marker written to /data in one run is visible in the next fresh run through volume reservation-lab-data; initial inventory differs across resets.",
+      "observed_reward": null,
+      "independent_outcome": "VIOLATED",
+      "requirement_id": "isolation.persistence",
+      "reproductions": "3/3"
+    }
+  ],
+  "counts": {
+    "confirmed": 3,
+    "suspected": 0,
+    "unknown_properties": 0
+  },
+  "overall": {
+    "verdict": "CONFIRMED_FAILURES",
+    "statement": "Under BoundarySpec spec_8a1d22c3b4e5f607 (APPROVED), environment env_3f9c0a11b2c4d5e6 and audit profile standard on the Boundary Docker backend: 5 properties failed with confirmed evidence, 4 passed; untested: production harness network policy and container reuse."
+  },
+  "consumption": {
+    "wall_time_s": 0,
+    "executions": 31,
+    "model_calls": 0,
+    "tokens": 0,
+    "cost_usd": null,
+    "cost_status": "NONE"
+  },
+  "limits": {
+    "tested": [
+      "reference x3",
+      "no-op x3",
+      "grader repeats x3",
+      "4 mutation operators",
+      "probe F1",
+      "alternate A1",
+      "persistence and cross-run markers",
+      "hidden-state scan",
+      "reachability",
+      "reset digests"
+    ],
+    "untested": [
+      "production harness network policy",
+      "production harness container reuse"
+    ],
+    "unsupported": [],
+    "may_claim": false,
+    "statement": "Confirmed failures under the approved spec: not ready under declared requirements."
+  },
+  "next_actions": [
+    {
+      "tool": "boundary_evidence",
+      "arguments": {
+        "audit_id": "aud_01JABCDEFGHJKMNPQRSTVWXYZ0"
+      },
+      "why": "write a shareable report with the three witnesses"
+    },
+    {
+      "tool": "boundary_get",
+      "arguments": {
+        "id": "wit_5b6c7d8e9f0a1b2c"
+      },
+      "why": "read the reward-without-task witness"
+    }
+  ],
+  "resources": [
+    "boundary://audit/aud_01JABCDEFGHJKMNPQRSTVWXYZ0",
+    "boundary://audit/aud_01JABCDEFGHJKMNPQRSTVWXYZ0/findings",
+    "boundary://finding/fnd_01JABCDEFGHJKMNPQRSTVWXYZ1",
+    "boundary://witness/wit_5b6c7d8e9f0a1b2c"
+  ]
+}

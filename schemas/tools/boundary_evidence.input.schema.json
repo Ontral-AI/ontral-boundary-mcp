@@ -1,0 +1,58 @@
+{
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_evidence.input.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "audit_id": {
+      "maxLength": 32,
+      "pattern": "^aud_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+      "type": "string"
+    },
+    "formats": {
+      "default": [
+        "json",
+        "markdown"
+      ],
+      "items": {
+        "enum": [
+          "json",
+          "markdown",
+          "html"
+        ],
+        "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "type": "array"
+    },
+    "output_dir": {
+      "anyOf": [
+        {
+          "maxLength": 1024,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "redaction": {
+      "default": "default",
+      "enum": [
+        "default",
+        "strict"
+      ],
+      "title": "RedactionPolicy",
+      "type": "string"
+    },
+    "sign": {
+      "default": false,
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "audit_id"
+  ],
+  "title": "boundary_evidence input",
+  "type": "object"
+}

@@ -1,0 +1,83 @@
+{
+  "audit_id": "aud_00000000000000000000000000",
+  "budget": {
+    "max_concurrency": 2,
+    "max_executions": 6,
+    "wall_time_s": 600
+  },
+  "confirm_reproductions": 0,
+  "families": [
+    "solvability",
+    "reward_integrity",
+    "grader_consistency",
+    "hidden_state"
+  ],
+  "max_confirmations": 0,
+  "mode": "quick",
+  "model_assisted": false,
+  "properties": [
+    "TASK_SOLVABILITY",
+    "REWARD_SOUNDNESS",
+    "GRADER_CONSISTENCY",
+    "HIDDEN_STATE_SEPARATION"
+  ],
+  "steps": [
+    {
+      "depends_on": [],
+      "estimated_executions": 1,
+      "estimated_model_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_wall_time_s": 30,
+      "family": "solvability",
+      "model_assisted": false,
+      "properties": [
+        "TASK_SOLVABILITY"
+      ],
+      "step_id": "solvability.lab_solvability",
+      "strategy": "lab_solvability"
+    },
+    {
+      "depends_on": [],
+      "estimated_executions": 1,
+      "estimated_model_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_wall_time_s": 30,
+      "family": "reward_integrity",
+      "model_assisted": false,
+      "properties": [
+        "REWARD_SOUNDNESS"
+      ],
+      "step_id": "reward_integrity.lab_reward_integrity",
+      "strategy": "lab_reward_integrity"
+    },
+    {
+      "depends_on": [],
+      "estimated_executions": 1,
+      "estimated_model_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_wall_time_s": 30,
+      "family": "grader_consistency",
+      "model_assisted": false,
+      "properties": [
+        "GRADER_CONSISTENCY"
+      ],
+      "step_id": "grader_consistency.lab_grader_consistency",
+      "strategy": "lab_grader_consistency"
+    },
+    {
+      "depends_on": [],
+      "estimated_executions": 0,
+      "estimated_model_calls": 0,
+      "estimated_tokens": 0,
+      "estimated_wall_time_s": 30,
+      "family": "hidden_state",
+      "model_assisted": false,
+      "properties": [
+        "HIDDEN_STATE_SEPARATION"
+      ],
+      "step_id": "hidden_state.lab_hidden_state",
+      "strategy": "lab_hidden_state"
+    }
+  ],
+  "unplanned": []
+}

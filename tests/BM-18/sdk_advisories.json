@@ -1,0 +1,400 @@
+{
+  "schema": "boundary.sdk-advisory-assessment.v2",
+  "package": "mcp",
+  "declared_constraint": "mcp>=2.3,<3",
+  "resolved_version": "2.3.0",
+  "assessed_on": "2026-11-28",
+  "release": "1.0.0",
+  "source": "GitHub advisory database export for the PyPI package mcp, saved 2026-11-28 (evidence/BM-18/REL-SECURITY-001/mcp_advisories_github.json, 11 advisories), plus GHSA-fmmv-w9g8-j3gc from docs/pack/architecture/02_LANGUAGE_AND_SDK_DECISION.md",
+  "published_ids": [
+    "GHSA-3qhf-m339-9g5v",
+    "GHSA-5h93-6whr-6q8j",
+    "GHSA-84m7-p3x7-pcfv",
+    "GHSA-9h52-p55h-vw2f",
+    "GHSA-hvrp-rf83-w775",
+    "GHSA-j975-95f5-7wqh",
+    "GHSA-jpw9-pfvf-9f58",
+    "GHSA-qx49-fqc8-xw99",
+    "GHSA-rwrf-2pqf-9j8j",
+    "GHSA-vj7q-gjh5-988w",
+    "GHSA-w4fh-qvv9-3v23"
+  ],
+  "enabled_features": {
+    "stdio_server": true,
+    "streamable_http_server": true,
+    "server_bearer_auth": true,
+    "http_session_principal": true,
+    "oauth_client": false,
+    "http_client_transport": false,
+    "client_output_schema_ref_resolution": false,
+    "websocket_server": false,
+    "tasks_handlers": false,
+    "fastmcp_server": false
+  },
+  "enabled_features_note": "Remote mode (Streamable HTTP with OAuth 2.1 resource-server enforcement, BM-16) ships in 1.0.0, so HTTP-server, bearer-token, session/principal and DNS-rebinding advisories are assessed as applicable features. Features marked false are not part of Boundary at all (it is never an OAuth or HTTP MCP client, has no WebSocket transport, no Tasks handlers, no FastMCP server); they are still assessed with the reason.",
+  "advisories": [
+    {
+      "id": "GHSA-qx49-fqc8-xw99",
+      "published": "2026-11-19",
+      "severity": "high",
+      "summary": "Model Context Protocol Python SDK: OAuth client could send credentials to an authorization server chosen by the MCP server",
+      "affected_text": ">= 2.0.0a1, < 2.2.0 (patched 2.2.0); >= 1.9.1, < 1.30.0 (patched 1.30.0)",
+      "affected": [
+        {
+          "introduced": "2.0.0a1",
+          "fixed": "2.2.0"
+        },
+        {
+          "introduced": "1.9.1",
+          "fixed": "1.30.0"
+        }
+      ],
+      "feature": "oauth_client",
+      "assessment": "Boundary never acts as an OAuth client: remote mode is an OAuth 2.1 resource server that only validates bearer tokens it receives, and it never sends credentials to an authorization server.",
+      "covering_cases": [],
+      "cve": "CVE-2026-115563",
+      "fixed_versions": [
+        "2.2.0",
+        "1.30.0"
+      ],
+      "surfaces": {
+        "local_stdio": "not exposed: the stdio server makes no outbound OAuth requests",
+        "remote_http": "not exposed: the HTTP server is a resource server only; it never acts as an OAuth client"
+      },
+      "remediation": "not affected in 1.0.0: the locked and installed mcp 2.3.0 is outside every affected range; no action needed"
+    },
+    {
+      "id": "GHSA-w4fh-qvv9-3v23",
+      "published": "2026-10-27",
+      "severity": "medium",
+      "summary": "Model Context Protocol Python SDK: Server bearer-token authentication accepts tokens issued for a different resource server",
+      "affected_text": ">= 2.0.0, < 2.2.0 (patched 2.2.0); >= 1.10.0, < 1.30.0 (patched 1.30.0)",
+      "affected": [
+        {
+          "introduced": "2.0.0",
+          "fixed": "2.2.0"
+        },
+        {
+          "introduced": "1.10.0",
+          "fixed": "1.30.0"
+        }
+      ],
+      "feature": "server_bearer_auth",
+      "assessment": "Remote mode validates bearer tokens. The fix is opt-in in 2.x (AuthSettings.validate_token_resource); BM-16 sets it to True and refuses to start otherwise (src/ontral_boundary/remote/plugin.py), and its verifier checks the audience unconditionally.",
+      "covering_cases": [
+        "REMOTE-AUD-001"
+      ],
+      "cve": "CVE-2026-116684",
+      "fixed_versions": [
+        "2.2.0",
+        "1.30.0"
+      ],
+      "surfaces": {
+        "local_stdio": "not exposed: stdio uses no bearer tokens",
+        "remote_http": "assessed: tokens are validated with validate_token_resource=True and an unconditional audience check"
+      },
+      "remediation": "not affected in 1.0.0: the locked and installed mcp 2.3.0 is outside every affected range; no action needed"
+    },
+    {
+      "id": "GHSA-5h93-6whr-6q8j",
+      "published": "2026-10-27",
+      "severity": "medium",
+      "summary": "Model Context Protocol Python SDK: HTTP client transports followed cross-origin redirects carrying custom headers and bodies",
+      "affected_text": ">= 2.0.0, < 2.2.0 (patched 2.2.0); >= 1.8.0, < 1.30.0 (patched 1.30.0)",
+      "affected": [
+        {
+          "introduced": "2.0.0",
+          "fixed": "2.2.0"
+        },
+        {
+          "introduced": "1.8.0",
+          "fixed": "1.30.0"
+        }
+      ],
+      "feature": "http_client_transport",
+      "assessment": "Boundary is not an HTTP MCP client; the SDK client is used only in tests and compatibility drivers against Boundary's own server.",
+      "covering_cases": [],
+      "cve": "CVE-2026-116685",
+      "fixed_versions": [
+        "2.2.0",
+        "1.30.0"
+      ],
+      "surfaces": {
+        "local_stdio": "not exposed: Boundary is not an HTTP MCP client",
+        "remote_http": "not exposed: Boundary is not an HTTP MCP client"
+      },
+      "remediation": "not affected in 1.0.0: the locked and installed mcp 2.3.0 is outside every affected range; no action needed"
+    },
+    {
+      "id": "GHSA-rwrf-2pqf-9j8j",
+      "published": "2026-10-27",
+      "severity": "medium",
+      "summary": "Model Context Protocol Python SDK: Client fetched server-chosen $ref URLs while validating tool results against output schemas",
+      "affected_text": ">= 2.0.0, < 2.2.0 (patched 2.2.0); >= 1.10.0, < 1.30.0 (patched 1.30.0)",
+      "affected": [
+        {
+          "introduced": "2.0.0",
+          "fixed": "2.2.0"
+        },
+        {
+          "introduced": "1.10.0",
+          "fixed": "1.30.0"
+        }
+      ],
+      "feature": "client_output_schema_ref_resolution",
+      "assessment": "Boundary is not an MCP client in production; test clients validate only Boundary's own frozen schemas, which carry no remote $ref.",
+      "covering_cases": [],
+      "cve": "CVE-2026-116686",
+      "fixed_versions": [
+        "2.2.0",
+        "1.30.0"
+      ],
+      "surfaces": {
+        "local_stdio": "not exposed: Boundary is a server, not an MCP client",
+        "remote_http": "not exposed: Boundary is a server, not an MCP client"
+      },
+      "remediation": "not affected in 1.0.0: the locked and installed mcp 2.3.0 is outside every affected range; no action needed"
+    },
+    {
+      "id": "GHSA-84m7-p3x7-pcfv",
+      "published": "2026-10-15",
+      "severity": "medium",
+      "summary": "MCP Python SDK: Unbounded Session Accumulation in StreamableHTTP Transport Enables Resource Exhaustion",
+      "affected_text": ">= 1.8.0, < 1.30.0 (patched 1.30.0); >= 2.0.0, < 2.2.0 (patched 2.2.0)",
+      "affected": [
+        {
+          "introduced": "1.8.0",
+          "fixed": "1.30.0"
+        },
+        {
+          "introduced": "2.0.0",
+          "fixed": "2.2.0"
+        }
+      ],
+      "feature": "streamable_http_server",
+      "assessment": "Remote mode serves Streamable HTTP statelessly (explicit handles, no server-side MCP sessions) and enforces per-principal quotas.",
+      "covering_cases": [
+        "MCP-STATELESS-HTTP-001",
+        "REMOTE-QUOTA-001"
+      ],
+      "cve": "CVE-2026-59951",
+      "fixed_versions": [
+        "1.30.0",
+        "2.2.0"
+      ],
+      "surfaces": {
+        "local_stdio": "not exposed: stdio does not use the HTTP transport",
+        "remote_http": "assessed: Streamable HTTP is served statelessly with per-principal quotas and tokens on every request"
+      },
+      "remediation": "not affected in 1.0.0: the locked and installed mcp 2.3.0 is outside every affected range; no action needed"
+    },
+    {
+      "id": "GHSA-vj7q-gjh5-988w",
+      "published": "2026-07-16",
+      "severity": "high",
+      "summary": "MCP Python SDK: WebSocket server transport does not support Host/Origin validation",
+      "affected_text": "< 1.28.1 (patched 1.28.1)",
+      "affected": [
+        {
+          "introduced": "0",
+          "fixed": "1.28.1"
+        }
+      ],
+      "feature": "websocket_server",
+      "assessment": "Boundary has no WebSocket transport; remote mode is Streamable HTTP only. The advisory also affects only 1.x.",
+      "covering_cases": [],
+      "cve": "CVE-2026-59950",
+      "fixed_versions": [
+        "1.28.1"
+      ],
+      "surfaces": {
+        "local_stdio": "not exposed: no WebSocket transport",
+        "remote_http": "not exposed: remote mode is Streamable HTTP only"
+      },
+      "remediation": "not affected in 1.0.0: the locked and installed mcp 2.3.0 is outside every affected range; no action needed"
+    },
+    {
+      "id": "GHSA-jpw9-pfvf-9f58",
+      "published": "2026-07-16",
+      "severity": "high",
+      "summary": "MCP Python SDK: HTTP transports serve session requests without verifying the authenticated principal",
+      "affected_text": "<= 1.27.1 (patched 1.27.2)",
+      "affected": [
+        {
+          "introduced": "0",
+          "last_affected": "1.27.1"
+        }
+      ],
+      "feature": "http_session_principal",
+      "assessment": "Every remote request is authenticated with an audience-bound token, and every handle is bound to the principal that created it, so one principal cannot use another's objects. The advisory affects only 1.x.",
+      "covering_cases": [
+        "REMOTE-HANDLE-001",
+        "REMOTE-AUD-001"
+      ],
+      "cve": "CVE-2026-52869",
+      "fixed_versions": [
+        "after 1.27.1"
+      ],
+      "surfaces": {
+        "local_stdio": "not exposed: one local user per stdio process",
+        "remote_http": "assessed: every request is authenticated and every handle is bound to its principal"
+      },
+      "remediation": "not affected in 1.0.0: the locked and installed mcp 2.3.0 is outside every affected range; no action needed"
+    },
+    {
+      "id": "GHSA-hvrp-rf83-w775",
+      "published": "2026-07-16",
+      "severity": "high",
+      "summary": "MCP Python SDK: Experimental task handlers allow any client to access and cancel other clients' tasks",
+      "affected_text": ">= 1.23.0, <= 1.27.1 (patched 1.27.2)",
+      "affected": [
+        {
+          "introduced": "1.23.0",
+          "last_affected": "1.27.1"
+        }
+      ],
+      "feature": "tasks_handlers",
+      "assessment": "Boundary does not offer the Tasks extension (experimental task handlers); long operations are audits polled by ID, and cancel is per principal. The advisory affects only 1.x.",
+      "covering_cases": [
+        "REMOTE-CANCEL-001",
+        "REMOTE-HANDLE-001"
+      ],
+      "cve": "CVE-2026-52870",
+      "fixed_versions": [
+        "after 1.27.1"
+      ],
+      "surfaces": {
+        "local_stdio": "not exposed: no Tasks handlers",
+        "remote_http": "not exposed: no Tasks handlers; cancel is per principal"
+      },
+      "remediation": "not affected in 1.0.0: the locked and installed mcp 2.3.0 is outside every affected range; no action needed"
+    },
+    {
+      "id": "GHSA-9h52-p55h-vw2f",
+      "published": "2025-12-02",
+      "severity": "high",
+      "summary": "Model Context Protocol (MCP) Python SDK does not enable DNS rebinding protection by default",
+      "affected_text": "< 1.23.0 (patched 1.23.0)",
+      "affected": [
+        {
+          "introduced": "0",
+          "fixed": "1.23.0"
+        }
+      ],
+      "feature": "streamable_http_server",
+      "assessment": "Affects only versions before 1.23.0. Independently, every remote request needs an audience-bound bearer token, so a page reaching the port through DNS rebinding gets no access without a token; non-loopback binds require TLS.",
+      "covering_cases": [
+        "REMOTE-AUD-001",
+        "REMOTE-TLS-001"
+      ],
+      "cve": "CVE-2025-66416",
+      "fixed_versions": [
+        "1.23.0"
+      ],
+      "surfaces": {
+        "local_stdio": "not exposed: stdio does not use the HTTP transport",
+        "remote_http": "assessed: Streamable HTTP is served statelessly with per-principal quotas and tokens on every request"
+      },
+      "remediation": "not affected in 1.0.0: the locked and installed mcp 2.3.0 is outside every affected range; no action needed"
+    },
+    {
+      "id": "GHSA-3qhf-m339-9g5v",
+      "published": "2025-07-04",
+      "severity": "high",
+      "summary": "MCP Python SDK vulnerability in the FastMCP Server causes validation error, leading to DoS",
+      "affected_text": "< 1.9.4 (patched 1.9.4)",
+      "affected": [
+        {
+          "introduced": "0",
+          "fixed": "1.9.4"
+        }
+      ],
+      "feature": "fastmcp_server",
+      "assessment": "Affects only versions before 1.9.4 (1.x FastMCP). Tool inputs are validated against Boundary's frozen schemas with additionalProperties false, and tool errors are returned as structured results.",
+      "covering_cases": [
+        "MCP-ERROR-001"
+      ],
+      "cve": "CVE-2025-53366",
+      "fixed_versions": [
+        "1.9.4"
+      ],
+      "surfaces": {
+        "local_stdio": "not exposed: Boundary does not use FastMCP",
+        "remote_http": "not exposed: Boundary does not use FastMCP"
+      },
+      "remediation": "not affected in 1.0.0: the locked and installed mcp 2.3.0 is outside every affected range; no action needed"
+    },
+    {
+      "id": "GHSA-j975-95f5-7wqh",
+      "published": "2025-07-04",
+      "severity": "high",
+      "summary": "MCP Python SDK has Unhandled Exception in Streamable HTTP Transport, Leading to Denial of Service",
+      "affected_text": "< 1.10.0 (patched 1.10.0)",
+      "affected": [
+        {
+          "introduced": "0",
+          "fixed": "1.10.0"
+        }
+      ],
+      "feature": "streamable_http_server",
+      "assessment": "Affects only versions before 1.10.0. Remote mode's request handling is covered by the stateless HTTP case.",
+      "covering_cases": [
+        "MCP-STATELESS-HTTP-001"
+      ],
+      "cve": "CVE-2025-53365",
+      "fixed_versions": [
+        "1.10.0"
+      ],
+      "surfaces": {
+        "local_stdio": "not exposed: stdio does not use the HTTP transport",
+        "remote_http": "assessed: Streamable HTTP is served statelessly with per-principal quotas and tokens on every request"
+      },
+      "remediation": "not affected in 1.0.0: the locked and installed mcp 2.3.0 is outside every affected range; no action needed"
+    },
+    {
+      "id": "GHSA-fmmv-w9g8-j3gc",
+      "published": "2026-09-30",
+      "severity": "high",
+      "summary": "HTTP server request-body size (named in the build pack; not in the GitHub advisory database export of 2026-11-28)",
+      "affected_text": "before 1.29.1; 2.0.0-2.0.1 (patched 1.29.1, 2.1.0)",
+      "affected": [
+        {
+          "introduced": "0",
+          "fixed": "1.29.1"
+        },
+        {
+          "introduced": "2.0.0",
+          "fixed": "2.1.0"
+        }
+      ],
+      "feature": "streamable_http_server",
+      "assessment": "Remote mode also enforces its own per-principal request quotas.",
+      "covering_cases": [
+        "REMOTE-QUOTA-001"
+      ],
+      "cve": null,
+      "fixed_versions": [
+        "1.29.1",
+        "2.1.0"
+      ],
+      "surfaces": {
+        "local_stdio": "not exposed: stdio does not use the HTTP transport",
+        "remote_http": "assessed: Streamable HTTP is served statelessly with per-principal quotas and tokens on every request"
+      },
+      "remediation": "not affected in 1.0.0: the locked and installed mcp 2.3.0 is outside every affected range; no action needed"
+    }
+  ],
+  "package_identity": {
+    "ecosystem": "pip (PyPI)",
+    "name": "mcp",
+    "basis": "the GitHub export was queried for ecosystem pip, package mcp (it has no per-vulnerability package field); uv.lock pins name = \"mcp\", version = \"2.3.0\", source registry https://pypi.org/simple, the same distribution"
+  },
+  "locked_version": {
+    "version": "2.3.0",
+    "source": "uv.lock [[package]] name = \"mcp\" (registry https://pypi.org/simple)"
+  },
+  "installed_version": {
+    "version": "2.3.0",
+    "source": "importlib.metadata.version('mcp') in the clean venv of the built ontral_boundary_mcp-1.0.0 wheel (sha256 3db9fc19216fd2f6a4aa54c28f7fdeece6f4fc78f443964ee4d2725968f503fd), 2026-11-28"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "case": "COMPAT-INSPECTOR-001",
+  "profile": "MCP_HOST",
+  "result": "PASS",
+  "host": "MCP Python SDK reference client",
+  "host_version": "mcp 2.3.0",
+  "transport": "stdio",
+  "protocol_revision": "2026-07-28",
+  "date": "2026-11-28",
+  "boundary_version": "1.0.0",
+  "server_commit": "1513d9098535325947282038d09cdc3620f74437",
+  "server_install": "ontral_boundary_mcp-1.0.0-py3-none-any.whl in a clean venv (uv.lock pins), Windows 11, Docker Desktop 29.6.1",
+  "driver": "tests/compat/sdk_session.py --mode inspector (mcp.Client over stdio_client, run from the clean venv)",
+  "observed": {
+    "tools_called": 12,
+    "resource_templates": 12,
+    "static_resources_read": 5,
+    "dynamic_resources_read": ["boundary://audit/{audit_id}", "boundary://environment/{environment_id}"],
+    "prompts_got": 4,
+    "mrtr": "boundary_spec_approve returned resultType input_required with one form elicitation (exact requirement text and binding digest) and request state; the retry answered decline and the server returned status DECLINED with no approved requirements",
+    "audit": "real quick audit COMPLETED (32 s, 4 executions), verdict NO_CONFIRMED_FAILURES_WITH_UNKNOWNS",
+    "network": "netstat polling of the server process tree: no non-loopback endpoints (observation, not proof)"
+  },
+  "superseded_runs": [
+    "run 1 on the 0.1.0.dev0 wheel (before the 1.0.0 owner commits): same tool, resource and prompt results; its network observer counted unrelated processes (PID reuse) and is not evidence"
+  ],
+  "columns": {
+    "tools": "12 listed; 12 called",
+    "structured results": "yes",
+    "resources": "12 templates; 7 read",
+    "prompts": "4 listed; 4 got",
+    "elicitation approval": "MRTR form shown; declined; nothing recorded",
+    "tasks": "not used"
+  },
+  "evidence": "evidence/BM-18/COMPAT-INSPECTOR-001.sdk_session.json (outside the repository)"
+}

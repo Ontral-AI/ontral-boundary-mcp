@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability in Boundary
+    url: https://github.com/Ontral-AI/ontral-boundary-mcp/security/advisories/new
+    about: Private reporting. Defects Boundary finds in an environment are not Boundary vulnerabilities; see SECURITY.md.

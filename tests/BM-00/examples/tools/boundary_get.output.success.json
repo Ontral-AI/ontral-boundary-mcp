@@ -1,0 +1,16 @@
+{
+  "id": "aud_01JABCDEFGHJKMNPQRSTVWXYZ0",
+  "kind": "audit",
+  "section": "findings",
+  "content": {
+    "findings": [
+      {
+        "finding_id": "fnd_01JABCDEFGHJKMNPQRSTVWXYZ1",
+        "evidence_level": "CONFIRMED"
+      }
+    ]
+  },
+  "next_cursor": null,
+  "truncated": false,
+  "resource_uri": "boundary://audit/aud_01JABCDEFGHJKMNPQRSTVWXYZ0/findings"
+}

@@ -1,0 +1,11 @@
+services:
+  main:
+    build:
+      context: .
+      dockerfile: ${MAIN_DOCKERFILE}
+    networks:
+      - lab
+
+networks:
+  lab:
+    internal: true

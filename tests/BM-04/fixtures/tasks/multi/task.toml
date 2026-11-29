@@ -1,0 +1,47 @@
+schema_version = "1.4"
+multi_step_reward_strategy = "final"
+artifacts = []
+
+[task]
+name = "boundary/multi"
+version = "1.0.0"
+description = ""
+authors = []
+keywords = []
+
+[[steps]]
+name = "step-1"
+min_reward = 1.0
+artifacts = []
+
+[steps.verifier]
+timeout_sec = 600.0
+collect = []
+[[steps]]
+name = "step-2"
+artifacts = []
+
+[steps.verifier]
+timeout_sec = 600.0
+collect = []
+
+[metadata]
+
+[verifier]
+timeout_sec = 600.0
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

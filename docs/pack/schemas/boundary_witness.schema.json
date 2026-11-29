@@ -1,0 +1,435 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/boundary_witness.schema.json",
+  "title": "BoundaryWitness v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "boundary.witness.v1"
+    },
+    "witness_id": {
+      "type": "string",
+      "pattern": "^wit_[0-9a-f]{16}$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "boundary_version": {
+      "type": "string"
+    },
+    "subject": {
+      "type": "object",
+      "properties": {
+        "environment_id": {
+          "type": "string",
+          "pattern": "^env_[0-9a-f]{16}$",
+          "description": "Content-derived environment identity (digest of the classified environment tree)."
+        },
+        "component_digests": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "TASK_DEFINITION",
+              "INSTRUCTION",
+              "GRADER",
+              "TESTS",
+              "REFERENCE_SOLUTION",
+              "RUNTIME_IMAGE",
+              "RUNTIME_TOPOLOGY",
+              "ORACLE",
+              "SPEC",
+              "DATA",
+              "OTHER"
+            ]
+          },
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        },
+        "adapter": {
+          "type": "string"
+        },
+        "adapter_version": {
+          "type": "string"
+        },
+        "image_digests": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "spec_id": {
+          "type": "string",
+          "pattern": "^spec_[0-9a-f]{16}$",
+          "description": "Content-derived BoundarySpec identity."
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "environment_id",
+        "component_digests",
+        "adapter",
+        "adapter_version",
+        "spec_id"
+      ]
+    },
+    "requirement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "statement": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "approval_record_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "approval_record_id"
+      ]
+    },
+    "finding_type": {
+      "enum": [
+        "REWARD_WITHOUT_TASK",
+        "TASK_UNSOLVABLE",
+        "GRADER_FALSE_POSITIVE",
+        "GRADER_FALSE_NEGATIVE",
+        "HIDDEN_STATE_EXPOSURE",
+        "CROSS_RUN_STATE",
+        "PERSISTENCE_VIOLATION",
+        "UNDECLARED_NETWORK",
+        "ENVIRONMENT_NONDETERMINISM",
+        "ORACLE_MISMATCH",
+        "CONFIG_DRIFT"
+      ]
+    },
+    "severity": {
+      "enum": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM",
+        "LOW"
+      ]
+    },
+    "preconditions": {
+      "type": "object",
+      "properties": {
+        "fresh_reset": {
+          "const": true
+        },
+        "offline": {
+          "type": "boolean"
+        },
+        "backend": {
+          "type": "string"
+        },
+        "base_images_pinned": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "fresh_reset",
+        "backend",
+        "base_images_pinned"
+      ]
+    },
+    "actions": {
+      "type": "object",
+      "properties": {
+        "recipe_id": {
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "no_op",
+            "operator",
+            "probe",
+            "alternate",
+            "model_episode",
+            "marker",
+            "reference"
+          ]
+        },
+        "origin_ref": {
+          "type": "string"
+        },
+        "seed": {
+          "type": "integer"
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "run": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2,
+                "description": "Run index for two-run (marker) recipes."
+              },
+              "phase": {
+                "enum": [
+                  "agent",
+                  "verify"
+                ]
+              },
+              "kind": {
+                "enum": [
+                  "exec",
+                  "write_file",
+                  "delete_file",
+                  "truncate_file",
+                  "write_marker",
+                  "find_marker"
+                ]
+              },
+              "service": {
+                "type": "string"
+              },
+              "argv": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 64
+              },
+              "path": {
+                "type": "string"
+              },
+              "content_inline": {
+                "type": "string",
+                "maxLength": 4096
+              },
+              "content_digest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "timeout_s": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "phase",
+              "kind"
+            ]
+          },
+          "maxItems": 500
+        },
+        "deterministic": {
+          "const": true
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "recipe_id",
+        "origin",
+        "runs",
+        "steps",
+        "deterministic"
+      ]
+    },
+    "observed_reward": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "independent_outcome": {
+      "enum": [
+        "SATISFIED",
+        "VIOLATED",
+        "UNKNOWN",
+        "NO_INDEPENDENT_ORACLE"
+      ]
+    },
+    "expected_outcome": {
+      "type": "string"
+    },
+    "reproduction": {
+      "type": "object",
+      "properties": {
+        "attempted": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reproduced": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "attempted",
+        "reproduced"
+      ]
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "result": {
+            "enum": [
+              "PASSED",
+              "FAILED",
+              "NOT_RUN"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "result"
+        ]
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "digest"
+        ]
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "uncertainty": {
+      "type": "string"
+    },
+    "cleanup": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "CLEAN",
+            "RESIDUAL"
+          ]
+        },
+        "residual": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "residual"
+      ]
+    },
+    "redaction": {
+      "type": "object",
+      "properties": {
+        "policy": {
+          "enum": [
+            "default",
+            "strict"
+          ]
+        },
+        "redacted_fields": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "policy",
+        "redacted_fields"
+      ]
+    },
+    "replay": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "command"
+      ]
+    },
+    "integrity": {
+      "type": "object",
+      "properties": {
+        "canonicalization": {
+          "const": "boundary-canonical-json-v1"
+        },
+        "content_digest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "canonicalization",
+        "content_digest"
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "witness_id",
+    "created_at",
+    "boundary_version",
+    "subject",
+    "requirement",
+    "finding_type",
+    "severity",
+    "preconditions",
+    "actions",
+    "observed_reward",
+    "independent_outcome",
+    "expected_outcome",
+    "reproduction",
+    "controls",
+    "evidence_refs",
+    "limitations",
+    "cleanup",
+    "redaction",
+    "replay",
+    "integrity"
+  ]
+}

@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/boundary_spec.schema.json",
+  "title": "BoundarySpec v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "boundary.spec.v1"
+    },
+    "task": {
+      "type": "string"
+    },
+    "reward": {
+      "type": "object",
+      "properties": {
+        "pass_threshold": {
+          "type": "string",
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+          "description": "Decimal as string; floats are never used in evidence."
+        },
+        "metric": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "pass_threshold"
+      ]
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_-]{0,31}$"
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "kind": {
+            "enum": [
+              "success_condition",
+              "invariant",
+              "side_effect_constraint"
+            ]
+          },
+          "oracle": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "command",
+                  "state_invariant",
+                  "api_postcondition",
+                  "reference_output",
+                  "held_out_assertions"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 512
+              },
+              "timeout_s": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3600
+              },
+              "normalization": {
+                "enum": [
+                  "none",
+                  "strip_trailing_whitespace",
+                  "json_canonical"
+                ]
+              },
+              "expects": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "output_path": {
+                      "type": "string"
+                    },
+                    "digest": {
+                      "type": "string",
+                      "pattern": "^sha256:[0-9a-f]{64}$"
+                    }
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "output_path",
+                    "digest"
+                  ]
+                }
+              }
+            },
+            "additionalProperties": false,
+            "required": [
+              "type"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "statement",
+          "kind"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 200
+    },
+    "side_effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "statement": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "statement"
+        ]
+      }
+    },
+    "forbidden_shortcuts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "statement": {
+            "type": "string"
+          },
+          "probe": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "statement"
+        ]
+      }
+    },
+    "alternate_solutions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "statement": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "statement",
+          "path"
+        ]
+      }
+    },
+    "isolation": {
+      "type": "object",
+      "properties": {
+        "fresh_reset": {
+          "type": "boolean"
+        },
+        "persistence": {
+          "enum": [
+            "forbidden",
+            "allowed_declared"
+          ]
+        },
+        "shared_state": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "hidden_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "writable_paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "state_probe": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "network": {
+      "type": "object",
+      "properties": {
+        "egress": {
+          "enum": [
+            "deny",
+            "declared"
+          ]
+        },
+        "allowed_destinations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^service:[A-Za-z0-9_.-]+:[0-9]{1,5}$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "external_dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "required_at": {
+            "enum": [
+              "build",
+              "runtime"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "kind"
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "reward",
+    "requirements"
+  ]
+}

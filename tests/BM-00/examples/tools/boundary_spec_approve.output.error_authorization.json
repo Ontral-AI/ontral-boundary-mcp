@@ -1,0 +1,17 @@
+{
+  "error": {
+    "code": "AUTHORIZATION_REQUIRED",
+    "message": "User authorization is required: the host does not support elicitation.",
+    "retryable": false,
+    "next_actions": [
+      {
+        "tool": "cli",
+        "arguments": {
+          "command": "boundary spec approve spec_8a1d22c3b4e5f607"
+        },
+        "why": "approve in a terminal",
+        "requires_user": true
+      }
+    ]
+  }
+}

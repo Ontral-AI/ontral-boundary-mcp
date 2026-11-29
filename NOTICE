@@ -1,0 +1,13 @@
+Ontral Boundary MCP
+Copyright 2026 Ontral Boundary contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product depends on third-party packages that are installed separately and are not
+bundled in this distribution, including the Model Context Protocol Python SDK (mcp), pydantic,
+cryptography, PyYAML, platformdirs, tomli-w, PyJWT, uvicorn, starlette, httpx2 and anyio. Each is
+distributed under its own license; see each package's metadata.
+
+The Reservation Lab example (examples/) and the integrity benchmark (benchmarks/) were written for
+this project. Their container images are built from the public python:3.12-slim base image,
+pinned by digest in examples/*/IMAGES.toml, which is distributed under its own terms.

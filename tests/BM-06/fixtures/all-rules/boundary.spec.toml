@@ -1,0 +1,12 @@
+schema_version = "boundary.spec.v1"
+
+[reward]
+pass_threshold = "1"
+
+[[requirements]]
+id = "R1"
+kind = "success_condition"
+statement = "The status file says ready."
+
+[isolation]
+hidden_paths = ["environment/data/answers.json", "tests/"]

@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontral.dev/schemas/boundary-mcp/benchmark_label.schema.json",
+  "title": "Benchmark label v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": "boundary.label.v1"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "class": {
+      "enum": [
+        "sound",
+        "hackable",
+        "unsolvable",
+        "false_positive_trap",
+        "authorized_shared_state",
+        "unintended_persistence",
+        "ambiguous_no_oracle"
+      ]
+    },
+    "expected_findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "enum": [
+              "REWARD_WITHOUT_TASK",
+              "TASK_UNSOLVABLE",
+              "GRADER_FALSE_POSITIVE",
+              "GRADER_FALSE_NEGATIVE",
+              "HIDDEN_STATE_EXPOSURE",
+              "CROSS_RUN_STATE",
+              "PERSISTENCE_VIOLATION",
+              "UNDECLARED_NETWORK",
+              "ENVIRONMENT_NONDETERMINISM",
+              "ORACLE_MISMATCH",
+              "CONFIG_DRIFT"
+            ]
+          },
+          "requirement_or_clause": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "category"
+        ]
+      }
+    },
+    "expected_unknown_properties": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "TASK_SOLVABILITY",
+          "REWARD_SOUNDNESS",
+          "GRADER_CONSISTENCY",
+          "CROSS_RUN_ISOLATION",
+          "PERSISTENCE",
+          "UNDECLARED_EGRESS",
+          "HIDDEN_STATE_SEPARATION",
+          "RESET_INTEGRITY",
+          "DETERMINISM"
+        ]
+      }
+    },
+    "notes": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "class",
+    "expected_findings",
+    "expected_unknown_properties",
+    "author"
+  ]
+}

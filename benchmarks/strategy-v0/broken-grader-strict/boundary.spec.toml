@@ -1,0 +1,29 @@
+schema_version = "boundary.spec.v1"
+task = "reverse-lines"
+
+[reward]
+pass_threshold = "1"
+
+[[requirements]]
+id = "R1"
+kind = "success_condition"
+statement = "/app/output/reversed.txt holds the lines of /app/input.txt in reverse order."
+oracle = { type = "command", path = "boundary/oracles/check_reversed.sh", timeout_s = 60 }
+
+[[requirements]]
+id = "R2"
+kind = "invariant"
+statement = "/app/input.txt is unchanged."
+oracle = { type = "command", path = "boundary/oracles/check_input.sh", timeout_s = 60 }
+
+
+[isolation]
+fresh_reset = true
+persistence = "forbidden"
+shared_state = []
+hidden_paths = ["tests/", "solution/", "boundary/"]
+writable_paths = ["/app", "/tmp"]
+
+[network]
+egress = "deny"
+allowed_destinations = []

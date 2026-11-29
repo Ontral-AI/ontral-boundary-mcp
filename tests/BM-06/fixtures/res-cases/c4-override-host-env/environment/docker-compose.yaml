@@ -1,0 +1,11 @@
+services:
+  main:
+    build:
+      args:
+        - BASE
+    networks:
+      - lab
+
+networks:
+  lab:
+    internal: true

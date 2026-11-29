@@ -1,0 +1,13 @@
+{
+  "verified": false,
+  "checks": [
+    {
+      "check": "content_digest",
+      "result": "FAIL",
+      "detail": "packet.json was modified after it was written"
+    }
+  ],
+  "environment_match": "NOT_CHECKED",
+  "signature": "ABSENT",
+  "next_actions": []
+}

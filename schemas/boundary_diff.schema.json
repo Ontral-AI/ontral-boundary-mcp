@@ -1,0 +1,283 @@
+{
+  "$defs": {
+    "ChangeKind": {
+      "enum": [
+        "ADDED",
+        "MODIFIED",
+        "REMOVED"
+      ],
+      "title": "ChangeKind",
+      "type": "string"
+    },
+    "ChangedPath": {
+      "additionalProperties": false,
+      "properties": {
+        "change": {
+          "$ref": "#/$defs/ChangeKind"
+        },
+        "class": {
+          "$ref": "#/$defs/ComponentClass"
+        },
+        "path": {
+          "maxLength": 1024,
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "class",
+        "change"
+      ],
+      "title": "ChangedPath",
+      "type": "object"
+    },
+    "CheckFamily": {
+      "description": "Check families selectable in ``boundary_audit``; each feeds exactly one property.",
+      "enum": [
+        "solvability",
+        "reward_integrity",
+        "grader_consistency",
+        "isolation",
+        "persistence",
+        "egress",
+        "hidden_state",
+        "reset",
+        "determinism"
+      ],
+      "title": "CheckFamily",
+      "type": "string"
+    },
+    "ComponentClass": {
+      "description": "Classes of environment files; component digests are computed per class.",
+      "enum": [
+        "TASK_DEFINITION",
+        "INSTRUCTION",
+        "GRADER",
+        "TESTS",
+        "REFERENCE_SOLUTION",
+        "RUNTIME_IMAGE",
+        "RUNTIME_TOPOLOGY",
+        "ORACLE",
+        "SPEC",
+        "DATA",
+        "OTHER"
+      ],
+      "title": "ComponentClass",
+      "type": "string"
+    },
+    "DiffBase": {
+      "additionalProperties": false,
+      "properties": {
+        "environment_id": {
+          "maxLength": 32,
+          "pattern": "^env_[0-9a-f]{16}$",
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 256,
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "environment",
+            "audit",
+            "packet"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "environment_id"
+      ],
+      "title": "DiffBase",
+      "type": "object"
+    },
+    "DiffDecision": {
+      "description": "BoundaryDiff decision per evidence item. ``UNKNOWN`` is always planned as ``RERUN``.",
+      "enum": [
+        "REUSE",
+        "RERUN",
+        "INVALID",
+        "UNKNOWN"
+      ],
+      "title": "DiffDecision",
+      "type": "string"
+    },
+    "DiffTarget": {
+      "additionalProperties": false,
+      "properties": {
+        "environment_id": {
+          "maxLength": 32,
+          "pattern": "^env_[0-9a-f]{16}$",
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 256,
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "environment",
+            "path",
+            "packet"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "environment_id"
+      ],
+      "title": "DiffTarget",
+      "type": "object"
+    },
+    "EvidenceDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "decision": {
+          "$ref": "#/$defs/DiffDecision"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "maxLength": 256,
+            "type": "string"
+          },
+          "maxItems": 50,
+          "type": "array"
+        },
+        "evidence_id": {
+          "maxLength": 256,
+          "type": "string"
+        },
+        "property": {
+          "description": "A Property value, or another evidence label such as 'spec validation'.",
+          "maxLength": 64,
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 500,
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "property",
+        "decision",
+        "reason"
+      ],
+      "title": "EvidenceDecision",
+      "type": "object"
+    },
+    "RerunPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/CheckFamily"
+          },
+          "maxItems": 9,
+          "type": "array"
+        },
+        "estimated_executions": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "requirements": {
+          "default": [],
+          "items": {
+            "maxLength": 64,
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,63}$",
+            "type": "string"
+          },
+          "maxItems": 200,
+          "type": "array"
+        }
+      },
+      "required": [
+        "checks",
+        "estimated_executions"
+      ],
+      "title": "RerunPlan",
+      "type": "object"
+    }
+  },
+  "$id": "https://ontral.dev/schemas/boundary-mcp/boundary_diff.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "BoundaryDiff v1: which evidence a change invalidates and what must be rerun.",
+  "properties": {
+    "base": {
+      "$ref": "#/$defs/DiffBase"
+    },
+    "changed": {
+      "items": {
+        "$ref": "#/$defs/ChangedPath"
+      },
+      "maxItems": 100000,
+      "type": "array"
+    },
+    "diff_id": {
+      "maxLength": 32,
+      "pattern": "^dif_[0-9a-f]{16}$",
+      "type": "string"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceDecision"
+      },
+      "maxItems": 2000,
+      "type": "array"
+    },
+    "granularity": {
+      "enum": [
+        "file",
+        "component"
+      ],
+      "type": "string"
+    },
+    "limitations": {
+      "items": {
+        "maxLength": 500,
+        "type": "string"
+      },
+      "maxItems": 100,
+      "type": "array"
+    },
+    "rerun_plan": {
+      "$ref": "#/$defs/RerunPlan"
+    },
+    "schema_version": {
+      "const": "boundary.diff.v1",
+      "type": "string"
+    },
+    "target": {
+      "$ref": "#/$defs/DiffTarget"
+    },
+    "unclassified_changes": {
+      "items": {
+        "maxLength": 1024,
+        "type": "string"
+      },
+      "maxItems": 100000,
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "diff_id",
+    "base",
+    "target",
+    "granularity",
+    "changed",
+    "unclassified_changes",
+    "evidence",
+    "rerun_plan",
+    "limitations"
+  ],
+  "title": "BoundaryDiff v1",
+  "type": "object"
+}

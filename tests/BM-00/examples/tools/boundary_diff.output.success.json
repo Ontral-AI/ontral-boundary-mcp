@@ -1,0 +1,50 @@
+{
+  "diff_id": "dif_0f1e2d3c4b5a6978",
+  "changed": [
+    {
+      "path": "tests/test.sh",
+      "class": "TESTS",
+      "change": "MODIFIED"
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "ev_reward",
+      "property": "REWARD_SOUNDNESS",
+      "decision": "INVALID",
+      "reason": "TESTS changed",
+      "depends_on": [
+        "TESTS"
+      ]
+    },
+    {
+      "evidence_id": "ev_specval",
+      "property": "spec validation",
+      "decision": "REUSE",
+      "reason": "TASK_DEFINITION, INSTRUCTION, ORACLE and SPEC unchanged"
+    }
+  ],
+  "rerun_plan": {
+    "checks": [
+      "reward_integrity"
+    ],
+    "estimated_executions": 8
+  },
+  "unclassified_changes": [],
+  "next_actions": [
+    {
+      "tool": "boundary_audit",
+      "arguments": {
+        "environment_id": "env_9d8c7b6a5f4e3d2c",
+        "mode": "standard",
+        "checks": [
+          "reward_integrity"
+        ]
+      },
+      "why": "rerun only the invalidated evidence"
+    }
+  ],
+  "resources": [
+    "boundary://diff/dif_0f1e2d3c4b5a6978"
+  ]
+}

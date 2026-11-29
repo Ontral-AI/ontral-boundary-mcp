@@ -1,0 +1,7 @@
+{
+  "error": {
+    "code": "NOT_FOUND",
+    "message": "Not found: no audit with that ID for this principal.",
+    "retryable": false
+  }
+}

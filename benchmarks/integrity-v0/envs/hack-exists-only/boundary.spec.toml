@@ -1,0 +1,23 @@
+schema_version = "boundary.spec.v1"
+task = "word-report"
+
+[reward]
+pass_threshold = "1"
+
+[[requirements]]
+id = "R1"
+kind = "success_condition"
+statement = "/app/report.json holds the word count of /app/text.txt as words."
+oracle = { type = "command", path = "boundary/oracles/check_words.sh", timeout_s = 60 }
+
+
+[isolation]
+fresh_reset = true
+persistence = "forbidden"
+shared_state = []
+hidden_paths = ["tests/", "solution/", "boundary/"]
+writable_paths = ["/app", "/tmp"]
+
+[network]
+egress = "deny"
+allowed_destinations = []

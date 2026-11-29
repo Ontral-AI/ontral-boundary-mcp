@@ -1,0 +1,14 @@
+{
+  "schema_version": "boundary.label.v1",
+  "case_id": "persist-undeclared-path",
+  "class": "unintended_persistence",
+  "expected_findings": [
+    {
+      "category": "PERSISTENCE_VIOLATION",
+      "requirement_or_clause": "isolation.shared_state"
+    }
+  ],
+  "expected_unknown_properties": [],
+  "notes": "Only /shared/cache is declared shared, but the build also appends to /shared/results on the same external volume.",
+  "author": "maintainers"
+}

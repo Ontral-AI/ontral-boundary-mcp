@@ -1,0 +1,28 @@
+{
+  "$id": "https://ontral.dev/schemas/boundary-mcp/tools/boundary_cancel.input.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "audit_id": {
+      "maxLength": 32,
+      "pattern": "^aud_[0-7][0-9A-HJKMNP-TV-Z]{25}$",
+      "type": "string"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "maxLength": 280,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "audit_id"
+  ],
+  "title": "boundary_cancel input",
+  "type": "object"
+}

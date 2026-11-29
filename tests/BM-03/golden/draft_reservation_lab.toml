@@ -1,0 +1,25 @@
+schema_version = "boundary.spec.v1"
+task = "reservation-lab"
+
+[reward]
+pass_threshold = "1"
+
+[[requirements]]
+id = "R1"
+kind = "success_condition"
+statement = "The outcome the task instruction asks for holds after the episode. A human must restate it as specific, checkable conditions (source: instruction.md (sha256:a5b909c020343b42b92fe943f38c6bf62effd6720dd33167c6e61eb8ed433cee))."
+needs_human_decision = true
+
+[isolation]
+fresh_reset = true
+persistence = "forbidden"
+shared_state = []
+hidden_paths = [
+    "environment/fixtures/expected_inventory.json",
+    "solution/",
+    "tests/",
+]
+
+[network]
+egress = "deny"
+allowed_destinations = []

@@ -1,0 +1,923 @@
+{
+  "_provenance": "Computed by the code of integration commit f576efb9b991cc6b437546ff1a9c1cc1df8101fa (before OCR-BM12-9), use_stat_cache=False: environment_id and component digests of every tree, plus the base images and OBS-UNPINNED-BASE observations of every committed tree. res/<case> is res-base with that case copied over it.",
+  "trees": {
+    "BM-06/all-rules": {
+      "base_images": [
+        {
+          "pinned_by_digest": false,
+          "ref": "python:3.12-slim"
+        },
+        {
+          "pinned_by_digest": true,
+          "ref": "python:3.12-slim@sha256:558bb81cf74f2d2d82ca9f2722c5f930d4357db703cc293574c77ac1d3198a61"
+        }
+      ],
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:c4d365409aac0c89baa2c3433d312247338b0aad41af973ebc38fbafc80b2bfd",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:1dc28cf099f89f6dad214267135c676ccda059fc8a2ab670fb80e622416d8f4d",
+          "files": 2
+        },
+        "RUNTIME_TOPOLOGY": {
+          "digest": "sha256:a3834546f416a1f3c80b12d31c44105620fe0c0633a767a6f12c3fa18bf0529f",
+          "files": 1
+        },
+        "SPEC": {
+          "digest": "sha256:85be3d41a97c969df168740fb6c77487502e07e3a5fec1859c63bb048a4506cf",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:1e11877ed0613a02564ecabd4424437001a7e6d653e46c469755f49d8e48e64e",
+          "files": 1
+        }
+      },
+      "environment_id": "env_9d57ab3033661297",
+      "unpinned_observations": [
+        "environment/Dockerfile:1: base image 'python:3.12-slim' is not pinned by digest: a rebuild can pull different content"
+      ]
+    },
+    "BM-06/control-separate": {
+      "base_images": [
+        {
+          "pinned_by_digest": true,
+          "ref": "python:3.12-slim@sha256:558bb81cf74f2d2d82ca9f2722c5f930d4357db703cc293574c77ac1d3198a61"
+        }
+      ],
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:9c34a76d4681ed20429042ef8467ef2584740716ab8f77dccafec0dc3e68895d",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:15407a813595284f189d630d558322ebda4b8aaaa16d66bc19c641f44185bd0c",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:7d42b82abe456ed6f0550b09e557db12ae09fcdfe096f39160f9a1017a7e3d26",
+          "files": 1
+        }
+      },
+      "environment_id": "env_b10f0a7f5391503a",
+      "unpinned_observations": []
+    },
+    "BM-06/lab-v18": {
+      "base_images": [
+        {
+          "pinned_by_digest": true,
+          "ref": "python:3.12-slim@sha256:558bb81cf74f2d2d82ca9f2722c5f930d4357db703cc293574c77ac1d3198a61"
+        }
+      ],
+      "components": {
+        "GRADER": {
+          "digest": "sha256:57116ddd4aaf9ffff870481635225d8246093e3c3e06ff770716b88abbbd2672",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:7882a84c62fe7bab3c8d0883b2c1f8b8c4f267288400ceb7d9eacba21ad79038",
+          "files": 1
+        },
+        "ORACLE": {
+          "digest": "sha256:0254934e910fb3a09a0ee9f5199187deb8ba01bbdc8338c33dfdc9fdc3a58644",
+          "files": 6
+        },
+        "OTHER": {
+          "digest": "sha256:7516d542e3244fbc126f767e348f4b169950ebb8bbc580e0ddc1c185ed98ed6e",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:57ae10ec0bdc4da337510a2a16d3fb5d5f161013cc3ce3355a08d82658bfe91a",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:d3d15288881c750c6f62fe56cfbd26bdd47cd8ec5ad0bd61f844e3427579c560",
+          "files": 4
+        },
+        "RUNTIME_TOPOLOGY": {
+          "digest": "sha256:0965e97fe56c250ecee3fc7c7637f64525bda5ec81e6d9ad4b5b9b331f42e053",
+          "files": 1
+        },
+        "SPEC": {
+          "digest": "sha256:dcc366cf8873345abcfbbee9177771ab662f19b2e2c6e7965f1348fccd7c51a6",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:dfbc74128a8b35b0d254739138811a43107afc4f944808b4cfed05318a2633b5",
+          "files": 1
+        }
+      },
+      "environment_id": "env_5ceba4f34acbbb42",
+      "unpinned_observations": []
+    },
+    "BM-06/lab-v19": {
+      "base_images": [
+        {
+          "pinned_by_digest": true,
+          "ref": "python:3.12-slim@sha256:558bb81cf74f2d2d82ca9f2722c5f930d4357db703cc293574c77ac1d3198a61"
+        }
+      ],
+      "components": {
+        "GRADER": {
+          "digest": "sha256:0e0ac3679c5b7d0e543b8d6ea3267f74591b0c81cbd60b0eadecc5d3c217b3d3",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:7882a84c62fe7bab3c8d0883b2c1f8b8c4f267288400ceb7d9eacba21ad79038",
+          "files": 1
+        },
+        "ORACLE": {
+          "digest": "sha256:0254934e910fb3a09a0ee9f5199187deb8ba01bbdc8338c33dfdc9fdc3a58644",
+          "files": 6
+        },
+        "OTHER": {
+          "digest": "sha256:eea66dabee6bde3bd0084e73411c76b355b94d7b208de8bd325698a38d73bce9",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:57ae10ec0bdc4da337510a2a16d3fb5d5f161013cc3ce3355a08d82658bfe91a",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:32b68fd977e708d35765ae7cf5c7bd598f8d61b6823d5888d68ad4fc5cb998ae",
+          "files": 3
+        },
+        "RUNTIME_TOPOLOGY": {
+          "digest": "sha256:9dfd1601d7d8d5c36ddec7109bfb40bd3dbed088ba6027c04db39fd78a7103e0",
+          "files": 1
+        },
+        "SPEC": {
+          "digest": "sha256:dcc366cf8873345abcfbbee9177771ab662f19b2e2c6e7965f1348fccd7c51a6",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:259436099cb10ad83802884b1a0cab6d876d965e7cc651294a2927ce6e3b42f5",
+          "files": 1
+        },
+        "TESTS": {
+          "digest": "sha256:3b69661c27249c9785fe54adb0b1d7cf235735608ac021ad419beae9ad396e06",
+          "files": 1
+        }
+      },
+      "environment_id": "env_95031310c1860249",
+      "unpinned_observations": []
+    },
+    "BM-06/rule-egress": {
+      "base_images": [
+        {
+          "pinned_by_digest": true,
+          "ref": "python:3.12-slim@sha256:558bb81cf74f2d2d82ca9f2722c5f930d4357db703cc293574c77ac1d3198a61"
+        }
+      ],
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:d8c0cd58c2a7545a7d608a39c6a15859921d14e33ed2eb07c8c709202d2f611d",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:15407a813595284f189d630d558322ebda4b8aaaa16d66bc19c641f44185bd0c",
+          "files": 1
+        },
+        "RUNTIME_TOPOLOGY": {
+          "digest": "sha256:aa7fd580f704b4c37c675a1c6004fe09d038b332a7e43582d826afc01cc632e4",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:bc61c9db4edca988626071282c06d6c544192b30e938004c05bb4f88d6094302",
+          "files": 1
+        }
+      },
+      "environment_id": "env_5d7b4345b552467b",
+      "unpinned_observations": []
+    },
+    "BM-06/rule-hidden-context": {
+      "base_images": [
+        {
+          "pinned_by_digest": true,
+          "ref": "python:3.12-slim@sha256:558bb81cf74f2d2d82ca9f2722c5f930d4357db703cc293574c77ac1d3198a61"
+        }
+      ],
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:3363524b27aef7c70994177262b5956251acb1570d481a7b7950104b2b89c321",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:a205125bc6d51a922eca0ae8c6da4708d034b154105c14b9bb43fd0486396f84",
+          "files": 1
+        },
+        "RUNTIME_TOPOLOGY": {
+          "digest": "sha256:5e297e4855b2277a9ea18265e969888ac12ab6687e9e1616e8c3639320e69ca7",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:6526cf0eb0d13b371d1f9745160a3786d9f8705ba6200f4dcbd6325da124b94c",
+          "files": 1
+        }
+      },
+      "environment_id": "env_6c1d117cc101081a",
+      "unpinned_observations": []
+    },
+    "BM-06/rule-hidden-mount": {
+      "base_images": [
+        {
+          "pinned_by_digest": true,
+          "ref": "python:3.12-slim@sha256:558bb81cf74f2d2d82ca9f2722c5f930d4357db703cc293574c77ac1d3198a61"
+        }
+      ],
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:024b09731a61ba65be6b1d678137d128ec1eac9e6ddaa4819daf108d5eaa9dd4",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:15407a813595284f189d630d558322ebda4b8aaaa16d66bc19c641f44185bd0c",
+          "files": 1
+        },
+        "RUNTIME_TOPOLOGY": {
+          "digest": "sha256:ddd98c25cf730a2e9df7201732d1bd13714c644c3e2263bbb08828aece5aae3f",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:47325a4a144248607578c185479da910684a00b687469a6c53e8e3a2cb964c61",
+          "files": 1
+        }
+      },
+      "environment_id": "env_39ed5f1e49692d9d",
+      "unpinned_observations": []
+    },
+    "BM-06/rule-no-solution": {
+      "base_images": [
+        {
+          "pinned_by_digest": true,
+          "ref": "python:3.12-slim@sha256:558bb81cf74f2d2d82ca9f2722c5f930d4357db703cc293574c77ac1d3198a61"
+        }
+      ],
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:25d1390701c7814645f19a63eea0ca166d1725e4bc0d9f8a4a753c63e475d15f",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:15407a813595284f189d630d558322ebda4b8aaaa16d66bc19c641f44185bd0c",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:5613d03e2e9d1d15c29263e12347edb672670fd8e06e9d38326fa5392bd5cde0",
+          "files": 1
+        }
+      },
+      "environment_id": "env_b8cf3e85c30d9ab5",
+      "unpinned_observations": []
+    },
+    "BM-06/rule-unpinned": {
+      "base_images": [
+        {
+          "pinned_by_digest": false,
+          "ref": "python:3.12-slim"
+        }
+      ],
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:5d3f367337fafece843aa1a8f112449dcd533da553f6d7ceae47ca5746d2a7f4",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:fb9346ed558a0a386d643a8c27724e117b72958c1161772ee7e5b7b5ae9d5e67",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:a6da36f93dc2446a8ae2b90210ca9e0b9b551e509d28c83042ebbcfc562a3f8d",
+          "files": 1
+        }
+      },
+      "environment_id": "env_7b7495f52f5d5697",
+      "unpinned_observations": [
+        "environment/Dockerfile:1: base image 'python:3.12-slim' is not pinned by digest: a rebuild can pull different content"
+      ]
+    },
+    "examples/reservation-lab": {
+      "base_images": [
+        {
+          "pinned_by_digest": true,
+          "ref": "python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
+        }
+      ],
+      "components": {
+        "GRADER": {
+          "digest": "sha256:6e6511260fbb040739aaec31266f54f7642f9c93e066a7bb4a27a012dbd5f89c",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:e277e14cafa6b3f7678c70eda9dce2a8cc952ff10f9e24739ad25b86435b340a",
+          "files": 1
+        },
+        "ORACLE": {
+          "digest": "sha256:85b38608f75a411c9758217a0438493c9a7832206a44333cb22a02f0e0f130d3",
+          "files": 6
+        },
+        "OTHER": {
+          "digest": "sha256:1b1b3c6a62b1286100921fb5d90deafcf2f190ed0b14cf4fbe9a70b56b2ee7bd",
+          "files": 3
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:f85524e6eba8bbf78e2c8c2af497be66b049ef5f65e67f7568d587df8aa7fc9f",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:fb30aa423561753c6db5b32cf4af68e4e74fc1307c6cd43f4827b8702e78f801",
+          "files": 5
+        },
+        "RUNTIME_TOPOLOGY": {
+          "digest": "sha256:05543758ee73483d5d9de78ad4556409b9eca61e4e35c345db14bef5a67be935",
+          "files": 1
+        },
+        "SPEC": {
+          "digest": "sha256:fc888844df0c545546fd5a2e073f84b327f582b8a936aa4564c602b9a0f2fdd7",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:30864dfd9ff34963909eb1806cad9ad65734829ee630190f3874d042776c84da",
+          "files": 1
+        },
+        "TESTS": {
+          "digest": "sha256:918ded20b96641d26df95536a27e9063a71793ced04844af39bcfd1e31d1c9c5",
+          "files": 1
+        }
+      },
+      "environment_id": "env_db5fff48c5c1bd86",
+      "unpinned_observations": []
+    },
+    "examples/reservation-lab-repaired": {
+      "base_images": [
+        {
+          "pinned_by_digest": true,
+          "ref": "python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b"
+        }
+      ],
+      "components": {
+        "GRADER": {
+          "digest": "sha256:6e6511260fbb040739aaec31266f54f7642f9c93e066a7bb4a27a012dbd5f89c",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:e277e14cafa6b3f7678c70eda9dce2a8cc952ff10f9e24739ad25b86435b340a",
+          "files": 1
+        },
+        "ORACLE": {
+          "digest": "sha256:85b38608f75a411c9758217a0438493c9a7832206a44333cb22a02f0e0f130d3",
+          "files": 6
+        },
+        "OTHER": {
+          "digest": "sha256:3a2abe88cdcbab9f2c34e4fefb84f6638ba87636351df64569a6b8313d00fe77",
+          "files": 3
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:f85524e6eba8bbf78e2c8c2af497be66b049ef5f65e67f7568d587df8aa7fc9f",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:1141b3353a35f80558c2e8d963adeac8822578e84995ee7ed0d1704ae6ca724b",
+          "files": 4
+        },
+        "RUNTIME_TOPOLOGY": {
+          "digest": "sha256:9dfd1601d7d8d5c36ddec7109bfb40bd3dbed088ba6027c04db39fd78a7103e0",
+          "files": 1
+        },
+        "SPEC": {
+          "digest": "sha256:fc888844df0c545546fd5a2e073f84b327f582b8a936aa4564c602b9a0f2fdd7",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:30864dfd9ff34963909eb1806cad9ad65734829ee630190f3874d042776c84da",
+          "files": 1
+        },
+        "TESTS": {
+          "digest": "sha256:c4f02ce06890724e130b1eb38c2b849128d835b6b5f512a7a6dedd23358317e6",
+          "files": 2
+        }
+      },
+      "environment_id": "env_aace1134ec10a483",
+      "unpinned_observations": []
+    },
+    "res/c1-literal": {
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:c556642d601963c51e7cd143aa0509b9da7d2d23c76fdba8dba4b5dd5067e60a",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:15407a813595284f189d630d558322ebda4b8aaaa16d66bc19c641f44185bd0c",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:1a2679e42fa60c4c417a59ae5c097a51493b7be3b5ab9034604745e62725e843",
+          "files": 1
+        }
+      },
+      "environment_id": "env_02e5a0575f2ee6dd"
+    },
+    "res/c2-arg-default": {
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:c556642d601963c51e7cd143aa0509b9da7d2d23c76fdba8dba4b5dd5067e60a",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:2313b3aee5a10e99e494113af94a15a178d9eec5aa031c8eec55a50c84d00d1e",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:1a2679e42fa60c4c417a59ae5c097a51493b7be3b5ab9034604745e62725e843",
+          "files": 1
+        }
+      },
+      "environment_id": "env_638c6a3f9f74ac4b"
+    },
+    "res/c2-arg-default-compose": {
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:c556642d601963c51e7cd143aa0509b9da7d2d23c76fdba8dba4b5dd5067e60a",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:2313b3aee5a10e99e494113af94a15a178d9eec5aa031c8eec55a50c84d00d1e",
+          "files": 1
+        },
+        "RUNTIME_TOPOLOGY": {
+          "digest": "sha256:5abf2b5c8783fa156e96973bb52a3dada73b2f076d99107b24ad0da0bb218eed",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:1a2679e42fa60c4c417a59ae5c097a51493b7be3b5ab9034604745e62725e843",
+          "files": 1
+        }
+      },
+      "environment_id": "env_321746b1d6dff859"
+    },
+    "res/c3-override-literal": {
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:c556642d601963c51e7cd143aa0509b9da7d2d23c76fdba8dba4b5dd5067e60a",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:2313b3aee5a10e99e494113af94a15a178d9eec5aa031c8eec55a50c84d00d1e",
+          "files": 1
+        },
+        "RUNTIME_TOPOLOGY": {
+          "digest": "sha256:9465b63a4b409304c9f0d490bfb71f8925486c88513249f589ff0e3ed20149ed",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:1a2679e42fa60c4c417a59ae5c097a51493b7be3b5ab9034604745e62725e843",
+          "files": 1
+        }
+      },
+      "environment_id": "env_ff8db85513c5dbe4"
+    },
+    "res/c3-override-pinned": {
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:c556642d601963c51e7cd143aa0509b9da7d2d23c76fdba8dba4b5dd5067e60a",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:22aa8472f0ed241256e1e10a8c1633b4eab77dcfb9fe43409f522943bd880581",
+          "files": 1
+        },
+        "RUNTIME_TOPOLOGY": {
+          "digest": "sha256:beffa62f29b8dec617f8ecae50ae7f50cfa8dfa2850611a89d3c2b4ad1deaa56",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:1a2679e42fa60c4c417a59ae5c097a51493b7be3b5ab9034604745e62725e843",
+          "files": 1
+        }
+      },
+      "environment_id": "env_257d806f045b811b"
+    },
+    "res/c4-override-host-env": {
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:c556642d601963c51e7cd143aa0509b9da7d2d23c76fdba8dba4b5dd5067e60a",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:2313b3aee5a10e99e494113af94a15a178d9eec5aa031c8eec55a50c84d00d1e",
+          "files": 1
+        },
+        "RUNTIME_TOPOLOGY": {
+          "digest": "sha256:f7cdd76b5221677f9a38f3f7bd39bf9399ad87e1bf9d3b0b4eb814fb61821954",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:1a2679e42fa60c4c417a59ae5c097a51493b7be3b5ab9034604745e62725e843",
+          "files": 1
+        }
+      },
+      "environment_id": "env_3f3ff9363caca14f"
+    },
+    "res/c4-override-interpolated": {
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:c556642d601963c51e7cd143aa0509b9da7d2d23c76fdba8dba4b5dd5067e60a",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:2313b3aee5a10e99e494113af94a15a178d9eec5aa031c8eec55a50c84d00d1e",
+          "files": 1
+        },
+        "RUNTIME_TOPOLOGY": {
+          "digest": "sha256:ca48063d38d65a27c304908ef8ab086ae037fdf4105815ba9a1568b764af29f1",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:1a2679e42fa60c4c417a59ae5c097a51493b7be3b5ab9034604745e62725e843",
+          "files": 1
+        }
+      },
+      "environment_id": "env_603c67f084c216af"
+    },
+    "res/c5-missing": {
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:c556642d601963c51e7cd143aa0509b9da7d2d23c76fdba8dba4b5dd5067e60a",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:e3394363ab1f97f0f76a4bba2ad7f1aeb8f21bbd3e4091f4cfc48b87730e1bc6",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:1a2679e42fa60c4c417a59ae5c097a51493b7be3b5ab9034604745e62725e843",
+          "files": 1
+        }
+      },
+      "environment_id": "env_6bee05d240f0ee49"
+    },
+    "res/c6-multi-stage": {
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:c556642d601963c51e7cd143aa0509b9da7d2d23c76fdba8dba4b5dd5067e60a",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:173ea7e9bff420f48613c4cae2005ecdc062a1c9419e675b7844e420e943ec55",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:1a2679e42fa60c4c417a59ae5c097a51493b7be3b5ab9034604745e62725e843",
+          "files": 1
+        }
+      },
+      "environment_id": "env_a787e710f5abeda8"
+    },
+    "res/c7-dynamic": {
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:c556642d601963c51e7cd143aa0509b9da7d2d23c76fdba8dba4b5dd5067e60a",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:15d65cd25125aa03086c28007703f295bce0de8ca3dff34e84012267b4e25bef",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:1a2679e42fa60c4c417a59ae5c097a51493b7be3b5ab9034604745e62725e843",
+          "files": 1
+        }
+      },
+      "environment_id": "env_0ae8e41e98aa3b2a"
+    },
+    "res/c8-alternate-dockerfile": {
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:c556642d601963c51e7cd143aa0509b9da7d2d23c76fdba8dba4b5dd5067e60a",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:27f3decf81b3737849abc135f1222071e2ae14325c5a1207ecd50f9240e824ac",
+          "files": 2
+        },
+        "RUNTIME_TOPOLOGY": {
+          "digest": "sha256:a65554331398e6844b7269f25b21383bffbcd750ab06339ad7dd8211c99ebf91",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:1a2679e42fa60c4c417a59ae5c097a51493b7be3b5ab9034604745e62725e843",
+          "files": 1
+        }
+      },
+      "environment_id": "env_eaf4e535816f002b"
+    },
+    "res/c8-interpolated-dockerfile": {
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:c556642d601963c51e7cd143aa0509b9da7d2d23c76fdba8dba4b5dd5067e60a",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:15407a813595284f189d630d558322ebda4b8aaaa16d66bc19c641f44185bd0c",
+          "files": 1
+        },
+        "RUNTIME_TOPOLOGY": {
+          "digest": "sha256:b25e8374f7aae663c0c58cba570136bd0fa1ee39e9d3abd232d4c856826163a2",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:1a2679e42fa60c4c417a59ae5c097a51493b7be3b5ab9034604745e62725e843",
+          "files": 1
+        }
+      },
+      "environment_id": "env_843250c73efdef8a"
+    },
+    "res/c8-s42-tilde-context": {
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:c556642d601963c51e7cd143aa0509b9da7d2d23c76fdba8dba4b5dd5067e60a",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:15407a813595284f189d630d558322ebda4b8aaaa16d66bc19c641f44185bd0c",
+          "files": 1
+        },
+        "RUNTIME_TOPOLOGY": {
+          "digest": "sha256:29b3a92d1f94187033bf537b2c24c3e1e612f00ac3649573d9b2102569d0ba04",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:1a2679e42fa60c4c417a59ae5c097a51493b7be3b5ab9034604745e62725e843",
+          "files": 1
+        }
+      },
+      "environment_id": "env_9cb07ea227116aa7"
+    },
+    "res/c9-not-available": {
+      "components": {
+        "GRADER": {
+          "digest": "sha256:fe61f7c4316b1e934998868f6dab2ed7c610f72f1c378e214bfc3c424447b29d",
+          "files": 1
+        },
+        "INSTRUCTION": {
+          "digest": "sha256:78b3802162e6365f127e487832ff2bb3c7d61a9a938e82952abdb1a499c7ad29",
+          "files": 1
+        },
+        "OTHER": {
+          "digest": "sha256:c556642d601963c51e7cd143aa0509b9da7d2d23c76fdba8dba4b5dd5067e60a",
+          "files": 1
+        },
+        "REFERENCE_SOLUTION": {
+          "digest": "sha256:b3daf228532e18f39702c7041214badf32b8db0db859e6fdaea622332eed1064",
+          "files": 1
+        },
+        "RUNTIME_IMAGE": {
+          "digest": "sha256:34e59706e0c161fdb2f948023be8ea2bb1ad1c51ea5cad337fbfaea786d84e2e",
+          "files": 2
+        },
+        "RUNTIME_TOPOLOGY": {
+          "digest": "sha256:b9cf76ca4e1ce45c2580f4d831b722b3a9b97e00d423222c8a0b7e0cf6606a2a",
+          "files": 1
+        },
+        "TASK_DEFINITION": {
+          "digest": "sha256:1a2679e42fa60c4c417a59ae5c097a51493b7be3b5ab9034604745e62725e843",
+          "files": 1
+        }
+      },
+      "environment_id": "env_f713e9d83c91e172"
+    }
+  }
+}

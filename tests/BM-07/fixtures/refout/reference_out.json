@@ -1,0 +1,6 @@
+{
+  "reservations": [
+    {"id": 7, "guest": "Ada", "nights": 2}
+  ],
+  "status": "ok"
+}
