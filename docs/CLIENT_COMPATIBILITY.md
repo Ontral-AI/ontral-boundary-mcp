@@ -14,7 +14,7 @@ Server under test: Boundary 1.0.0 (built wheel, clean virtual environment with t
 | Claude Desktop | NOT TESTED | - | - | - | - | - | - | - | - | - | - |
 | Cursor | NOT TESTED | - | - | - | - | - | - | - | - | - | - |
 | VS Code | NOT TESTED | - | - | - | - | - | - | - | - | - | - |
-| Any host over Streamable HTTP | NOT TESTED (REMOTE_MODE_READY not yet satisfied) | - | - | - | - | - | - | - | - | - | - |
+| Any host over Streamable HTTP | NOT TESTED (no client result; server-side REMOTE_MODE_READY holds, see MCP_SETUP.md) | - | - | - | - | - | - | - | - | - | - |
 
 ## Notes on the recorded rows
 

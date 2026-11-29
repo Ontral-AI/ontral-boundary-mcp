@@ -61,3 +61,26 @@ The release workflow builds from the tagged commit and attests build provenance.
 This repository qualifies its own release:
 - The release workflow requires a successful push run of `ci.yml` for the tagged commit in this repository.
 - It judges that run's Docker and remote-mode evidence with the release judge from this repository's `integration` branch.
+
+## The published 1.0.0 artifacts
+
+The checksums under "Artifacts" above come from a local build of this repository's first commit, made before the release. The **published** 1.0.0 files were built by the release workflow from the tag `v1.0.0` (commit `321dff982aa9ccd1233c28849f69ec9220c6bb47`) in [run 46225087394](https://github.com/Ontral-AI/ontral-boundary-mcp/actions/runs/46225087394), carry GitHub build-provenance attestations, and are the files on PyPI and on the [GitHub release](https://github.com/Ontral-AI/ontral-boundary-mcp/releases/tag/v1.0.0):
+
+| File | SHA-256 (published) |
+|---|---|
+| `ontral_boundary_mcp-1.0.0-py3-none-any.whl` | `e4415fb61ab06090e4870be4626380e78735b7dd87d77e34b7534c86226b763c` |
+| `ontral_boundary_mcp-1.0.0.tar.gz` | `f10114ab537a5f60203b2560333206e5e0bf6110d9db322d64afbf486fa6ca2d` |
+
+The two pairs have byte-identical file contents. They differ only in archive metadata that depends on the build platform: the zip "created on" byte, and the mode of two `.bat` test fixtures.
+
+## After 1.0.0: repository maintenance
+
+Commits after the `v1.0.0` tag change repository files only:
+- CI: the release workflow's `measure` job;
+- tests: the pinned registry schema;
+- `NOTICE`;
+- documentation and its image assets.
+
+They are not part of the 1.0.0 artifacts, and they change no file under `src/`. The tag still points to `321dff9`.
+
+Because `README.md` is the package description, a future release built from a later commit will carry the updated text. The published 1.0.0 files never change.
