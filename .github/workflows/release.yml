@@ -295,9 +295,15 @@ jobs:
           scratch="$RUNNER_TEMP/measure"
           mkdir -p "$scratch/root" "$scratch/state" "$scratch/cfg" measure
           uv venv --python 3.12 "$scratch/venv"
+          # This step runs in the checkout, so uv applies the project's supply-chain cooldown
+          # ([tool.uv] exclude-newer in pyproject.toml) to this install too, and that cutoff hides the
+          # release this workflow has just published (the v1.0.0 measure job failed this way).
+          # Exempt only ontral-boundary-mcp, up to the current time; every dependency keeps the cooldown.
           for attempt in 1 2 3 4 5 6; do  # the index may need a few minutes to serve a new release
             start=$(date +%s%3N)
-            if uv pip install --python "$scratch/venv/bin/python" "ontral-boundary-mcp==$VERSION"; then
+            if uv pip install --python "$scratch/venv/bin/python" \
+              --exclude-newer-package "ontral-boundary-mcp=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+              "ontral-boundary-mcp==$VERSION"; then
               echo "install_ms=$(( $(date +%s%3N) - start ))" | tee measure/timings.txt
               break
             fi

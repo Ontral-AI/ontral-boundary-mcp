@@ -8,6 +8,12 @@ bundled in this distribution, including the Model Context Protocol Python SDK (m
 cryptography, PyYAML, platformdirs, tomli-w, PyJWT, uvicorn, starlette, httpx2 and anyio. Each is
 distributed under its own license; see each package's metadata.
 
+The test suite (tests/, included in the source distribution) contains a verbatim copy of the MCP
+Registry server.json schema, version 2025-12-11 (tests/BM-18/registry/server.schema.2025-12-11.json),
+from the Model Context Protocol registry project (https://github.com/modelcontextprotocol/registry).
+It is distributed under that project's license (Apache License 2.0 for new contributions, MIT
+License for earlier ones); see tests/BM-18/registry/PINNED.txt.
+
 The Reservation Lab example (examples/) and the integrity benchmark (benchmarks/) were written for
 this project. Their container images are built from the public python:3.12-slim base image,
 pinned by digest in examples/*/IMAGES.toml, which is distributed under its own terms.

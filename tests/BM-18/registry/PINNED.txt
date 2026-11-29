@@ -1,0 +1,14 @@
+3fba09590c99f61735d234822279f4223fab9e300c0a81e81c91ab62a4114de0  server.schema.2025-12-11.json
+
+Pinned copy of the official MCP Registry server.json schema, version 2025-12-11, used only by
+tests/BM-18/test_registry.py (REL-REGISTRY-001). It is not part of the installed package.
+
+Source: https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json
+        (the "$schema" of server.json), fetched 2026-11-28 and re-verified byte-identical on 2026-11-29.
+Upstream project: the Model Context Protocol registry, https://github.com/modelcontextprotocol/registry
+License: verbatim copy, unmodified. The upstream project licenses its new contributions under the
+         Apache License 2.0 and earlier contributions under the MIT License; see
+         https://github.com/modelcontextprotocol/registry/blob/main/LICENSE
+
+To update: replace the schema file with the official published bytes and change the SHA-256 on the
+first line; the test fails when the two disagree.
