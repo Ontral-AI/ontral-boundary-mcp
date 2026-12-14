@@ -8,6 +8,10 @@
 
 **Audit an RL or agent-evaluation environment before you train on it.** Boundary is an open-source MCP server and CLI. It checks whether an environment's reward actually tracks the task, confirms suspected defects on fresh state, tests the isolation the environment declares, tells you which evidence a change invalidates, and writes evidence packets anyone can verify. It is local-first: no account, no cloud service, no telemetry.
 
+[![Try Ontral Boundary](https://img.shields.io/badge/🤗%20Hugging%20Face-Interactive%20Demo-FFD21E)](https://huggingface.co/spaces/Ontral-AI/ontral-boundary)
+
+**Explore Boundary in your browser:** inspect recorded audit results, explore evidence, and understand how environment changes affect existing validation evidence. The demo is a static page and runs no audit: its results are recorded from published runs, and its sample evidence packet is synthetic test data. To audit your own environment, run Boundary locally with the CLI or MCP server.
+
 Boundary never says an environment is safe. Every result is scoped: *under BoundarySpec S, environment version V and audit profile P, these requirements passed, these failed, these remain unknown.*
 
 ## A measured run
